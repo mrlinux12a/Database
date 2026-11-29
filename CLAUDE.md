@@ -566,10 +566,13 @@ invece unite in una famiglia più grande.
   femnina, mezzp, dizmetro, «tre quatri» = tre quarti, «e un quatto» = e un quarto), ma solo se nessuna parola vera è più
   vicina. Una parola che esiste ma quasi solo come errore di catalogo (cuva, lina) prende anche la parola giusta; se la frase
   intera non trova niente si prova a correggere la parola più rara (`riserva`); due parole attaccate si staccano
-  (valvolasfera); i nomi alternativi si riconoscono anche scritti male (clappet = clapet). Una parola vera che forse è un'altra
+  (valvolasfera) e due parole staccate che nei nomi sono una sola si uniscono (dal 2026-11-29, `_unisci_staccate`: «porta
+  gomma» = portagomma, anche «porta goma»; «sotto lavello», «mano metro», «troppo pieno»; la condizione vale anche per chi ha
+  le due parole staccate, con lo stesso punteggio di prima; non si uniscono due parole di un nome alternativo, «anti gelo»);
+  i nomi alternativi si riconoscono anche scritti male (clappet = clapet). Una parola vera che forse è un'altra
   scritta male (grigia/griglia) non si cambia: la pagina propone «Forse cercavi …». Prova: `prova_raggiungibili.py` fa anche la
-  frase «errori» (un errore in ogni parola di 4+ lettere): sul campione di 3.000 articoli 100% trovati, primi 10 63,2% (senza
-  errori 63,3%); «Forse cercavi» su frasi giuste: 1 su 2.000.
+  frase «errori» (un errore in ogni parola di 4+ lettere): su tutti i 44.372 articoli 99,9% trovati (58 persi), primi 10
+  63,8% (senza errori 63,9%); «Forse cercavi» su frasi giuste: 1 su 2.000.
 * Una parola nuova di chi cerca (sinonimo) va in `sinonimi_ricerca.json`; un nome alternativo di una famiglia in
   `alias_famiglie.json`. Non sono attributi (regola 1).
 

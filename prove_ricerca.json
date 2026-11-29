@@ -36,6 +36,7 @@
     {"q": "raccordo bicono 3/8", "attese": ["Raccordo bicono"], "nota": "gia' funzionava"},
     {"q": "raccordo a compressione", "attese": ["Raccordo bicono"], "stato": "da_confermare"},
     {"q": "valvola di scarico caldaia", "attese": ["Valvola di sicurezza"], "stato": "da_confermare"},
-    {"q": "elettrovalvola di zona", "attese": ["Valvola di zona"], "stato": "da_confermare"}
+    {"q": "elettrovalvola di zona", "attese": ["Valvola di zona"], "stato": "da_confermare"},
+    {"q": "rubinetto porta gomma da mezzo police", "attese": ["Valvola a sfera", "Rubinetto di erogazione", "Rubinetto di scarico"], "nota": "frase vera dell'utente (2026-11-29): «porta gomma» staccato = portagomma, «police» = pollice; prima dava 3 articoli sbagliati"}
   ]
 }

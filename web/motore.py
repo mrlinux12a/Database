@@ -693,8 +693,9 @@ class Condizione:
                 inter = pp if inter is None else {d: inter[d] + w for d, w in pp.items() if d in inter}
                 if not inter:
                     break
+            q_frase = getattr(self, "peso_frase", 0.9)        # 2.0: due parole staccate scritte («porta gomma»)
             for d, s in (inter or {}).items():
-                out[d] = max(out.get(d, 0), 0.9 * s / max(1, len(self.frase)))
+                out[d] = max(out.get(d, 0), q_frase * s / max(1, len(self.frase)))
         self.n = len(out)
         return out
 
@@ -752,6 +753,44 @@ def parole_extra():
         out.add(k)
         out.update(v)
     return {w for w in out if len(w) >= 4}
+
+
+_COPPIE = {"dati": None, "coppie": set()}
+
+
+def _coppie_alias():
+    """Le coppie di radici che stanno nello stesso nome alternativo di famiglia (si rifanno quando il file cambia)."""
+    dati = _leggi_json(FILE_ALIAS)
+    if _COPPIE["dati"] is not dati:
+        _COPPIE["coppie"] = {(x, y) for k, _ in alias() if len(k) > 1 for x in k for y in k if x != y}
+        _COPPIE["dati"] = dati
+    return _COPPIE["coppie"]
+
+
+def _unisci_staccate(ix, a, b):
+    """Due parole staccate che nei nomi sono una parola sola («porta gomma» -> portagomma, «sotto lavello», «mano
+    metro»), anche con una lettera sbagliata («porta goma»). -> la parola unita, o None. Chi cerca la parola unita trova
+    anche gli articoli che scrivono le due parole staccate (Condizione.frase)."""
+    if not (a.isalpha() and b.isalpha()) or len(a) < 3 or len(b) < 3 or a in STOP or b in STOP:
+        return None
+    if ((parole(a) or [a])[0], (parole(b) or [b])[0]) in _coppie_alias():   # «anti gelo» e' un nome alternativo: resta
+        return None
+    vere = getattr(ix, "vere", {})
+    w = a + b
+    if vere.get(w, 0) >= 3 and radice(w) in ix.post:
+        return w
+    # una lettera sbagliata: solo se una delle due parole non c'e' nei nomi («goma»), se no sono due parole vere
+    if len(w) >= 8 and vere and min(vere.get(a, 0), vere.get(b, 0)) < 3:
+        cand = set()                              # distanza 1 con le parole vere (senza i nomi alternativi di correggi)
+        for x in {w} | {w[:i] + w[i + 1:] for i in range(len(w))}:
+            cand.update(ix.cancellazioni.get(x, ()))
+            if x in vere:
+                cand.add(x)
+        buone = [c for c in cand if c != w and c[:3] == w[:3] and vere.get(c, 0) >= 3 and radice(c) in ix.post
+                 and distanza(c, w) == 1]
+        if buone:
+            return max(buone, key=lambda c: (vere[c], c))
+    return None
 
 
 def _leggi_parola(ix, tok, sin, ultima):
@@ -833,10 +872,19 @@ def capisci(q, ix=None, finale=False):
             conds.append(Condizione(scritta, "misura", [(g, 1.0 if g == piu else 0.6) for g in sx], _etichetta_misura(piu)))
     # parole e numeri rimasti, in ordine («16x2» = 16 e 2)
     resto = re.sub(r"(?<=\d)\s*x\s*(?=\d)", " ", resto)
-    pezzi = []
-    for tok in re.findall(r"\d+(?:[.,]\d+)?(?![\d.,a-z])|[a-zø0-9]+(?:[-'][a-zø0-9]+)*|§", resto):
+    pezzi, staccate = [], {}               # staccate: posizione -> le due parole scritte («porta gomma» = portagomma)
+    grezzi = re.findall(r"\d+(?:[.,]\d+)?(?![\d.,a-z])|[a-zø0-9]+(?:[-'][a-zø0-9]+)*|§", resto)
+    j = 0
+    while j < len(grezzi):
+        tok = grezzi[j]
+        j += 1
         if tok == "§" or tok in STOP:
             continue
+        unita = _unisci_staccate(ix, tok, grezzi[j]) if j < len(grezzi) else None
+        if unita:
+            staccate[len(pezzi)] = (tok, grezzi[j])
+            tok = unita
+            j += 1
         pezzi.append(tok)
     # ogni parola letta una volta: radice, sinonimi, correzione se scritta male, completamento se a meta'
     sin = sinonimi()
@@ -893,6 +941,15 @@ def capisci(q, ix=None, finale=False):
         if not L:
             continue
         gs, principale, alt, etich, tipo = L["gs"], L["principale"], L["alt"], L["etich"], L["tipo"]
+        if i in staccate:                   # due parole staccate: la parola unita, o le due parole nel nome
+            a, b = staccate[i]
+            scritta = a + " " + b
+            # vale come due parole: chi le ha staccate prende la somma delle due (come prima), chi ha la parola unita il doppio
+            c = Condizione(scritta, "corretta", [(g, 2 * q) for g, q in alt], scritta + " → " + tok,
+                           frase=[(parole(a) or [a])[0], (parole(b) or [b])[0]])
+            c.peso_frase, c.parole_n = 2.0, 2
+            conds.append(c)
+            continue
         if L["unite"]:                      # due parole attaccate: tutte e due
             conds.append(Condizione(tok, tipo, alt, etich, frase=L["unite"]))
             continue
@@ -1018,7 +1075,8 @@ def _cerca(ix, q, finale=False):
                 forse = re.sub(r"(?<![a-z0-9])" + re.escape(c.testo) + r"(?![a-z0-9])", c.parola_giusta, normalizza(q), count=1)
                 break
     # 4. ordine: punteggio + quanto del nome dell'articolo e' coperto dalla frase
-    n_parole = sum(1 for i in attive if conds[i].tipo in ("parola", "alias", "completata", "corretta"))
+    n_parole = sum(getattr(conds[i], "parole_n", 1) for i in attive
+                   if conds[i].tipo in ("parola", "alias", "completata", "corretta"))
     out = []
     for d, s in acc.items():
         _, fid, lv2, _ = ix.docs[d]
