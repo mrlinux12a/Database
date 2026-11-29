@@ -471,3 +471,38 @@ def analizza(cod, descr, riga=None):
         st.metti("tipo_base", "modello " + modello)
         nome = nome.rstrip(" ,") + ", modello " + modello
     return nome, giacomini_fonti.integra(cod, {k: v for k, v in st.at.items() if not k.startswith("_")})
+
+
+# --- ambiguita' tra nome e attributi (2026-11-23): l'articolo va anche nella famiglia «Ambiguità» (arricchimento/ambiguita.py)
+from .. import ambiguita as _amb  # noqa: E402
+
+AMBIGUE = {}
+AMBIGUI = [
+    (r"^pannello\b.*?\b(H\.?\s?\d+)\b(?!\s?mm)", "«%s» del pannello senza unita' (mm? altezza totale o dell'isolante?): "
+                                                  "lasciato nel nome"),
+    (r"^binario fissatubo (Ø[\d-]+-ps\.\d+ ?cm)", "«%s»: Ø dei tubi e passo del binario («ps.» = passo?): nessun attributo, "
+                                                  "lasciato nel nome"),
+    (r"\b(T50|T100)\b","«%s» del pannello: passo dei tubi? Non e' spiegato: lasciato nel nome"),
+    (r"\b(EPS ?\d+)\b", "«%s»: classe dell'EPS? Non c'e' un attributo: lasciato nel nome"),
+    (r"(\(?\d+(?:,\d+)? m²\)?)", "Superficie «%s» della confezione: non c'e' un attributo, lasciata nel nome"),
+    (r"\bspessore alluminio (\d+(?:,\d+)?)\b(?!\s?mm)", "«Spessore alluminio %s» senza unita' (mm?): nessun attributo"),
+    (r"\b(base \d+)\b", "«%s»: misura della base (della valvola a cui va il rosone?) senza unita': lasciato nel nome"),
+    (r"\b(DN1[36])\b", "«%s»: non e' una misura DN normale: lasciato nel nome"),
+    (r"\b(RS1[26](?:X\S+)?)", "«%s»: sigla della connessione non spiegata: lasciata nel nome"),
+    (r"\bTF\b", "«TF» del kit R460PF: sigla non spiegata: lasciata nel nome"),
+    (r"\b(\d mix|F-30)\b", "«%s» della centralina: sigla non spiegata: lasciata nel nome"),
+    (r"\b(230V-12VDC)\b", "«%s»: tensione di entrata e di uscita dell'alimentatore: nessuna tensione, lasciato nel nome"),
+    (r"\b(12VIE)\b", "«%s» del collettore: descrizione troncata (12 vie?): lasciato nel nome"),
+    (r'(Ø11")', "«%s» del set isolante: refuso (Ø1.1/4\"?): lasciato nel nome"),
+    (lambda c, n, at: c in ("R999GY140", "R999GY150", "R999GY163"),
+     "Lunghezza: la descrizione dice «Barra 25m», il sito mette il codice tra i «TUBO IN BARRE DA 5 m» (5 barre per confezione?): "
+     "lunghezza non inserita"),
+]
+_TESTI = {"diametro": "«%s» dell'accessorio: e' la misura del collettore o dell'articolo a cui va, non un attacco: nessun attributo"}
+_analizza_base = analizza
+
+
+def analizza(cod, descr, *riga):
+    nome, at = _analizza_base(cod, descr, *riga)
+    _amb.registra(AMBIGUE, cod, nome, at, AMBIGUI, testi=_TESTI)
+    return nome, at

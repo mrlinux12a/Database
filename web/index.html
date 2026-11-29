@@ -96,15 +96,6 @@
   a.fam { display: flex; flex-direction: column; gap: 12px; background: var(--card); border: 1px solid var(--linea); border-radius: 14px;
           padding: 16px; color: var(--testo); box-shadow: var(--ombra); transition: transform .12s, box-shadow .12s, border-color .12s; min-height: 148px; }
   a.fam { position: relative; }
-  .lavori { position: absolute; top: 10px; right: 12px; display: flex; gap: 3px; align-items: flex-start; }
-  .lavori i { display: block; width: 5px; height: 16px; border-radius: 2px; background: #2ea043; }
-  .lavori i.migliorato { background: #3b9eff; }
-  .lavori i.nuovo, .legenda-lav i.nuovo, .sotto .sq-nuovo { background: #e5484d; }   /* famiglia o tipo nuovo, da approvare */
-  .sotto .sq-nuovo { display: inline-block; width: 5px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .sotto .nuovo-txt { color: #e5484d; font-weight: 600; }
-  a.fam.lav .testa { padding-right: 46px; }
-  .legenda-lav { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--tenue); }
-  .legenda-lav i { display: inline-block; width: 5px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 4px; }
   details.varianti { margin-top: 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--card); }
   details.varianti summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 9px 14px; font-weight: 600; font-size: 13.5px; user-select: none; }
   details.varianti summary::-webkit-details-marker { display: none; }
@@ -113,8 +104,6 @@
   details.varianti[open] summary .chev { transform: rotate(180deg); }
   .corpo-var { padding: 0 14px 12px; }
   .lavori-var { font-size: 12.5px; color: var(--tenue); margin-bottom: 8px; display: grid; gap: 3px; }
-  .lavori-var .sq { display: inline-block; width: 5px; height: 12px; border-radius: 2px; background: #2ea043; margin-right: 7px; vertical-align: -2px; }
-  .lavori-var .sq.migliorato { background: #3b9eff; }
   .var-lista { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow: auto; padding: 2px; }
   button.var { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--linea2); background: var(--card); color: inherit; border-radius: 999px; padding: 3px 10px;
                font: inherit; font-size: 12.5px; cursor: pointer; }
@@ -234,6 +223,11 @@
   .art:hover { border-color: var(--linea2); box-shadow: var(--ombra2); }
   .art .r1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px; color: var(--tenue); }
   .art .r1 .famb { background: var(--accento-bg); color: var(--accento); border-radius: 999px; padding: 0 8px; line-height: 20px; font-weight: 500; }
+  /* ambiguita' tra nome e attributi (tabella ambiguita, famiglia «Ambiguità») */
+  .amb { background: var(--giallo-bg); color: var(--giallo-t); border: 1px solid var(--giallo-l); border-radius: 8px;
+         padding: 6px 10px; margin: 6px 0 0; font-size: 13px; line-height: 1.4; }
+  .amb b { font-weight: 600; }
+  .amb ul { margin: 2px 0 0; padding-left: 18px; }
   .art .nomi { display: grid; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
   .art .n2, .art .ds { margin: 0; font-size: 13px; line-height: 1.45; display: flex; gap: 8px; align-items: baseline; }
   .art .n2 { color: var(--testo); }
@@ -357,6 +351,54 @@
   mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
   .cand tbody tr { cursor: default; }
 
+  /* ---- ricerca per nome: pagina iniziale, menu dei suggerimenti, «ho capito», famiglie trovate ---- */
+  .home { max-width: 880px; margin: 18px auto 0; display: grid; gap: 14px; }
+  .home h1 { font-size: 30px; }
+  .home .sotto { font-size: 15px; }
+  .home .esempi { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--tenue); }
+  .home .esempi button { border: 1px solid var(--linea2); background: var(--card); border-radius: 999px; padding: 3px 11px; cursor: pointer;
+                         font-size: 13px; color: var(--testo); }
+  .home .esempi button:hover { border-color: var(--accento); color: var(--accento); }
+  .home .nota-motore { font-size: 12.5px; color: var(--tenue2); margin: 0; }
+  .sez-macro { max-width: 1400px; margin: 40px auto 0; }
+  .sez-macro > h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sez-macro > p.sotto { margin: 0 0 14px; font-size: 14px; }
+  .griglia.macro { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  a.fam.macro { min-height: 0; }
+  a.fam.macro .tile .svg { width: 20px; height: 20px; }
+  .sug-box { position: relative; }
+  .menu-sug { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: var(--card); border: 1px solid var(--linea2);
+              border-radius: 12px; box-shadow: var(--ombra2); padding: 6px; max-height: min(70vh, 560px); overflow: auto; }
+  .menu-sug[hidden] { display: none; }
+  .menu-sug .tit-sug { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue2); padding: 8px 10px 4px; }
+  .menu-sug .voce { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .menu-sug .voce:hover, .menu-sug .voce.attiva { background: var(--hover); }
+  .menu-sug .voce .princ { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .menu-sug .voce small { color: var(--tenue2); font-size: 12px; white-space: nowrap; }
+  .menu-sug .voce .mono { color: var(--tenue); }
+  .menu-sug .voce.tutti { color: var(--accento); font-weight: 600; }
+  .menu-sug .capito-sug { font-size: 12px; color: var(--tenue); padding: 6px 10px 4px; border-top: 1px solid var(--linea); margin-top: 4px; }
+  .capito { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px; }
+  .capito:empty { display: none; }
+  .capito .lbl { color: var(--tenue); margin-right: 2px; }
+  .capito .ch { background: var(--riga); border: 1px solid var(--linea); border-radius: 8px; padding: 1px 8px; }
+  .capito .ch b { font-weight: 600; }
+  .capito .ch small { color: var(--tenue2); }
+  .capito .ch.misura { background: hsl(265 var(--s-tile) var(--l-tile)); border-color: transparent; color: hsl(265 50% var(--l-tile-t)); }
+  .capito .ch.alias, .capito .ch.corretta, .capito .ch.completata { background: var(--accento-bg); border-color: transparent; color: var(--accento); }
+  .capito .ch.tolta { text-decoration: line-through; opacity: .7; }
+  .capito .avv { color: var(--giallo-t); background: var(--giallo-bg); border: 1px solid var(--giallo-l); border-radius: 8px; padding: 1px 8px; }
+  .fam-trovate { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+  .fam-trovate:empty { display: none; }
+  .fam-trovate .lbl { font-size: 12.5px; color: var(--tenue); margin-right: 2px; }
+  .fam-trovate button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--linea2); background: var(--card); border-radius: 999px;
+                        padding: 3px 11px; cursor: pointer; font-size: 13px; color: var(--testo); }
+  .fam-trovate button:hover { border-color: var(--accento); }
+  .fam-trovate button b { font-weight: 600; color: var(--tenue); font-variant-numeric: tabular-nums; }
+  .fam-trovate button small { color: var(--tenue2); }
+  .fam-trovate button.on { background: var(--accento); border-color: var(--accento); color: var(--accento-t); }
+  .fam-trovate button.on b, .fam-trovate button.on small { color: inherit; }
+
   @media (max-width: 900px) {
     .top-in { gap: 14px; height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 16px 0; }
     nav.schede { order: 3; width: 100%; height: 44px; }
@@ -374,12 +416,13 @@
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="marchio" href="#/famiglie">
+    <a class="marchio" href="#/home">
       <span class="logo"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
       Catalogo materiali
     </a>
     <nav class="schede" aria-label="Sezioni">
-      <a href="#/famiglie" data-vista="famiglie">Famiglie</a>
+      <a href="#/home" data-vista="home">Cerca per nome</a>
+      <a href="#/famiglie" data-vista="famiglie">Sfoglia per categoria</a>
       <a href="#/candidati" data-vista="candidati">Attributi candidati <span class="conta" id="n-cand" hidden></span></a>
     </nav>
     <div class="destra">
@@ -512,7 +555,7 @@ let CATALOGO = "";
 function leggiHash() {
   const [percorso, qs] = location.hash.replace(/^#/, "").split("?");
   const parti = percorso.split("/").filter(Boolean).map(decodeURIComponent);
-  return { vista: parti[0] || "famiglie", id: parti[1] || "", p: new URLSearchParams(qs || "") };
+  return { vista: parti[0] || "home", id: parti[1] || "", p: new URLSearchParams(qs || "") };
 }
 function indirizzo(vista, id, p) {
   const q = new URLSearchParams(p || {});
@@ -533,8 +576,9 @@ async function instrada() {
   CATALOGO = p.get("catalogo") || "";
   $("#catalogo").value = CATALOGO;
   if ($("#catalogo").value !== CATALOGO) { CATALOGO = ""; $("#catalogo").value = ""; }
+  const scheda = vista === "candidati" ? "candidati" : (vista === "home" || vista === "cerca") ? "home" : "famiglie";
   for (const a of document.querySelectorAll("nav.schede a")) {
-    const attiva = a.dataset.vista === (vista === "candidati" ? "candidati" : "famiglie");
+    const attiva = a.dataset.vista === scheda;
     a.classList.toggle("attiva", attiva);
     if (attiva) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     a.href = indirizzo(a.dataset.vista);
@@ -545,9 +589,10 @@ async function instrada() {
   ultimaVista = chiave;
   if (nuova) { chiudiDettaglio(); if (A.ctrl) A.ctrl.abort(); }
   try {
-    if (vista === "famiglia" || vista === "cerca") await vistaArticoli(vista, id, p, nuova);
+    if (vista === "famiglia" || (vista === "cerca" && (p.get("q") || p.get("foto")))) await vistaArticoli(vista, id, p, nuova);
     else if (vista === "candidati") await vistaCandidati(p, nuova);
-    else await vistaFamiglie(p, nuova);
+    else if (vista === "famiglie") await vistaFamiglie(p, nuova);
+    else await vistaHome(p, nuova);
   } catch (e) {
     if (e.name !== "AbortError") { console.error(e); ultimaVista = ""; riempi($("#vista"), h("div", { class: "vuoto" }, ERRORE_DB)); }
   }
@@ -560,32 +605,133 @@ function aggiornaContaCandidati() {
   b.hidden = !n; b.textContent = fmt(n); b.title = n + " da valutare";
 }
 
+/* ================= CERCA PER NOME (pagina iniziale) ================= */
+// La frase si legge sul server (web/motore.py): misure in tutte le grafie (1/2, mezzo pollice, G1/2, Ø20, d20, 20 mm, DN20,
+// ff, maschio/femmina…), plurali, sinonimi, nomi alternativi delle famiglie, errori di battitura, codici.
+const ESEMPI = ["valvola a sfera mezzo pollice ff", "tee a pressare 20", "clapet 3/4", "sifone lavabo", "collare 1/2 con gomma",
+  "tubo multistrato 16x2", "curva 90 rame 22", "placca sigma20 bianca", "rubinetto lavatrice", "tassello 8"];
+
+async function vistaHome(p, nuova) {
+  if (!nuova && $("#cerca-home")) return;
+  const input = h("input", { type: "search", id: "cerca-home", autocomplete: "off", value: p.get("q") || "", "aria-label": "Cerca per nome",
+    placeholder: "Scrivi che cosa ti serve: «valvola a sfera 1/2 femmina», «tee pressare 20», un codice…" });
+  const vaiA = (q) => { if (q.trim()) vai(indirizzo("cerca", "", { q: q.trim() })); };
+  const nota = h("p", { class: "nota-motore", id: "nota-motore" });
+  riempi($("#vista"),
+    h("section", { class: "home" },
+      h("div", null, h("h1", null, "Che cosa ti serve?"),
+        h("p", { class: "sotto" }, "Scrivilo come lo diresti al banco: il tipo di pezzo, le misure, il materiale. Le misure si capiscono in tutti i modi ",
+          "(1/2, 1/2\", mezzo pollice, G1/2 · Ø20, d20, 20 mm · DN20 · ff, f/f, maschio/femmina), anche con errori di battitura. Va bene anche un codice.")),
+      suggeritore(input, vaiA, true),
+      h("div", { class: "esempi" }, "Prova:", ESEMPI.map((q) => h("button", { type: "button", onclick: () => vaiA(q) }, q))),
+      nota),
+    h("section", { class: "sez-macro", id: "sez-macro" }));
+  input.focus();
+  const d = await famiglie(CATALOGO);
+  disegnaMacro($("#sez-macro"), d, true);
+  try { const s = await api("/api/suggerisci", new URLSearchParams({ q: "valvola" })); if (!s.pronto) nota.textContent = "La ricerca per nome si sta preparando (qualche secondo dopo l'avvio del sito): intanto vale la ricerca semplice."; } catch (e) { /* niente */ }
+}
+
+/* le macro-categorie (web/categorie.py): primo livello della ricerca per categorie */
+function disegnaMacro(box, d, conTitolo) {
+  const m = d.macro || [];
+  riempi(box, conTitolo ? [h("h2", null, "Oppure sfoglia per categoria"),
+    h("p", { class: "sotto" }, "Scegli la categoria, poi il tipo di prodotto, poi restringi con i filtri (misure, materiale, attacco…).")] : null,
+    h("div", { class: "griglia macro" }, m.map((x) => h("a", { class: "fam macro", href: indirizzo("famiglie", "", { macro: x.nome }) },
+      h("div", { class: "testa" }, h("div", { class: "tile", style: "--h:" + tinta(x.nome), "aria-hidden": "true" }, icona(x.icona || "punto")),
+        h("div", null, h("h2", null, x.nome), h("div", { class: "n" }, h("b", null, fmt(x.famiglie)), x.famiglie === 1 ? " tipo · " : " tipi · ",
+          h("b", null, fmt(x.n)), " articoli")))))));
+}
+
+/* campo di ricerca con il menu dei suggerimenti: famiglie e articoli piu' pertinenti mentre si scrive (/api/suggerisci) */
+function suggeritore(input, aCerca, grande) {
+  const menu = h("div", { class: "menu-sug", role: "listbox", hidden: true });
+  const box = h("div", { class: "sug-box cerca" + (grande ? " grande" : "") }, icona("cerca"), input, menu);
+  let voci = [], attiva = -1, t, ctrl = null, ultima = "";
+  const chiudi = () => { menu.hidden = true; attiva = -1; };
+  const segna = () => voci.forEach((v, i) => v.el.classList.toggle("attiva", i === attiva));
+  async function aggiorna() {
+    const q = input.value;
+    if (!q.trim()) { chiudi(); return; }
+    if (ctrl) ctrl.abort();
+    ctrl = new AbortController();
+    let d;
+    try { d = await api("/api/suggerisci", new URLSearchParams({ q, ...(CATALOGO ? { catalogo: CATALOGO } : {}) }), ctrl.signal); }
+    catch (e) { return; }
+    if (input.value !== q) return;
+    ultima = q;
+    voci = [];
+    const riga = (classe, figli, azione) => { const el = h("div", { class: "voce " + classe, role: "option", onmousedown: (e) => { e.preventDefault(); azione(); } }, figli);
+      voci.push({ el, azione }); return el; };
+    const parti = [];
+    if (d.famiglie.length) {
+      parti.push(h("div", { class: "tit-sug" }, "Tipi di prodotto"));
+      for (const f of d.famiglie) parti.push(riga("", [h("span", { class: "princ" }, f.nome), f.madre && f.madre !== f.nome ? h("small", null, f.madre) : null,
+        h("small", null, fmt(f.n) + (f.n === 1 ? " articolo" : " articoli"))], () => vai(indirizzo("cerca", "", { q: q.trim(), fam: f.id }))));
+    }
+    if (d.articoli.length) {
+      parti.push(h("div", { class: "tit-sug" }, "Articoli"));
+      for (const a of d.articoli) parti.push(riga("", [h("span", { class: "mono" }, a.cod), h("span", { class: "princ" }, a.nome),
+        !CATALOGO ? h("small", null, a.catalogo) : null], () => vai(indirizzo("cerca", "", { q: a.cod }))));
+    }
+    parti.push(riga("tutti", [h("span", { class: "princ" }, d.totale ? "Vedi tutti i " + fmt(d.totale) + " risultati per «" + q.trim() + "»" : "Cerca «" + q.trim() + "»")],
+      () => aCerca(q)));
+    const capito = (d.capito || []).filter((c) => c.tipo !== "parola" || c.tolta);
+    if (capito.length) parti.push(h("div", { class: "capito-sug" }, "Ho capito: ", capito.map((c) => c.tolta ? "«" + c.testo + "» non trovato" : c.etichetta).join(" · ")));
+    if (d.forse) parti.push(riga("tutti", [h("span", { class: "princ" }, "Forse cercavi «" + d.forse + "»?")], () => aCerca(d.forse)));
+    riempi(menu, parti);
+    attiva = -1;
+    menu.hidden = false;
+  }
+  input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(aggiorna, 130); });
+  input.addEventListener("focus", () => { if (input.value.trim() && input.value === ultima && voci.length) menu.hidden = false; });
+  input.addEventListener("blur", () => setTimeout(chiudi, 120));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (menu.hidden || !voci.length) return;
+      e.preventDefault();
+      const n = voci.length;                            // -1 = nessuna voce scelta (Invio cerca la frase)
+      attiva = e.key === "ArrowDown" ? (attiva + 1 >= n ? -1 : attiva + 1) : (attiva - 1 < -1 ? n - 1 : attiva - 1);
+      segna();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (attiva >= 0 && !menu.hidden) voci[attiva].azione(); else aCerca(input.value);
+      chiudi();
+    } else if (e.key === "Escape") chiudi();
+  });
+  return box;
+}
+
 /* ================= FAMIGLIE ================= */
 async function vistaFamiglie(p, nuova) {
   const q = p.get("q") || "", ordine = p.get("ordine") || "n", soloComuni = p.get("comuni") === "1", catSel = p.get("categoria") || "";
+  const macro = p.get("macro") || "";                 // macro-categoria scelta (web/categorie.py): primo livello
   const d = await famiglie(CATALOGO);
+  // le famiglie su cui si lavora: quelle della macro-categoria scelta, o tutte
+  const base = macro ? d.famiglie.filter((f) => (f.macro || []).includes(macro)) : d.famiglie;
   let input = $("#cerca-fam");
   if (nuova || !input) {
-    input = h("input", { type: "search", id: "cerca-fam", autocomplete: "off", value: q, "aria-label": "Cerca",
-      placeholder: "Cerca una famiglia, oppure un articolo per codice, nome o valore…" });
+    input = h("input", { type: "search", id: "cerca-fam", autocomplete: "off", value: q, "aria-label": "Filtra le famiglie",
+      placeholder: macro ? "Filtra i tipi di «" + macro + "»…" : "Filtra le famiglie per nome (Invio: cerca tra gli articoli)…" });
     let t;
     input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => {
       const pp = leggiHash().p;
-      vai(indirizzo("famiglie", "", { q: input.value.trim(), ordine: pp.get("ordine") || "", comuni: pp.get("comuni") || "" }), true);
+      vai(indirizzo("famiglie", "", { q: input.value.trim(), ordine: pp.get("ordine") || "", comuni: pp.get("comuni") || "", macro: pp.get("macro") || "" }), true);
     }, 180); });
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && input.value.trim()) vai(indirizzo("cerca", "", { q: input.value.trim() })); });
     riempi($("#vista"), 
       h("section", { class: "eroe" },
-        h("div", null, h("h1", null, "Famiglie di prodotto"),
-          h("p", { class: "sotto" }, "Scegli una famiglia per vedere i suoi articoli e restringere la ricerca con gli attributi.")),
+        h("div", null, h("h1", { id: "titolo-fam" }, macro || "Sfoglia per categoria"),
+          h("p", { class: "sotto" }, "Scegli la categoria, poi il tipo di prodotto: nella pagina del tipo restringi con i filtri (misure, materiale, attacco…).")),
         h("div", { class: "cerca grande" }, icona("cerca"), input)),
       h("div", { class: "avviso", id: "avviso", hidden: true }),
       h("div", { class: "barra-fam", id: "barra-fam" }),
       h("div", { class: "griglia", id: "griglia" }),
       h("section", { id: "proposte", class: "sez-proposte", hidden: true }));
   }
+  input.placeholder = macro ? "Filtra i tipi di «" + macro + "»…" : "Filtra le famiglie per nome (Invio: cerca tra gli articoli)…";
   function parametri(cambi) {
-    const s = { q, ordine: ordine === "n" ? "" : ordine, comuni: soloComuni ? "1" : "", categoria: catSel, ...cambi };
+    const s = { q, ordine: ordine === "n" ? "" : ordine, comuni: soloComuni ? "1" : "", categoria: catSel, macro, ...cambi };
     return s;
   }
 
@@ -595,59 +741,75 @@ async function vistaFamiglie(p, nuova) {
   const radice = (w) => (/^\p{L}+$/u.test(w) && ((w.length >= 5 && "aeiou".includes(w.slice(-1))) || (w.length === 4 && w.endsWith("i")))) ? w.slice(0, -1) : w;
   const paroleTutte = norm(q).replace(/\bdritt/g, "diritt").split(/\s+/).filter(Boolean);
   const parole = (paroleTutte.some((w) => !STOP_RIC.has(w)) ? paroleTutte.filter((w) => !STOP_RIC.has(w)) : paroleTutte).map(radice);
-  const nomeNorm = (f) => norm(f.nome);
+  const nomeNorm = (f) => norm(f.nome + (f.madre ? " " + f.madre : ""));      // «gomito» trova anche i tipi di «Curva / Gomito»
   const aliasNorm = (f) => norm((f.alias || []).join(" "));
   // se la famiglia esce solo grazie a un nome alternativo, quale (per dirlo sulla scheda)
   const comeTrovata = (f) => (!q || parole.every((w) => nomeNorm(f).includes(w))) ? "" :
     (f.alias || []).find((a) => parole.some((w) => norm(a).includes(w))) || "";
-  let lista = d.famiglie.filter((f) => parole.every((w) => (nomeNorm(f) + " " + aliasNorm(f)).includes(w)) && (!soloComuni || f.comune));
+  let lista = base.filter((f) => parole.every((w) => (nomeNorm(f) + " " + aliasNorm(f)).includes(w)) && (!soloComuni || f.comune));
   if (ordine === "az") lista = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
-  const nComuni = d.famiglie.filter((f) => f.comune).length;
+  const nComuni = base.filter((f) => f.comune).length;
   // categorie: le famiglie che cominciano con la stessa parola (almeno 3: «Valvola di sicurezza», «Valvola a sfera»...) si
   // raccolgono in una scheda «Valvola»; la categoria e' solo un modo di navigare, le famiglie restano quelle
-  const catParola = (f) => norm(f.nome).split(/[\s\/,]+/)[0];
+  // Famiglie divise in tipi (2026-11-26, arricchimento/tipi/): i tipi con la stessa «madre» («Curva / Gomito») stanno nella
+  // scheda della madre, sempre; le altre si raccolgono per la prima parola come prima
+  const catParola = (f) => f.madre ? norm(f.madre) : norm(f.nome).split(/[\s\/,]+/)[0];
   const perCat = {};
-  for (const f of d.famiglie) (perCat[catParola(f)] = perCat[catParola(f)] || []).push(f);
-  const categorie = Object.entries(perCat).filter(([, v]) => v.length >= 3);
+  for (const f of base) (perCat[catParola(f)] = perCat[catParola(f)] || []).push(f);
+  const categorie = Object.entries(perCat).filter(([, v]) => v.length >= 3 || v.some((f) => f.madre));
   const inCat = new Set(categorie.map(([k]) => k));
-  const nomeCat = (v) => { const w = v[0].nome.split(/[\s\/,]+/)[0]; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+  // articoli di una scheda: quelli DIVERSI della madre (gli «anche» una volta) + quelli delle famiglie senza madre con la
+  // stessa prima parola («Tappo per piletta» nella scheda «Tappo»)
+  const nCat = (v) => { const m = v.find((f) => f.madre); return !macro && m && d.madri && d.madri[m.madre] != null
+    ? d.madri[m.madre] + v.filter((f) => !f.madre).reduce((a, f) => a + f.n, 0) : v.reduce((a, f) => a + f.n, 0); };
+  const nomeCat = (v) => { const m = v.find((f) => f.madre); if (m) return m.madre;
+    const w = v[0].nome.split(/[\s\/,]+/)[0]; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
+  // nome corto del tipo sulla scheda della categoria: senza le parole iniziali in comune con la madre / la categoria
+  const nomeCorto = (f) => { const a = f.nome.split(" "), b = (f.madre || f.nome.split(/[\s\/,]+/)[0]).toLowerCase().split(" ");
+    let i = 0; while (i < a.length - 1 && i < b.length && a[i].toLowerCase() === b[i]) i++;
+    return i ? a.slice(i).join(" ") : (f.madre ? f.nome : f.nome.replace(/^\S+\s*/, "") || f.nome); };
   const raggruppa = !q && !soloComuni && !catSel;
+  const primoLivello = raggruppa && !macro;          // nessuna scelta: le macro-categorie
+  $("#titolo-fam").textContent = catSel ? nomeCat(perCat[catSel] || [{ nome: catSel }]) : macro || "Sfoglia per categoria";
   if (catSel) lista = lista.filter((f) => catParola(f) === catSel);
   else if (raggruppa) lista = lista.filter((f) => !inCat.has(catParola(f)));
 
   const seg = (val, testo) => h("button", { type: "button", "aria-pressed": String(ordine === val),
     onclick: () => vai(indirizzo("famiglie", "", parametri({ ordine: val === "n" ? "" : val })), true) }, testo);
   riempi($("#barra-fam"), 
-    catSel ? h("a", { class: "btn piatto", href: indirizzo("famiglie", "", { ordine: ordine === "n" ? "" : ordine }) }, icona("sx"), "Tutte le famiglie") : null,
-    h("span", { class: "info" }, catSel ? nomeCat(perCat[catSel] || [{ nome: catSel }]) + " · " + fmt(lista.length) + " tipi · " + fmt(lista.reduce((a, f) => a + f.n, 0)) + " articoli"
-      : q ? fmt(lista.length) + " famiglie su " + fmt(d.famiglie.length)
-      : fmt(d.famiglie.length) + " famiglie · " + fmt(d.totale) + " articoli"),
-    d.famiglie.some((f) => (f.lavori || []).length || f.nuova) ? h("span", { class: "legenda-lav", title: "Dove abbiamo già lavorato al raggruppamento delle famiglie; in rosso le famiglie e i tipi nuovi, da approvare" },
-      h("span", null, h("i", { style: "background:#2ea043" }), "raggruppato"), h("span", null, h("i", { style: "background:#3b9eff" }), "migliorato"),
-      d.famiglie.some((f) => f.nuova) ? h("span", null, h("i", { class: "nuovo" }), "nuovo") : null) : null,
+    catSel && macro ? h("a", { class: "btn piatto", href: indirizzo("famiglie", "", { macro, ordine: ordine === "n" ? "" : ordine }) }, icona("sx"), macro) : null,
+    catSel || macro ? h("a", { class: "btn piatto", href: indirizzo("famiglie", "", { ordine: ordine === "n" ? "" : ordine }) }, icona("sx"), "Tutte le categorie") : null,
+    h("span", { class: "info" }, catSel ? nomeCat(perCat[catSel] || [{ nome: catSel }]) + " · " + fmt(lista.length) + " tipi · " +
+        fmt(nCat(lista.length ? lista : [{ n: 0 }])) + " articoli"
+      : q ? fmt(lista.length) + " famiglie su " + fmt(base.length)
+      : primoLivello ? fmt((d.macro || []).length) + " categorie · " + fmt(d.famiglie.length) + " tipi di prodotto · " + fmt(d.totale) + " articoli"
+      : fmt(base.length) + " tipi di prodotto · " + fmt((d.macro || []).find((x) => x.nome === macro)?.n || 0) + " articoli"),
     nComuni ? h("label", { class: "opz", style: "font-size:13.5px" },
       h("input", { type: "checkbox", checked: soloComuni, onchange: (e) => vai(indirizzo("famiglie", "", parametri({ comuni: e.target.checked ? "1" : "" })), true) }),
       "Solo in comune tra cataloghi (" + nComuni + ")") : null,
     h("div", { class: "segmenti", role: "group", "aria-label": "Ordina le famiglie" }, seg("n", "Più articoli"), seg("az", "A–Z")));
 
-  let elementi = lista.map((f) => ({ n: f.n, nome: f.nome, el: schedaFamiglia(f, comeTrovata(f)) }));
-  if (raggruppa) for (const [k, v] of categorie) {
-    const n = v.reduce((a, f) => a + f.n, 0), nome = nomeCat(v), top = [...v].sort((a, b) => b.n - a.n).slice(0, 4);
-    const lavC = lavoriUniti(v), nuoveC = nuoveDi(v);
-    elementi.push({ n, nome, el: h("a", { class: "fam" + (lavC.length || nuoveC.length ? " lav" : ""), href: indirizzo("famiglie", "", { categoria: k }) },
-      barretteLavori(lavC, nuoveC),
+  let elementi = primoLivello ? [] : lista.map((f) => ({ n: f.n, nome: f.nome, el: schedaFamiglia(f, comeTrovata(f), macro) }));
+  if (primoLivello) {                                 // primo livello: le macro-categorie (una scheda ciascuna)
+    const box = h("div");
+    disegnaMacro(box, d, false);
+    elementi = [...box.querySelectorAll("a.fam")].map((el) => ({ n: 0, nome: el.textContent, el }));
+  } else if (raggruppa) for (const [k, v] of categorie) {
+    const n = nCat(v), nome = nomeCat(v),
+      top = [...v].sort((a, b) => b.n - a.n).slice(0, 4);
+    elementi.push({ n, nome, el: h("a", { class: "fam", href: indirizzo("famiglie", "", { categoria: k, macro }) },
       h("div", { class: "testa" }, h("div", { class: "tile", style: "--h:" + tinta(nome), "aria-hidden": "true" }, iniziali(nome)),
         h("div", null, h("h2", null, nome), h("div", { class: "n" }, h("b", null, fmt(v.length)), " tipi · ", h("b", null, fmt(n)), " articoli"))),
       h("div", { class: "attr", title: v.map((f) => f.nome).join("\n") },
-        top.map((f) => h("span", { class: "pill" }, f.nome.replace(/^\S+\s*/, "") || f.nome)), v.length > 4 ? h("span", { class: "pill" }, "+" + (v.length - 4)) : null)) });
+        top.map((f) => h("span", { class: "pill" }, nomeCorto(f))), v.length > 4 ? h("span", { class: "pill" }, "+" + (v.length - 4)) : null)) });
   }
-  if (ordine === "az") elementi.sort((a, b) => a.nome.localeCompare(b.nome, "it")); else if (raggruppa) elementi.sort((a, b) => b.n - a.n);
+  if (ordine === "az") elementi.sort((a, b) => a.nome.localeCompare(b.nome, "it")); else if (raggruppa && !primoLivello) elementi.sort((a, b) => b.n - a.n);
   const schede = elementi.map((e) => e.el);
-  if (d.senza_famiglia && !q && !soloComuni && !catSel) schede.push(h("a", { class: "fam senza", href: indirizzo("famiglia", "senza") },
+  if (d.senza_famiglia && primoLivello) schede.push(h("a", { class: "fam senza", href: indirizzo("famiglia", "senza") },
     h("div", { class: "testa" }, h("div", { class: "tile", style: "--h:220" }, "?"),
       h("div", null, h("h2", null, "Senza famiglia"), h("div", { class: "n" }, h("b", null, fmt(d.senza_famiglia)), " articoli"))),
     h("div", { class: "piede" }, "Articoli a cui non è ancora stata assegnata una famiglia")));
-  if (!q && !soloComuni && !catSel) {
+  if (primoLivello) {
     await caricaFotoN();
     if (FOTO_N) for (const [k, tinta_, nota] of [["senza", 0, "Articoli di cui non c'è ancora nessuna foto"], ["bassa", 25, "Foto troppo piccola o poco nitida: da sostituire"],
         ["dubbia", 40, "Foto abbinata per serie o per somiglianza: da controllare"]])
@@ -660,7 +822,7 @@ async function vistaFamiglie(p, nuova) {
     : [h("div", { class: "vuoto", style: "grid-column:1/-1" }, "Nessuna famiglia con questo nome. Premi Invio per cercare tra gli articoli.")]));
 
   // famiglie da approvare (proponi_famiglie.py --prefisso --salva): proposte, non famiglie; gli articoli restano «Senza famiglia»
-  const prop = (soloComuni || catSel) ? [] : (d.proposte || []).filter((x) => parole.every((w) => norm(x.nome).includes(w)));
+  const prop = (soloComuni || catSel || macro) ? [] : (d.proposte || []).filter((x) => parole.every((w) => norm(x.nome).includes(w)));
   const sezProp = $("#proposte");
   sezProp.hidden = !prop.length;
   riempi(sezProp, prop.length ? [
@@ -686,32 +848,13 @@ async function vistaFamiglie(p, nuova) {
     r.totale ? h("a", { class: "btn primario", href: indirizzo("cerca", "", { q }) }, "Vedi gli articoli", icona("dx")) : null);
 }
 
-// barrette in alto a destra: una per ogni lavoro di raggruppamento (verde = fatto, azzurra = aggiornato/migliorato)
 const dataIt = (d) => (d || "").split("-").reverse().join("/");
-// + una barretta ROSSA (la prima) se la famiglia, o un tipo della categoria, e' nuovo e non ancora approvato (famiglie_nuove.json)
-const testoNuovo = (x) => "Nuov" + (x.tipo === "tipo" ? "o tipo" : "a famiglia") + " «" + x.nome + "» · " + x.catalogo + " · " + dataIt(x.data) + " — da approvare";
-function barretteLavori(lavori, nuove) {
-  lavori = lavori || []; nuove = nuove || [];
-  if (!lavori.length && !nuove.length) return null;
-  const titolo = nuove.map(testoNuovo).concat(lavori.map((l) => (l.tipo === "migliorato" ? "Migliorato" : "Raggruppamento") + " · " + dataIt(l.data) + (l.nota ? " — " + l.nota : ""))).join("\n");
-  const etichetta = [nuove.length ? (nuove.length === 1 ? "nuovo" : nuove.length + " nuovi") : "", lavori.length ? lavori.length + (lavori.length === 1 ? " lavoro" : " lavori") + " di raggruppamento" : ""].filter(Boolean).join(", ");
-  return h("span", { class: "lavori", title: titolo, "aria-label": etichetta },
-    nuove.length ? h("i", { class: "nuovo" }) : null,
-    lavori.slice(0, 8).map((l) => h("i", { class: l.tipo === "migliorato" ? "migliorato" : "" })));
-}
-const nuoveDi = (famiglieLista) => famiglieLista.filter((f) => f.nuova).map((f) => ({ ...f.nuova, nome: f.nome }));
-function lavoriUniti(famiglieLista) {     // i lavori di una categoria = quelli delle sue famiglie, senza doppioni
-  const visti = new Map();
-  for (const f of famiglieLista) for (const l of f.lavori || []) if (!visti.has(l.id)) visti.set(l.id, l);
-  return [...visti.values()].sort((a, b) => (a.data || "").localeCompare(b.data || "") || String(a.id).localeCompare(String(b.id)));
-}
 
-function schedaFamiglia(f, comeTrovata) {
+function schedaFamiglia(f, comeTrovata, macro) {
   const attr = f.attributi.slice(0, 4);
   const altri = f.attributi.length - attr.length;
   const altriCat = Object.keys(f.cataloghi).filter((c) => c !== CATALOGO);
-  return h("a", { class: "fam" + ((f.lavori || []).length || f.nuova ? " lav" : ""), href: indirizzo("famiglia", f.id) },
-    barretteLavori(f.lavori, nuoveDi([f])),
+  return h("a", { class: "fam", href: indirizzo("famiglia", f.id, macro ? { macro } : {}) },
     comeTrovata ? h("div", { class: "piede", title: "Questa famiglia si chiama anche così" }, "Trovata come «" + comeTrovata + "»") : null,
     h("div", { class: "testa" },
       h("div", { class: "tile", style: "--h:" + tinta(f.nome), "aria-hidden": "true" }, iniziali(f.nome)),
@@ -731,7 +874,8 @@ function statoArticoli(vista, id, p) {
     vista, id, q: p.get("q") || "", pagina: Math.max(1, parseInt(p.get("pagina") || "1", 10) || 1),
     foto: ["senza", "bassa", "dubbia", "con"].includes(p.get("foto")) ? p.get("foto") : "", v2: p.get("v2") || "",
     proposta: id === "senza" ? p.get("proposta") || "" : "",
-    ordine: p.get("ordine") || "nome", verso: p.get("verso") === "desc" ? "desc" : "asc", modo: p.get("modo") === "schede" ? "schede" : "tabella",
+    fam: vista === "cerca" ? p.get("fam") || "" : "", macro: p.get("macro") || "",
+    ordine: p.get("ordine") || (p.get("q") ? "rilevanza" : "nome"), verso: p.get("verso") === "desc" ? "desc" : "asc", modo: p.get("modo") === "schede" ? "schede" : "tabella",
     filtri: p.getAll("f").filter((f) => f.includes("::")).map((f) => { const i = f.indexOf("::"); return [f.slice(0, i), f.slice(i + 2)]; }),
   };
 }
@@ -743,7 +887,9 @@ function hashArticoli(s, cambi) {
   if (t.foto) p.set("foto", t.foto);
   if (t.v2) p.set("v2", t.v2);
   if (t.proposta) p.set("proposta", t.proposta);
-  if (t.ordine !== "nome") p.set("ordine", t.ordine);
+  if (t.fam) p.set("fam", t.fam);
+  if (t.macro) p.set("macro", t.macro);
+  if (t.ordine !== (t.q ? "rilevanza" : "nome")) p.set("ordine", t.ordine);
   if (t.verso === "desc") p.set("verso", "desc");
   if (t.modo !== "tabella") p.set("modo", t.modo);
   if (t.pagina > 1) p.set("pagina", t.pagina);
@@ -753,6 +899,7 @@ function paramApi(s, extra) {
   const p = new URLSearchParams(extra || {});
   if (CATALOGO) p.set("catalogo", CATALOGO);
   if (s.vista === "famiglia") p.set("famiglia", s.id === "senza" ? "-1" : s.id);
+  else if (s.fam) p.set("famiglia", s.fam);            // ricerca per nome ristretta a un tipo di prodotto
   if (s.q) p.set("q", s.q);
   if (s.foto) p.set("foto", s.foto);
   if (s.v2) p.set("v2", s.v2);
@@ -763,20 +910,20 @@ function paramApi(s, extra) {
 
 async function vistaArticoli(vista, id, p, nuova) {
   const s = statoArticoli(vista, id, p);
-  let titolo = "Ricerca", sotto = "";
+  let titolo = "Ricerca", sotto = "", madre = "";
   if (vista === "famiglia") {
     const d = await famiglie(CATALOGO);
     const f = id === "senza" ? { nome: s.proposta || "Senza famiglia" } : d.famiglie.find((x) => String(x.id) === id);
     titolo = f ? f.nome : "Famiglia";
+    madre = (f && f.madre) || "";                    // tipo di una famiglia divisa: la madre nel percorso
     if (s.proposta) {
       const x = (d.proposte || []).find((y) => y.nome === s.proposta);
       sotto = "Famiglia da approvare: articoli ancora senza famiglia, raggruppati per le prime parole del nome" +
         (x && x.note.length ? " · da confermare: " + x.note.join("; ") : "");
     }
     if (f && f.comune) sotto = "In " + Object.entries(f.cataloghi).map(([c, n]) => c + " (" + fmt(n) + ")").join(", ");
-    if (f && f.nuova) sotto = [h("span", { class: "nuovo-txt" }, h("i", { class: "sq-nuovo" }),
-      (f.nuova.tipo === "tipo" ? "Tipo nuovo" : "Famiglia nuova") + " (" + f.nuova.catalogo + ", " + dataIt(f.nuova.data) + "), da approvare"),
-      sotto ? " · " + sotto : ""];
+    if (f && f.nuova) sotto = (f.nuova.tipo === "tipo" ? "Tipo nuovo" : "Famiglia nuova") + " (" + f.nuova.catalogo + ", " + dataIt(f.nuova.data) + "), da approvare"
+      + (sotto ? " · " + sotto : "");
   } else {
     titolo = s.q ? "Risultati per «" + s.q + "»" : s.foto ? TITOLI_FOTO[s.foto] : "Tutti gli articoli";
   }
@@ -790,10 +937,16 @@ async function vistaArticoli(vista, id, p, nuova) {
       t = setTimeout(() => { const st = statoArticoli(vista, id, leggiHash().p); vai(hashArticoli(st, { q: qInput.value.trim(), pagina: 1 }), true); }, 250);
     });
     riempi($("#vista"), 
-      h("nav", { class: "briciole", "aria-label": "Percorso" }, h("a", { href: indirizzo("famiglie") }, "Famiglie"), icona("dx"),
-        h("span", { id: "bric-titolo" }, titolo)),
+      vista === "cerca" ? h("nav", { class: "briciole", "aria-label": "Percorso" }, h("a", { href: indirizzo("home") }, "Cerca per nome"), icona("dx"),
+          h("span", { id: "bric-titolo" }, titolo))
+        : h("nav", { class: "briciole", "aria-label": "Percorso" }, h("a", { href: indirizzo("famiglie") }, "Categorie"), icona("dx"),
+          s.macro ? [h("a", { href: indirizzo("famiglie", "", { macro: s.macro }) }, s.macro), icona("dx")] : null,
+          madre ? h("a", { href: indirizzo("famiglie", "", { categoria: norm(madre), macro: s.macro }) }, madre) : null, madre ? icona("dx") : null,
+          h("span", { id: "bric-titolo" }, titolo)),
       h("div", { class: "testa-art" },
-        h("div", null, h("h1", { id: "titolo-art" }, titolo), h("p", { class: "sotto", id: "sotto-art" }, sotto), h("div", { class: "comuni", id: "comuni" }), h("div", { id: "varianti" }))),
+        h("div", null, h("h1", { id: "titolo-art" }, titolo), h("p", { class: "sotto", id: "sotto-art" }, sotto),
+          h("div", { class: "capito", id: "capito" }), h("div", { class: "fam-trovate", id: "fam-trovate" }),
+          h("div", { class: "comuni", id: "comuni" }), h("div", { id: "varianti" }))),
       h("div", { class: "layout" },
         h("aside", { class: "filtri", id: "filtri", "aria-label": "Filtri" },
           h("div", { class: "intesta" }, h("h2", null, icona("filtro"), "Filtri"), h("button", { type: "button", class: "btn piatto", id: "azzera", hidden: true }, "Azzera")),
@@ -816,6 +969,8 @@ async function vistaArticoli(vista, id, p, nuova) {
   const [fac, art] = await Promise.all([api("/api/faccette", paramApi(s, { tutte: "1" }), A.ctrl.signal), api("/api/articoli", par, A.ctrl.signal)]);
   $("#risultati").classList.remove("carico");
   disegnaComuni(fac, s);
+  disegnaCapito(art, s);
+  disegnaFamTrovate(art, s);
   disegnaFaccette(fac, s);
   disegnaRisultati(art, fac, s);
   disegnaVarianti(vista, id, s);
@@ -830,7 +985,7 @@ async function disegnaVarianti(vista, id, s) {
   const f = await famiglie(CATALOGO);
   const fam = f.famiglie.find((x) => String(x.id) === id) || {};
   const lavori = fam.lavori || [];
-  if (!lavori.length) { riempi(box); return; }
+  if (!lavori.length && !fam.gialli) { riempi(box); return; }
   const chiave = id + "|" + CATALOGO;
   if (!VARIANTI.has(chiave)) VARIANTI.set(chiave, api("/api/varianti", new URLSearchParams({ famiglia: id, ...(CATALOGO ? { catalogo: CATALOGO } : {}) })));
   let v;
@@ -851,8 +1006,7 @@ async function disegnaVarianti(vista, id, s) {
   const det = h("details", { class: "varianti", open: true },
     h("summary", null, "Famiglie raggruppate in questo tipo", h("small", null, fmt(v.n_famiglie) + (v.n_famiglie === 1 ? " famiglia" : " famiglie")), icona("giu", "chev")),
     h("div", { class: "corpo-var" },
-      h("div", { class: "lavori-var" }, lavori.map((l) => h("div", null,
-        h("i", { class: "sq" + (l.tipo === "migliorato" ? " migliorato" : "") }), h("b", null, dataIt(l.data) + " · "), l.nota))),
+      h("div", { class: "lavori-var" }, lavori.map((l) => h("div", null, h("b", null, dataIt(l.data) + " · "), l.nota))),
       v.n_gialli ? h("div", { class: "legenda-giallo" }, h("i"), "In giallo: " + fmt(v.n_gialli) + (v.n_gialli === 1 ? " articolo" : " articoli")
         + " non sicuri (messi nel tipo più vicino, o in più tipi perché indecisi: «anche in» / «da»). Passa sopra per il dettaglio.") : null,
       v.famiglie.length ? h("div", { class: "var-lista" }, v.famiglie.map((x) => chip(x, x.base ? x.nome + " (già così)" : x.nome)))
@@ -873,6 +1027,35 @@ async function caricaFotoN() {          // numeri per il menu «Foto» (per il c
     FOTO_N = { tutte: somma("totale"), con: somma("totale") - somma("senza"), senza: somma("senza"), bassa: somma("bassa"), dubbia: somma("dubbia"), _cat: CATALOGO };
     FOTO_T = Date.now();
   } catch (e) { FOTO_N = null; }
+}
+
+/* ricerca per nome: come e' stata capita la frase (misure, nomi alternativi, parole corrette o tolte) */
+function disegnaCapito(d, s) {
+  const box = $("#capito");
+  if (!box) return;
+  const c = d.capito || [];
+  if (!s.q || !c.length) { riempi(box); return; }
+  const testo = (x) => x.tipo === "parola" || x.tipo === "sigla" ? x.testo : x.tipo === "numero" ? x.testo + " (Ø, DN, pollici, mm…)" : x.etichetta;
+  riempi(box, h("span", { class: "lbl" }, "Ho capito:"),
+    c.map((x) => h("span", { class: "ch " + x.tipo + (x.tolta ? " tolta" : ""),
+      title: x.tolta ? "Nessun articolo ha anche questa parola: non considerata" : fmt(x.n) + " articoli la contengono" }, testo(x))),
+    (d.tolte || []).length ? h("span", { class: "avv" }, "Nessun articolo con tutte le parole: non considerato «" + d.tolte.join("», «") + "»") : null,
+    d.forse ? h("span", { class: "avv" }, "Forse cercavi ", h("a", { href: indirizzo("cerca", "", { q: d.forse }) }, "«" + d.forse + "»"), "?") : null);
+}
+
+/* ricerca per nome: i tipi di prodotto in cui sono i risultati; un clic restringe la ricerca a quel tipo */
+function disegnaFamTrovate(d, s) {
+  const box = $("#fam-trovate");
+  if (!box) return;
+  const f = d.famiglie_trovate || [];
+  if (s.vista !== "cerca" || !f.length || (f.length === 1 && !s.fam)) { riempi(box); return; }
+  const scelta = f.find((x) => String(x.id) === s.fam);
+  if (scelta) { $("#titolo-art").textContent = "«" + s.q + "» in " + scelta.nome; $("#bric-titolo").textContent = $("#titolo-art").textContent; }
+  riempi(box, h("span", { class: "lbl" }, "Tipi di prodotto:"),
+    s.fam ? h("button", { type: "button", onclick: () => vai(hashArticoli(s, { fam: "", pagina: 1, filtri: [] })) }, "Tutti") : null,
+    f.map((x) => h("button", { type: "button", class: String(x.id) === s.fam ? "on" : "", title: (x.madre && x.madre !== x.nome ? x.madre + " › " : "") + x.nome,
+      onclick: () => vai(hashArticoli(s, { fam: String(x.id) === s.fam ? "" : String(x.id), pagina: 1, filtri: [] })) },
+      x.nome, h("b", null, fmt(x.n)))));
 }
 
 function disegnaComuni(fac, s) {
@@ -949,7 +1132,7 @@ function disegnaRisultati(d, fac, s) {
     .sort((a, b) => b.articoli - a.articoli).slice(0, 8).sort((a, b) => (ORDINE[a.chiave] ?? 99) - (ORDINE[b.chiave] ?? 99)).map((a) => a.chiave);
 
   // barra: totale, ordinamento, vista
-  const opzOrd = [["nome", "Nome"], ["codice", "Codice"], ...fac.attributi.map((a) => ["a:" + a.chiave, etichetta(a.chiave)])];
+  const opzOrd = [...(s.q ? [["rilevanza", "Pertinenza"]] : []), ["nome", "Nome"], ["codice", "Codice"], ...fac.attributi.map((a) => ["a:" + a.chiave, etichetta(a.chiave)])];
   if (!opzOrd.some(([v]) => v === s.ordine)) opzOrd.push([s.ordine, s.ordine.startsWith("a:") ? etichetta(s.ordine.slice(2)) : s.ordine]);
   const nFiltri = s.filtri.length;
   riempi($("#barra-ris"), 
@@ -1014,7 +1197,7 @@ function tabellaArticoli(righe, colonne, s) {
       return h("tr", { onclick: () => apriDettaglio(i, s) },
         h("td", { class: "cod" }, h("span", { class: "mono codice" }, r.cod)),
         h("td", { class: "nome" }, h("button", { type: "button", onclick: (e) => { e.stopPropagation(); apriDettaglio(i, s); } }, r.nome || r.descr),
-          mostraFam ? h("span", { class: "fam-b" }, r.famiglia || "senza famiglia") : null),
+          mostraFam ? h("span", { class: "fam-b" }, r.famiglia || "senza famiglia") : null, boxAmbiguita(r)),
         colonne.map((k) => val[k] != null ? h("td", { class: "val" + (val[k].length <= 24 ? " corta" : "") }, bottoneValore(s, k, val[k])) : h("td", { class: "val vuota", "aria-label": "nessun valore" }, "—")));
     }))));
 }
@@ -1027,7 +1210,8 @@ function schedaArticolo(r, i, s) {
     h("div", { class: "nomi" },
       h("h3", null, h("button", { type: "button", onclick: (e) => { e.stopPropagation(); apriDettaglio(i, s); } }, r.nome || r.descr)),
       h("p", { class: "n2" }, h("span", { class: "etq" }, "nomeV2"), h("span", null, r.nome2 || "—")),
-      h("p", { class: "ds" }, h("span", { class: "etq" }, "Descrizione"), h("span", null, r.descr))),
+      h("p", { class: "ds" }, h("span", { class: "etq" }, "Descrizione"), h("span", null, r.descr)),
+      boxAmbiguita(r)),
     r.attr.length ? h("dl", null, r.attr.map(([k, v]) => h("div", null, icAttr(k),
         h("div", { style: "min-width:0" }, h("dt", { title: (META[k] || {}).etichetta || k }, etichetta(k)), h("dd", null, bottoneValore(s, k, v))))))
       : h("p", { class: "tenue", style: "margin:0;font-size:13px" }, "Nessun attributo trovato."));
@@ -1103,6 +1287,15 @@ function fotoMancante(r) {
     h("p", null, "La foto compare ricaricando la pagina."));
 }
 
+/* ambiguita' tra nome e attributi: riquadro giallo con una riga per ambiguita' */
+function boxAmbiguita(r) {
+  const a = r.amb || [];
+  if (!a.length) return null;
+  return h("div", { class: "amb", onclick: (e) => e.stopPropagation() },
+    h("b", null, a.length === 1 ? "Ambiguità: " : "Ambiguità (" + a.length + "):"),
+    a.length === 1 ? a[0] : h("ul", null, a.map((t) => h("li", null, t))));
+}
+
 /* ---- dettaglio di un articolo (pannello laterale) ---- */
 let primaDelDettaglio = null;
 function apriDettaglio(i, s) {
@@ -1123,6 +1316,7 @@ function apriDettaglio(i, s) {
     h("div", { class: "barra" }, h("span", { class: "mono codice" }, r.cod), h("span", { class: "tenue" }, r.catalogo), chiudi),
     h("div", { class: "corpo" },
       h("h2", { id: "det-titolo" }, r.nome || r.descr),
+      boxAmbiguita(r),
       fotoDettaglio(r),
       h("dl", { class: "campi" },
         h("dt", null, "Famiglia"), h("dd", null, famLink),
@@ -1212,7 +1406,8 @@ $("#catalogo").addEventListener("change", (e) => {
   const { vista, id } = leggiHash();
   // cambiando catalogo una famiglia resta valida (sono condivise); la ricerca tiene il testo
   if (vista === "famiglia" || vista === "cerca") vai(indirizzo(vista, id, { q: leggiHash().p.get("q") || "" }));
-  else vai(indirizzo(vista === "candidati" ? "candidati" : "famiglie"));
+  else if (vista === "famiglie") vai(indirizzo("famiglie", "", { macro: leggiHash().p.get("macro") || "" }));
+  else vai(indirizzo(vista === "candidati" ? "candidati" : "home"));
 });
 window.addEventListener("hashchange", instrada);
 caricaBase().then(instrada).catch(() => riempi($("#vista"), h("div", { class: "vuoto" }, ERRORE_DB)));

@@ -1,0 +1,149 @@
+# Codici senza foto dal sito ufficiale (Cod. Fornitore;Descrizione;Nota)
+11872;Gruppo Manometrico 1 Via Alta Pressione Per Gas R290 - R600 - R1234yf;codice non trovato nelle tabelle sku del sito tecnogas.net
+12355;Profilo In Acciaio 41x41x2,5mm L.3000mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+11259;Bombola Azogen Di Idro-azoto Lt.1 - 110bar;codice non trovato nelle tabelle sku del sito tecnogas.net
+11089;Staffa Nera Con Barra L.800 X H.400 X P.420 Mod.newbracket C/livella (francese);codice non trovato nelle tabelle sku del sito tecnogas.net
+11100;Staffa Nera Con Barra L.800 X H.400 X P.420 Mod.newbracket C/livella;codice non trovato nelle tabelle sku del sito tecnogas.net
+12766;Supporto Bloccaggio Canalina 65x50;codice non trovato nelle tabelle sku del sito tecnogas.net
+12767;Supporto Bloccaggio Canalina 90x65;codice non trovato nelle tabelle sku del sito tecnogas.net
+12768;Supporto Bloccaggio Canalina 125x75;codice non trovato nelle tabelle sku del sito tecnogas.net
+11658N;Hld-200 Cercafughe Elettronico Universale;codice non trovato nelle tabelle sku del sito tecnogas.net
+11455;Supporto Per Bombola 5/16 Sae;codice non trovato nelle tabelle sku del sito tecnogas.net
+11318;Kit Raccordi In Valigetta;codice non trovato nelle tabelle sku del sito tecnogas.net
+OX2800;Ox2800 Bombola Di Ossigeno Da Lt.1      Caricata A 110bar;codice non trovato nelle tabelle sku del sito tecnogas.net
+11522;Tecnogas Chiave Forcella D.19;codice non trovato nelle tabelle sku del sito tecnogas.net
+11590;Kit Lavaggio Impianti Ac A Ciclo Continuo;codice non trovato nelle tabelle sku del sito tecnogas.net
+12854;Canalina Marrone 125x75 L.2000 Mod.afrika;codice non trovato nelle tabelle sku del sito tecnogas.net
+12892;Curva A Muro Per Canalina 125x75 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12877;Angolo Esterno Per Canalina 125x75marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+11072V2;Kit 2 Tubi "fastpipe" V2.0 Diametri 1/4"+1/2" L =;codice non trovato nelle tabelle sku del sito tecnogas.net
+17160;7amp Switch Per Stazioni Di Recupero Cod. 11712-15-18;codice non trovato nelle tabelle sku del sito tecnogas.net
+17416;Gabbia Di Protezione Mod. Webby Taglia M Mis. L.1050xp.650xh950mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17140;Elettrovalvola Di Ricambio Per Pompa Per Il Vuoto Ds Pro Max-8;codice non trovato nelle tabelle sku del sito tecnogas.net
+12360;Kit Fissaggio 90 X Profilo  41x41mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+12335;Collare Fissaggio 19x76mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+17156;Scheda Elettronica Per Pompa Vuoto Ds Pro 11182;codice non trovato nelle tabelle sku del sito tecnogas.net
+17157;Scheda Elettronica Per Pompa Vuoto Ds Pro 11184;codice non trovato nelle tabelle sku del sito tecnogas.net
+12344;Collare Fissaggio 19x219mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+11951;Supporto Curva 90 Per Tubo Fastpipe  1/4 E  3/8;codice non trovato nelle tabelle sku del sito tecnogas.net
+14399;Telecomando Per Sistema Vmc Assolo 9.1 E Assolo Te Base;codice non trovato nelle tabelle sku del sito tecnogas.net
+17152;Guscio Di Protezione Sinistro Per Pompa Vuoto Ds Pro-1 Li;codice non trovato nelle tabelle sku del sito tecnogas.net
+12352;Profilo In Acciaio 41x41x2,5mm L.1000mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+17447;Gabbia Di Protezione Mod. Circle Taglia L Mis. L.1150xp.650xh1200mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+11319;Valigetta Completa Di Raccordi A Stringere E Autoflangianti;codice non trovato nelle tabelle sku del sito tecnogas.net
+11079V2;Kit 2 Tubi Fastpipe V2.0 Diametri 3/8+5/8 L = 6 Metri;codice non trovato nelle tabelle sku del sito tecnogas.net
+12252;Sistema Modulare L.1000xp.1200xh.270-360mm C/bac.;codice non trovato nelle tabelle sku del sito tecnogas.net
+12329;Collare Fissaggio 19x42mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+14426;Kit Smorzatore Acustico - Noise Damper 160;codice non trovato nelle tabelle sku del sito tecnogas.net
+17161;Led Di Ricambio Per Stazioni Di Recupero Cod. 11718;codice non trovato nelle tabelle sku del sito tecnogas.net
+12321;Collare Fissaggio 13x114mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12241;Sistema Modulare L.1000xp.1200xh.500mm C/bac. Per Unita Esterne, Antiscivolo;codice non trovato nelle tabelle sku del sito tecnogas.net
+12120;Mini Base A Pavimento Antivibrante In Sbr P=410 Mm X 11 Mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17143;Tappo Carter Carico Olio Ricambio Per Pompa Per Il Vuoto Ds Pro Max-8;codice non trovato nelle tabelle sku del sito tecnogas.net
+14300;Sistema Vmc Assolo 91-1.0 On-off 3 Velocita;codice non trovato nelle tabelle sku del sito tecnogas.net
+11871;Gruppo Manometrico 1 Via Bassa Pressioneper Gas R32 E R410a;codice non trovato nelle tabelle sku del sito tecnogas.net
+17153;Guscio Corpo Motore Per Pompa Vuoto Ds Pro-1 Li;codice non trovato nelle tabelle sku del sito tecnogas.net
+17151;Guscio Di Protezione Destro Per Pompa Vuoto Ds Pro-1 Li;codice non trovato nelle tabelle sku del sito tecnogas.net
+11878;Manometro Ap/hp Per  Gruppo Manometrico 1 Via  R600 - R290 - R1234yf;codice non trovato nelle tabelle sku del sito tecnogas.net
+50712;Riduzione Rame Mf 5/8x1/2 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+12251;Sistema Modulare L.1000xp.1200xh.270-360mm Per Uni;codice non trovato nelle tabelle sku del sito tecnogas.net
+12253;Sistema Modulare                        L.2000xp.1200xh.270-360mm X Unita;codice non trovato nelle tabelle sku del sito tecnogas.net
+11870;Gruppo Manometrico 1 Via Alta Pressione;codice non trovato nelle tabelle sku del sito tecnogas.net
+17412;Gabbia Di Protezione Mod. Linea Taglia L Mis. L.1150xp.650xh1200mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+50714;Riduzione Rame Mf 7/8x3/4 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+17123;Carter Per Pompa Vuoto Ds Pro-1 Li;codice non trovato nelle tabelle sku del sito tecnogas.net
+12341;Collare Fissaggio 19x139mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12255;Sistema Modulare L.3000xp.1200xh.270-360mm Per Unita Esterne, Piedini Regolabili;codice non trovato nelle tabelle sku del sito tecnogas.net
+12334;Collare Fissaggio 19x70mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+17445;Gabbia Di Protezione Mod. Circle Taglia S Mis. L.900xp.450xh680mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17440;Gabbia Di Protezione Mod. Arrow Taglia S Mis. L.900xp.450xh680mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+50749;Curva A Saldare Rame 45 Ff 2.1/8;codice non trovato nelle tabelle sku del sito tecnogas.net
+17112;Manometro Alta Pressione Per Recuperatori;codice non trovato nelle tabelle sku del sito tecnogas.net
+12353;Profilo In Acciaio 41x41x2,5mm L.1200mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+AB1067K01;Restore 1l. - Pulitore Alcalino Delicato Spray Per Condensatori;codice non trovato nelle tabelle sku del sito tecnogas.net
+17144;Tappo Carter Scarico Olio Ricambio Per Pompa Per Il Vuoto Ds Pro;codice non trovato nelle tabelle sku del sito tecnogas.net
+11652;Cercafughe Elettr.gas Refrigerantimod. T;codice non trovato nelle tabelle sku del sito tecnogas.net
+17133;Pulsante On/off Per Recuperatore 11712;codice non trovato nelle tabelle sku del sito tecnogas.net
+50715;Riduzione Rame Mf 1.3/8x1.1/8 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+12304;Collare Fissaggio 13x28mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12240;Sistema Modulare L.1000xp.1200xh.500mm Per Unita';codice non trovato nelle tabelle sku del sito tecnogas.net
+11284;Bombola Azogen Di Idro-azoto Lt.2.42 - 110bar;codice non trovato nelle tabelle sku del sito tecnogas.net
+12128;Base Di Spessoramento Antivibrante In Sbr P=1000mm X H. 110mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+R00844;Nastro Alluminio H.50x50mt.xsp.50mcr. Con Supporto Adesivato (30mcr Alluminio+ 2;codice non trovato nelle tabelle sku del sito tecnogas.net
+12328;Collare Fissaggio 19x35mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+17155;Scheda Elettronica Per Pompa Vuoto Ds Pro 11180;codice non trovato nelle tabelle sku del sito tecnogas.net
+12891;Curva A Muro Per Canalina 90x65 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12861;Giunto Coperchio Per Canalina 90x65 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12325;Collare Fissaggio 19x18mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+11952;Supporto Curva 90 Per Tubo Fastpipe  1/2 E  5/8;codice non trovato nelle tabelle sku del sito tecnogas.net
+AB1067P01;Restore 5l. - Pulitore Alcalino Delicato Per Condensatori;codice non trovato nelle tabelle sku del sito tecnogas.net
+12310;Collare Fissaggio 13x64mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12351;Profilo In Acciaio 41x41x2,5mm L.750mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+17121;Carter Per Pompa Vuoto Ds Pro;codice non trovato nelle tabelle sku del sito tecnogas.net
+12358;Kit Staffa Regolabile X Profilo  41x41mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+50711;Riduzione Rame Mf 1/2x3/8 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+12862;Giunto Coperchio Per Canalina 125x75 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12330;Collare Fissaggio 19x48mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+11834;Bacinella Racc.condensa In Lamiera Elettrozincata L.850 X P.390mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17125;Interruttore Accensione Per Pompa Vuoto Ds Pro;codice non trovato nelle tabelle sku del sito tecnogas.net
+12852;Canalina Marrone C/pellicola 90x65 L.2000 Mod. Afrika;codice non trovato nelle tabelle sku del sito tecnogas.net
+12350;Profilo In Acciaio 41x41x2,5mm L.500mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+12898;Giunto Flessibile 65x50 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12320;Collare Fissaggio 13x108mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+50713;Riduzione Rame Mf 3/4x5/8 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+50716;Riduzione Rame Mf 1.5/8x1.3/8 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+50826;Riduzione Rame Mf 3/4x5/8 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+11873;Gruppo Manometrico 1 Via Bassa Pressione Per Gas R290 - R600 - R1234yf;codice non trovato nelle tabelle sku del sito tecnogas.net
+12254;Sistema Modulare L.2000xp.1200xh.270-360mm  C/bac. Per Unita Esterne, Piedini Re;codice non trovato nelle tabelle sku del sito tecnogas.net
+12127;Base Di Spessoramento Antivibrante In Sbr P=600mm X H. 110mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17120;Tappo Olio/valvola Zavoratrice Per Pompa Vuoto Ds Pro;codice non trovato nelle tabelle sku del sito tecnogas.net
+12357;Staffa Di Collegamento X Profilo  41x41mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+12882;Curva Piana Per Canalina 125x75 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+14306;Telecomando 2.0 Per Sistema Vmc Assolo Cod. 14302;codice non trovato nelle tabelle sku del sito tecnogas.net
+12121;Mini Base A Pavimento Antivibrante In Sbr P=250 Mm X 20 Mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17118;Lampadina Bianca Di Segnalazione Per Recuperatore;codice non trovato nelle tabelle sku del sito tecnogas.net
+12244;Sistema Modulare L.2000xp.1200xh.500mm Per Unita Esterne, Antiscivolo;codice non trovato nelle tabelle sku del sito tecnogas.net
+11071V2;Kit 2 Tubi "fastpipe" V2.0 Diametri 1/4"+3/8" L =;codice non trovato nelle tabelle sku del sito tecnogas.net
+R00476;Termometro A Infrarossi C/puntam. A Laser;codice non trovato nelle tabelle sku del sito tecnogas.net
+17415;Gabbia Di Protezione Mod. Webby Taglia S Mis. L.900xp.680xh450mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+50710;Riduzione Rame Mf 3/8x1/4 A Saldare;codice non trovato nelle tabelle sku del sito tecnogas.net
+12354;Profilo In Acciaio 41x41x2,5mm L.2000mm Per Sistemi Portanti;codice non trovato nelle tabelle sku del sito tecnogas.net
+12876;Angolo Esterno Per Canalina 90x65 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+AB1068P01;Jab 5l. - Pulitore Profumato Per Climatizzatori E;codice non trovato nelle tabelle sku del sito tecnogas.net
+12871;Angolo Interno Per Canalina 90x65 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+11558;Pompa Carica Olio A Pistone Con Attacco Da 1/4 Sae;codice non trovato nelle tabelle sku del sito tecnogas.net
+AB1068K01;Jab 1lt Pulitore Profumato Spray Clima;codice non trovato nelle tabelle sku del sito tecnogas.net
+17154;Guscio Corpo Motore Per Pompa Vuoto Ds Pro;codice non trovato nelle tabelle sku del sito tecnogas.net
+11815;Giunto Flessibile 80x60 Mod. Art-eco;codice non trovato nelle tabelle sku del sito tecnogas.net
+12356;TAPPO CHIUSURA 41X41MM X PROFILO IN ACCI AIO PER SISTEMI PORTANTI;codice non trovato nelle tabelle sku del sito tecnogas.net
+17411;Gabbia Di Protezione Mod. Linea Taglia M Mis. L.1050xp.650xh950mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+11430;Gruppo Manometrico Tipo 4 Vie X Gas R22 - R407c -;codice non trovato nelle tabelle sku del sito tecnogas.net
+12300;Collare Fissaggio 13x12mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+11896;Manometro Bp/lp Per  Gruppo Manometrico 1 Via R410a - R32;codice non trovato nelle tabelle sku del sito tecnogas.net
+12850;Canalina Marrone C/pellicola 65x50 L.2000 Mod. Afrika;codice non trovato nelle tabelle sku del sito tecnogas.net
+17162;Led Di Ricambio Per Stazioni Di Recupero Cod. 11712;codice non trovato nelle tabelle sku del sito tecnogas.net
+17441;Gabbia Di Protezione Mod. Arrow Taglia M Mis. L.1050xp.650xh950mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+17145;Tappo Carter Scarico Olio Ricambio Per Pompa Per Il Vuoto Ds Pro-1 Li;codice non trovato nelle tabelle sku del sito tecnogas.net
+12872;Angolo Interno Per Canalina 125x75 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12308;Collare Fissaggio 13x54mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+TR116601;External - Benda Turafalle Esterno Per Metalli Per Sistemi Hvacr;codice non trovato nelle tabelle sku del sito tecnogas.net
+12301;Collare Fissaggio 13x15mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12336;Collare Fissaggio 19x89mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+14391;Sistema Vmc Assolo Mod. Te-22 1.0 D.160 Con Teleco;codice non trovato nelle tabelle sku del sito tecnogas.net
+12323;Collare Fissaggio 19x12mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12894;Curva Regolabile Da 45 A 135 65x50 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12331;Collare Fissaggio 19x54mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+11093;Staffa Con Barra L.800 X H.400 X P.420 Mod.newbracket C/livella;codice non trovato nelle tabelle sku del sito tecnogas.net
+17410;Gabbia Di Protezione Mod. Linea Taglia S Mis. L.900xp.450xh680mm;codice non trovato nelle tabelle sku del sito tecnogas.net
+12911;Riduzione Derivazione Per Canalina 125x90 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12326;Collare Fissaggio 19x22mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+11708;Stazione Di Recupero Per Gas Refrigeranti Per Gas Combustibili, Versione Atex, C;codice non trovato nelle tabelle sku del sito tecnogas.net
+12865;Passaggio A Muro Per Canalina 65x50 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12333;Collare Fissaggio 19x64mm Per Tubi Raffreddamento;codice non trovato nelle tabelle sku del sito tecnogas.net
+12867;Passaggio A Muro Per Canalina 125x75 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12881;Curva Piana Per Canalina 90x65 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+12880;Curva Piana Per Canalina 65x50 Marrone;codice non trovato nelle tabelle sku del sito tecnogas.net
+11899;Gomma Di Protezione Blue Per Manometri Diam. 80;codice non trovato nelle tabelle sku del sito tecnogas.net
+17165;Tappo Carter Scarico Olio Per Pompa Per Vuoto Cod. 11188;codice non trovato nelle tabelle sku del sito tecnogas.net
+11875;Gruppo Manometrico 1 Via Solo Corpo Alta Pressione;codice non trovato nelle tabelle sku del sito tecnogas.net
+12245;Sistema Modulare L.2000xp.1200xh.500mm C/bac. Per Unita Esterne, Antiscivolo;codice non trovato nelle tabelle sku del sito tecnogas.net

@@ -26,11 +26,11 @@ import server  # noqa: E402
 
 def trova(cur, q, attese):
     cond, params = server.condizioni(q, "", "", "", 0, ())
-    cur.execute("SELECT m.codice, coalesce(f.nome, '') FROM materiale m LEFT JOIN famiglia f ON f.id = m.famiglia_id WHERE " + cond,
-                params)
+    cur.execute("SELECT m.codice, coalesce(f.nome, ''), coalesce(f.madre, '') FROM materiale m LEFT JOIN famiglia f "
+                "ON f.id = m.famiglia_id WHERE " + cond, params)
     righe = cur.fetchall()
-    ok = sum(1 for _, f in righe if f in attese)
-    return {c for c, _ in righe}, len(righe), ok
+    ok = sum(1 for _, f, madre in righe if f in attese or madre in attese)   # una madre divisa in tipi vale per i suoi tipi
+    return {c for c, _, _ in righe}, len(righe), ok
 
 
 def main():
@@ -43,8 +43,14 @@ def main():
         prove = json.load(f)["prove"]
     with open(os.path.join(QUI, "alias_famiglie.json"), encoding="utf-8") as f:
         fam_alias = json.load(f)["famiglie"]
-    cur.execute("SELECT nome FROM famiglia")
-    esistenti = {r[0] for r in cur.fetchall()}
+    cur.execute("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'famiglia' "
+                "AND column_name = 'madre')")
+    server._MADRE[0] = cur.fetchone()[0]                  # server.ha_madre() senza il pool di connessioni della pagina
+    ix = server.motore.Indice()                           # «dopo» = la ricerca per nome della pagina (web/motore.py)
+    ix.costruisci(cur)
+    server.motore.INDICE = ix
+    cur.execute("SELECT nome FROM famiglia UNION SELECT madre FROM famiglia WHERE madre IS NOT NULL")
+    esistenti = {r[0] for r in cur.fetchall()}             # anche le madri divise in tipi (non hanno piu' una riga loro)
     for nome in fam_alias:
         if nome not in esistenti:
             print("ATTENZIONE: alias per una famiglia che non esiste:", nome)

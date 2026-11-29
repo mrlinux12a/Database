@@ -1,0 +1,37 @@
+# Codici senza foto dal sito ufficiale (Cod. Fornitore;Descrizione;Nota)
+9903200PN16;FLAN.POLIPR.SCORR.PN16 200/200;codice non trovato nelle pagine prodotto del sito ufficiale
+DFIX10P;2940D DENTINI DI AGGRAFFAGGIO 39-228 X GIUNTI ANTISFILAMENTO;codice non trovato nelle pagine prodotto del sito ufficiale
+25995014;Volantino Dn 40-50;codice non trovato nelle pagine prodotto del sito ufficiale
+25995017;Volantino Dn 60-65-80;codice non trovato nelle pagine prodotto del sito ufficiale
+25995019;Volantino Dn 100;codice non trovato nelle pagine prodotto del sito ufficiale
+25995024;Volantino Dn 200;codice non trovato nelle pagine prodotto del sito ufficiale
+25995020;Volantino Dn 125-150;codice non trovato nelle pagine prodotto del sito ufficiale
+25995026;Volantino Dn 250;codice non trovato nelle pagine prodotto del sito ufficiale
+25995028;Volantino Dn 300;codice non trovato nelle pagine prodotto del sito ufficiale
+29143.0308.POLY;Saldatrice Polymatic Smart;codice non trovato nelle pagine prodotto del sito ufficiale
+491407160125V;Ti Ridotto Pe100 Sdr11 160x125;codice non trovato nelle pagine prodotto del sito ufficiale
+$CV1200135;SALDATRICE ELETTRICA;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660150;Sarac.c.piatto C.gom.dn150 Pn10-16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660125;Sarac.c.piatto C.gom.dn125 Pn10-16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+436207025;Val.sfera Pe100 Gas/acq 25;codice non trovato nelle pagine prodotto del sito ufficiale
+29143.0308.CODE;Saldatrice Polycode Smart;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660250;Sarac.c.piatto C.gomm.dn250 Pn16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+9903225PN16;FLAN.POLIPR.SCORR.PN16 200/225;codice non trovato nelle pagine prodotto del sito ufficiale
+4921N7032010;Adattatore Pe/pa Filt.maschio 32x1";codice non trovato nelle pagine prodotto del sito ufficiale
+495804315090;Collare Pe Ef A Tronchetto 315x90;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660400;Sarac.c.piatto C.gomm.dn400 Pn16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+9903250PN16;FLAN.POLIPR.SCORR.PN16 250/250;codice non trovato nelle pagine prodotto del sito ufficiale
+490904032;Gomito A 180 Pe Ef Geotermia 32;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660100;Sarac.c.piatto C.gom.dn100 Pn10-16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660500;Sarac.c.piatto C.gomm.dn500 Pn16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660065;Sarac.c.piatto C.gomm.dn65 Pn10-16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660050;Sarac.c.piatto C.gomm.dn50 Pn10-16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660080;Sarac.c.piatto C.gomm.dn80 Pn10-16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660200;Sarac.c.piatto C.gomm.dn200 Pn16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+163000200013;Presa A Staffa Pp Plassaddle 200x1.1/4";codice non trovato nelle pagine prodotto del sito ufficiale
+15990002P;Chiave Smontaggio G-plass 32-63;codice non trovato nelle pagine prodotto del sito ufficiale
+491407160090V;Ti Ridotto Pe100 Sdr11 160x90;codice non trovato nelle pagine prodotto del sito ufficiale
+497704180;Adattatore Ef Pe/ghisa Flang. 180;codice non trovato nelle pagine prodotto del sito ufficiale
+SJ25660300;Sarac.c.piatto C.gomm.dn300 Pn16 C/vol;codice non trovato nelle pagine prodotto del sito ufficiale
+160850032005;Staffa Pp 2b Sfusa 32x1/2;codice non trovato nelle pagine prodotto del sito ufficiale
+216148M060010;COLLARI PRESA 60-1;codice non trovato nelle pagine prodotto del sito ufficiale

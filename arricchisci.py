@@ -21,7 +21,7 @@ import sys
 import psycopg2
 import psycopg2.extras
 
-from arricchimento import attributi, cataloghi, comuni, v2
+from arricchimento import ambiguita, attributi, cataloghi, comuni, v2
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CATALOGO_DEFAULT = "Air Control SRL"
@@ -72,7 +72,7 @@ def main():
     if hasattr(modulo, "prepara"):
         modulo.prepara([(r[1], r[2]) for r in righe])
 
-    nomi, nomi2, attrs, errori, scartati = {}, {}, {}, 0, 0
+    nomi, nomi2, attrs, errori, scartati, ambigui = {}, {}, {}, 0, 0, {}
     for codice, forn, descr, colonne in righe:
         try:
             nome, at = cataloghi.analizza(modulo, forn, descr, colonne)
@@ -85,6 +85,9 @@ def main():
         nomi[codice] = nome
         nomi2[codice] = v2.pulisci(nome, buoni)
         attrs[codice] = buoni
+        amb = cataloghi.ambiguita(modulo, forn)
+        if amb:
+            ambigui[codice] = amb
 
     conta = collections.Counter(k for at in attrs.values() for k in at)
     orig = collections.Counter((k, v["origine"]) for at in attrs.values() for k, v in at.items())
@@ -93,6 +96,7 @@ def main():
     for chiave, etichetta, gruppo, nuovo in attributi.ATTRIBUTI:
         o = {k2: n for (k1, k2), n in orig.items() if k1 == chiave}
         print(f"  {chiave:<18} {conta.get(chiave, 0):5d}   {o if o else ''}")
+    print(f"ambiguita': {len(ambigui)} articoli, {sum(len(x) for x in ambigui.values())} frasi (famiglia «{ambiguita.FAMIGLIA}»)")
     if a.prova:
         return 0
 
@@ -107,6 +111,7 @@ def main():
     psycopg2.extras.execute_values(
         cur, """insert into materiale_attributo (codice, chiave, valore, valore_num, unita, origine, fonte) values %s""",
         rows, page_size=2000)
+    ambiguita.scrivi(cur, a.catalogo, ambigui)
     conn.commit()
     print("scritto nel database:", len(nomi), "nomi,", len(rows), "attributi")
     return 0

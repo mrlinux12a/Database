@@ -9,6 +9,7 @@ le coppie di parole dopo la prima (per i cataloghi i cui nomi non hanno virgole,
 """
 import argparse
 import collections
+import re
 
 import psycopg2.extras
 
@@ -41,7 +42,8 @@ def main():
             for seg in segmenti:
                 per_nome[seg][base] += 1
         else:
-            segmenti = {s.strip().lower() for s in n2.split(",")[1:] if s.strip()}  # il primo pezzo e' il nome base
+            # il primo pezzo e' il nome base; non si spezza la virgola decimale («spessore 0,6» dava il candidato «6», K-Flex)
+            segmenti = {s.strip().lower() for s in re.split(r",(?!\d)", n2)[1:] if s.strip()}
         for seg in segmenti:
             conta[seg] += 1
             esempio.setdefault(seg, cod)

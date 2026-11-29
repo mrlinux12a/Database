@@ -411,3 +411,27 @@ class _Spostato:
 
     def start(self):
         return self._inizio
+
+
+# --- ambiguita' tra nome e attributi (2026-11-23): l'articolo va anche nella famiglia «Ambiguità» (arricchimento/ambiguita.py)
+from .. import ambiguita as _amb  # noqa: E402
+
+AMBIGUE = {}
+AMBIGUI = [
+    (r"\blega\b", "«Lega»: lega di che cosa? Nessun materiale, lasciato nel nome"),
+    (r"\bper esterno\b", "«Per esterno»: uso esterno o tubo esterno? Lasciato nel nome"),
+    (r"\b(L\.370xh\.280 mm)", "«%s»: lunghezza e altezza della mensola? Nessun attributo, lasciato nel nome"),
+    (r"\b(D\.90)\b", "«%s» senza unita': Ø 90 mm o DN90? Nessun attributo, lasciato nel nome"),
+    (r"fissaggio per collari (M10)\b", "«%s»: attacco del fissaggio o del collare? Nessun attributo"),
+    (r"\b(18V/2A|230V-18V)\b", "«%s»: tensione e corrente della batteria/del trasformatore (entrata/uscita): nessun attributo, "
+                              "lasciato nel nome"),
+    (lambda c, n, at: "fires collare" in n.lower() and "sdr" in at,
+     "SDR: la descrizione dice SDR 7,4, la pagina Fires dice SDR 5 per i raccordi (salvo eccezioni): vale la descrizione"),
+]
+_analizza_base = analizza
+
+
+def analizza(cod, descr, *riga):
+    nome, at = _analizza_base(cod, descr, *riga)
+    _amb.registra(AMBIGUE, cod, nome, at, AMBIGUI)
+    return nome, at

@@ -34,6 +34,12 @@ ESCLUSI = {
     ("Caleffi", "559003"): "Pozzetto con inserto magnetico: non e' un pozzetto portasonda come gli altri",
     ("Giacomini", "K471X001"): "Chiave USB di programmazione: non e' una chiave di montaggio",
     ("Giacomini", "H174CY001"): "Prolunga asta/vitone del rubinetto H173: non e' la prolunga con dado prigioniero dei raccordi",
+    # 2026-11-23 (Effebi): la Safety-Plus «prolunga ottone» di Aquatechnik e' entrata in Prolunga; questi sono attrezzi
+    ("Aquatechnik", "40931"): "Fusio-Technik prolunga lega: attrezzo per saldatrice, non una prolunga filettata",
+    ("Aquatechnik", "40933"): "Fusio-Technik prolunga lega: attrezzo per saldatrice, non una prolunga filettata",
+    ("Aquatechnik", "50030"): "Fusio-Technik prolunga matrice: attrezzo per saldatrice, non una prolunga filettata",
+    # 2026-11-26 (raggruppamento dei senza famiglia)
+    ("Geberit", "241.831.00.1"): "Prolunga per alimentazione elettrica 2 m: cavo elettrico, non una prolunga filettata",
 }
 
 

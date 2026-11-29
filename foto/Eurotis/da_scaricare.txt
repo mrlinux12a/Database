@@ -1,0 +1,6 @@
+# Foto trovate sul sito ufficiale ma non scaricabili (Cod. Fornitore;Descrizione;url;pagina)
+A04-0010-00837;Klingersil C4324 Guarnizione Fibre Sintetiche Per Dado Ø1/2";https://eurotis.it/wp-content/uploads/2018/06/C_A04-0010-00836.jpg;https://eurotis.it/portfolio/guarnizioni-piane-klingersil-c4324/
+A04-0010-00838;Klingersil C4324 Guarnizione Fibre Sintetiche Per Dado Ø3/4";https://eurotis.it/wp-content/uploads/2018/06/C_A04-0010-00836.jpg;https://eurotis.it/portfolio/guarnizioni-piane-klingersil-c4324/
+A04-0010-00839;Klingersil C4324 Guarnizione Fibre Sintetiche Per Dado Ø1";https://eurotis.it/wp-content/uploads/2018/06/C_A04-0010-00836.jpg;https://eurotis.it/portfolio/guarnizioni-piane-klingersil-c4324/
+A04-0010-00840;Klingersil C4324 Guarnizione Fibre Sintetiche Per Dado Ø1.1/4";https://eurotis.it/wp-content/uploads/2018/06/C_A04-0010-00836.jpg;https://eurotis.it/portfolio/guarnizioni-piane-klingersil-c4324/
+A04-0010-00836;Klingersil C4324 Guarnizione Fibre Sintetiche Per Dado Ø3/8";https://eurotis.it/wp-content/uploads/2018/06/C_A04-0010-00836.jpg;https://eurotis.it/portfolio/guarnizioni-piane-klingersil-c4324/

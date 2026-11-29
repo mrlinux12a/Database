@@ -1,0 +1,5 @@
+# Codici senza foto dal sito ufficiale (Cod. Fornitore;Descrizione;Nota)
+111G82;Tappo Verniciato X Radiatore;codice non trovato nelle pagine prodotto del sito ufficiale
+193930;BARILOTTI ACC.NERO 4-300;codice non trovato nelle pagine prodotto del sito ufficiale
+89114;891 Collare Antincendio Ø315;codice non trovato nelle pagine prodotto del sito ufficiale
+100G83;Riduttore Verniciato C/incavo E Guarnizione;codice non trovato nelle pagine prodotto del sito ufficiale

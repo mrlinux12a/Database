@@ -8,6 +8,8 @@ e, se serve:
     prepara(righe)      # chiamata una volta prima del ciclo, con la lista [(cod_fornitore, descrizione), ...]
     VUOLE_RIGA = True   # allora analizza(cod, descrizione, riga) riceve anche `riga` = {"linea", "serie", "sigla", "marca", "um"}
                         # (le altre colonne del CSV: servono quando la descrizione da sola non basta, es. la gamma e' nella Linea)
+    AMBIGUE = {}        # (dal 2026-11-23, da usare SEMPRE) analizza scrive qui {cod_fornitore: ["frase", ...]} per ogni
+                        # ambiguita' tra nome e attributi; l'articolo finisce anche nella famiglia «Ambiguità» (ambiguita.py)
 
 Se il modulo del catalogo non esiste si usa `generico` (regole di base) e il programma lo dice.
 Per un catalogo nuovo: copia `_modello.py` con il nome giusto e aggiungi le regole.
@@ -29,6 +31,11 @@ def analizza(modulo, cod, descr, riga):
     if getattr(modulo, "VUOLE_RIGA", False):
         return modulo.analizza(cod, descr, riga)
     return modulo.analizza(cod, descr)
+
+
+def ambiguita(modulo, cod):
+    """Le frasi di ambiguita' che il modulo ha scritto per questo codice fornitore (moduli senza AMBIGUE: nessuna)."""
+    return list(getattr(modulo, "AMBIGUE", {}).get(cod, []))
 
 
 def carica(catalogo):

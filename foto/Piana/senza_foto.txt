@@ -1,0 +1,13 @@
+# Codici senza foto dal sito ufficiale (Cod. Fornitore;Descrizione;Nota)
+0417B400CR;Rub.sottolavabo C/snodo 1/2" - 10;Art. non trovato nelle pagine di www.pianagozzano.it
+0414B400CR;Rubinetto Vite Con Filtro 1/2" X 10 Cr.;Art. non trovato nelle pagine di www.pianagozzano.it
+00610500CS;Raccordo A Croce 4 Vie 3/4 F Sabb. Cromato;Art. 0061: immagini diverse in pagine diverse (http://www.pianagozzano.it/catalogo/immagini/0061-CR.png, http://www.pianagozzano.it/catalogo/immagini/0061.png): non scelta
+0093FKG44100;Flessibile Inox Dn10 C/curva 1/2 F/f 100 Cm C/guarn.;Art. non trovato nelle pagine di www.pianagozzano.it
+0414S400CR;RUBIN.SOTTOLAV.C/VITONE-FILTRO;Art. non trovato nelle pagine di www.pianagozzano.it
+0235002600;Guarnizione Conica Ø26 Per Canotto;Art. 0235: immagini diverse in pagine diverse (http://www.pianagozzano.it/catalogo/immagini/0235-CAN.png, http://www.pianagozzano.it/catalogo/immagini/0235.png): non scelta
+00610600CS;Raccordo A Croce 4 Vie 1" F Sabb. Cromato;Art. 0061: immagini diverse in pagine diverse (http://www.pianagozzano.it/catalogo/immagini/0061-CR.png, http://www.pianagozzano.it/catalogo/immagini/0061.png): non scelta
+00610400CS;Raccordo A Croce 4 Vie 1/2 F Sabb. Cromato;Art. 0061: immagini diverse in pagine diverse (http://www.pianagozzano.it/catalogo/immagini/0061-CR.png, http://www.pianagozzano.it/catalogo/immagini/0061.png): non scelta
+0093FFG44100;Flessibile Inox Dn10 1/2 F/f 100 Cm C/guarn.;Art. non trovato nelle pagine di www.pianagozzano.it
+0093FFG44150;Flessibile Inox Dn10 1/2 F/f 150 Cm C/guarn.;Art. non trovato nelle pagine di www.pianagozzano.it
+0093FKG44150;Flessibile Inox Dn10 C/curva 1/2 F/f 150 Cm C/guarn.;Art. non trovato nelle pagine di www.pianagozzano.it
+0350S40ECR;RUBINETTO A SFERA C/FILTRO C/LEVA DADO A LTO;Art. non trovato nelle pagine di www.pianagozzano.it

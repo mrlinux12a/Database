@@ -13,7 +13,7 @@ import sys
 
 import psycopg2.extras
 
-from arricchimento import attributi, comuni
+from arricchimento import ambiguita, attributi, comuni
 from arricchisci import collega, scrivi_dizionario
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -85,8 +85,10 @@ def main():
             cur, """insert into attributo_candidato (catalogo, testo, esempio_codice, n, stato, note) values %s
                     on conflict (catalogo, testo) do update set n = excluded.n, esempio_codice = excluded.esempio_codice""",
             [(d["catalogo"], *c) for c in d["attributi_candidato"]])
+    # ambiguita' tra nome e attributi (file vecchi senza il campo: nessuna) e famiglia «Ambiguità»
+    n_amb = ambiguita.scrivi(cur, d["catalogo"], {x["codice"]: x.get("ambiguita") or [] for x in ok})
     conn.commit()
-    print("Importati %d articoli e %d attributi." % (len(ok), len(righe_attr)))
+    print("Importati %d articoli, %d attributi e %d ambiguita'." % (len(ok), len(righe_attr), n_amb))
     return 0
 
 

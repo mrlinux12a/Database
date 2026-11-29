@@ -1,0 +1,7 @@
+# Codici senza foto dal sito ufficiale (Cod. Fornitore;Descrizione;Nota)
+A03-0010-09812;Raccordo Diritto Con Girello Dn12x3/4" Maschio Con Guarnizione Pressare Ottone Water;codice non trovato sul sito
+A10-0001-10197;KIT ALLACCIAMENTO CUCINE G1/2" - G1/2", 3 METRI;codice non trovato sul sito
+A02-0010-07587;Dado Ottone Nichelato Sede Speciale Aisi304 Ø1/2" Femmina Senza Guarnizione;codice non trovato sul sito
+A10-0001-10199;KIT ALLACCIAMENTO CUCINE G1/2" - G1/2", 5 METRI;codice non trovato sul sito
+A02-0010-07586;Dado Ottone Nichelato Sede Speciale Aisi304 Ø3/8" Femmina Senza Guarnizione;codice non trovato sul sito
+A10-0001-10198;KIT ALLACCIAMENTO CUCINE G1/2" - G1/2", 4 METRI;codice non trovato sul sito

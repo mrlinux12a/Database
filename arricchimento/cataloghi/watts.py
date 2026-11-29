@@ -398,3 +398,31 @@ def analizza(cod, descr):
         st.metti("tipo_base", "modello " + modello)
         nome = nome.rstrip(" ,") + ", modello " + modello
     return nome, watts_fonti.integra(cod, {k: v for k, v in st.at.items() if not k.startswith("_")})
+
+
+# --- ambiguita' tra nome e attributi (2026-11-23): l'articolo va anche nella famiglia «Ambiguità» (arricchimento/ambiguita.py)
+from .. import ambiguita as _amb  # noqa: E402
+
+AMBIGUE = {}
+AMBIGUI = [
+    _amb.SCALA,
+    (r"^(?:mano|termo|idro|termomano)metro\b.*?\b(0-\d+)\b(?!\s?(?:bar|°))", "Scala «%s» senza unita': lasciata nel nome"),
+    (r"^termometro (?:radiale |posteriore )?(\d{2,3}) (?=-?\d)", "«%s» senza unita' (lunghezza del gambo? diametro?): lasciato "
+                                                                "nel nome"),
+    (r"(?<![\w/])((?:[A-Z][A-Z0-9]*/)?[A-Z][A-Z0-9]*(?:\+[A-Z][A-Z0-9]*)+)", "Codici opzione Watts «%s»: il catalogo non li "
+                                                                              "spiega, lasciati nel nome"),
+    (r"\b(DN(?:55|85|93|97|103))\b", "«%s»: non e' una misura DN normale: lasciato nel nome"),
+    (r"\bfan-coil ([24]T)\b", "«%s» del termostato fan-coil: 2/4 tubi? Non e' scritto: lasciato nel nome"),
+    (r"^rubinetto portamanometro\b.*?(\d+ bar)", "«%s»: pressione massima o di prova? Non e' scritto: lasciato nel nome"),
+    (r"^valvola di ritegno\b.*?(\d+ bar)", "«%s»: pressione massima o di prova? Non e' scritto: lasciato nel nome"),
+    (r"^pressostato\b.*?(\d+ bar)", "«%s» del pressostato: taratura o pressione massima? Lasciato nel nome"),
+    (r"\b(MG1 INOX ?\d+|M1-ABS|S INOX ?\d+)\b", "Materiale scritto solo nella sigla del modello («%s»): non e' detto di quale "
+                                                "parte sia, nessun materiale"),
+]
+_analizza_base = analizza
+
+
+def analizza(cod, descr):
+    nome, at = _analizza_base(cod, descr)
+    _amb.registra(AMBIGUE, cod, nome, at, AMBIGUI)
+    return nome, at

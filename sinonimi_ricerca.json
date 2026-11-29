@@ -1,0 +1,42 @@
+{
+  "nota": "Parole che nella RICERCA PER NOME valgono l'una per l'altra (web/motore.py). Servono solo a TROVARE: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «gruppi» = parole equivalenti (ognuna trova anche le altre); «verso» = una parola che trova anche le altre, ma non il contrario (chi scrive «lavandino» puo' volere un lavabo o un lavello; chi scrive «lavabo» vuole un lavabo). Una parola sola per voce (niente frasi: le frasi vanno in alias_famiglie.json, che porta a una famiglia). Le parole gia' scritte nel catalogo non servono qui. Aggiungere parole VERE sentite da chi cerca; provare con py -3.15 prova_raggiungibili.py.",
+  "gruppi": [
+    ["termosifone", "radiatore", "calorifero"],
+    ["inox", "inossidabile"],
+    ["teflon", "ptfe"],
+    ["nipple", "nipplo", "niple"],
+    ["scaldabagno", "scaldacqua", "boiler"],
+    ["tubazione", "tubo"],
+    ["flex", "flessibile"],
+    ["wc", "water"],
+    ["pead", "pehd", "hdpe"],
+    ["ppr", "pprct"],
+    ["oring", "orings"],
+    ["girello", "bocchettone"],
+    ["cromo", "cromato"],
+    ["zinco", "zincato"],
+    ["ottonato", "ottone"],
+    ["tuttofiletto", "nipplo"],
+    ["clima", "climatizzatore", "condizionatore"],
+    ["split", "climatizzatore"],
+    ["staffaggio", "staffa"],
+    ["staffe", "staffa"],
+    ["filettato", "filettata"],
+    ["isolante", "coibentato", "coibentazione"]
+  ],
+  "verso": {
+    "lavandino": ["lavabo", "lavello"],
+    "tazza": ["vaso"],
+    "autoclave": ["pressurizzazione"],
+    "sciacquone": ["cassetta", "risciacquo"],
+    "rubinetto": ["miscelatore", "valvola"],
+    "rubinetti": ["miscelatore", "valvola"],
+    "gomito": ["curva"],
+    "curva": ["gomito"],
+    "ti": ["tee"],
+    "tassello": ["ancorante"],
+    "fischer": ["tassello"],
+    "sfiato": ["sfogo"],
+    "pressfitting": ["pressare"]
+  }
+}

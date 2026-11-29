@@ -63,6 +63,9 @@ CREATE TABLE IF NOT EXISTS famiglia (
     nome    text NOT NULL UNIQUE,
     note    text
 );
+-- madre: per i TIPI di una famiglia divisa (arricchimento/tipi/, dal 2026-11-26: «Curva / gomito a pressare» -> «Curva /
+-- Gomito»). La scrive unisci_famiglie.py; la madre non ha articoli suoi. NULL = famiglia normale.
+ALTER TABLE famiglia ADD COLUMN IF NOT EXISTS madre text;
 ALTER TABLE materiale ADD COLUMN IF NOT EXISTS famiglia_id integer REFERENCES famiglia(id);
 CREATE INDEX IF NOT EXISTS materiale_famiglia_idx ON materiale (famiglia_id);
 -- tipo_incerto: articoli messi in un tipo (famiglia) senza esserne sicuri. La scrive unisci_famiglie.py dalle regole di
@@ -75,6 +78,14 @@ CREATE TABLE IF NOT EXISTS tipo_incerto (
     PRIMARY KEY (codice, famiglia_id)
 );
 CREATE INDEX IF NOT EXISTS tipo_incerto_famiglia_idx ON tipo_incerto (famiglia_id);
+-- ambiguita: le ambiguita' tra nome e attributi trovate dal modulo del catalogo (dizionario AMBIGUE), una riga per frase.
+-- Gli articoli con almeno una riga stanno ANCHE nella famiglia «Ambiguità» (tipo_incerto, principale = false): vedi
+-- arricchimento/ambiguita.py.
+CREATE TABLE IF NOT EXISTS ambiguita (
+    codice text NOT NULL REFERENCES materiale(codice) ON DELETE CASCADE,
+    testo  text NOT NULL,
+    PRIMARY KEY (codice, testo)
+);
 -- famiglia_proposta: famiglie DA APPROVARE (proponi_famiglie.py --prefisso --salva). Articoli senza famiglia raggruppati per le
 -- prime parole del nomeV2; restano senza famiglia (famiglia_id NULL) finche' una persona non approva (--approva "Nome").
 CREATE TABLE IF NOT EXISTS famiglia_proposta (

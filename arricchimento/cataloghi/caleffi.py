@@ -615,3 +615,30 @@ def analizza(cod, descr, riga=None):
     nome = _render(s, st.pezzi)
     nome = re.sub(r"\bserie (\S+)$", lambda m: "serie " + m.group(1).upper(), nome)
     return caleffi_fonti.integra(cod, descr, nome, {k: v for k, v in st.at.items() if not k.startswith("_")})
+
+
+# --- ambiguita' tra nome e attributi (2026-11-23): l'articolo va anche nella famiglia «Ambiguità» (arricchimento/ambiguita.py)
+from .. import ambiguita as _amb  # noqa: E402
+
+AMBIGUE = {}
+AMBIGUI = [
+    _amb.SCALA,
+    (r"\bcon manometro\b.*?(\d+(?:,\d+)?\s?÷\s?\d+(?:,\d+)?\s?bar)", "Scala «%s» del manometro in dotazione (non e' la pressione "
+                                                                    "dell'articolo): lasciata nel nome"),
+    (r"^valvola di intercettazione combustibile\b.*\b(\d+ m)\b", "«%s» della valvola di intercettazione combustibile: lunghezza "
+                                                                "del capillare? Non e' scritto che cosa misura: lasciato nel nome"),
+    (r"\bP\.(\d+÷\d+ ?MM)\b", "«P.%s» delle zanche: passo/interasse? Non e' spiegato: lasciato nel nome"),
+    (r"(?<= )(\d+÷\d+)(?=, serie)", "«%s» senza unita' (campo di taratura? in che unita'?): lasciato nel nome"),
+    (r"\b(500x1000x\d+÷\d+)\b", "«%s» senza unita' (misure della cassetta, profondita' regolabile?): lasciato nel nome"),
+    (r"\bdiscaldirt (Ø\d+)\b(?!\")", "«%s» del Discaldirt: diametro o DN? Lasciato nel nome"),
+    (r"^(?:valvola (?:automatica )?di )?(?:sfogo aria|separatore d'aria)\b.*?(\d+ bar)", "«%s»: pressione massima o di scarico? "
+                                                                                        "Non e' scritto: lasciato nel nome"),
+    (r"\b(L\.\d+/\d+)\b", "«%s» senza unita' (lunghezza minima/massima del giunto?): lasciato nel nome"),
+]
+_analizza_base = analizza
+
+
+def analizza(cod, descr, *riga):
+    nome, at = _analizza_base(cod, descr, *riga)
+    _amb.registra(AMBIGUE, cod, nome, at, AMBIGUI)
+    return nome, at

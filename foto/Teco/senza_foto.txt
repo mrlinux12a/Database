@@ -1,0 +1,50 @@
+# Codici senza foto dal sito ufficiale (Cod. Fornitore;Descrizione;Nota)
+KAI4990000;Kit Utensili Per Manutenzione;codice presente sul sito (pagina ricambi-rubinetto-164-164-pp-r-164-multipinza) ma senza foto prodotto, solo immagine generica
+I4099030GR;Kit Teco Control Green Dn15;codice presente sul sito (pagina ricambi-rubinetto-164-164-pp-r-164-multipinza) ma senza foto prodotto, solo immagine generica
+K0CH001;Chiave Istallazione Sw30-sw38;codice presente sul sito (pagina ricambi-per-k2-1-k2-0-k164-rk) ma senza foto prodotto, solo immagine generica
+KRPL0004;Placca Manutenzione B01-b03;codice presente sul sito (pagina ricambi-per-k4-0-k4-1-e-k4e) ma senza foto prodotto, solo immagine generica
+KPR0001;Kit Prolunga Maniglia E Placca;codice presente sul sito (pagina ricambi-per-k4-0-k4-1-e-k4e) ma senza foto prodotto, solo immagine generica
+KA00U40003;Ultra Kit Prolunga 20mm;codice presente sul sito (pagina ricambi-rubinetto-ultra-ultra-pp-r) ma senza foto prodotto, solo immagine generica
+KA00K40001;Kit Maniglia Ricambio Blu-rossa K4.2/1/0;codice presente sul sito (pagina ricambi-per-k4-0-k4-1-e-k4e) ma senza foto prodotto, solo immagine generica
+K7MN0001;Maniglia Di Comando;codice presente sul sito (pagina ricambi-per-k2-1-k2-0-k164-rk) ma senza foto prodotto, solo immagine generica
+I4099050GR;Kit Teco Control Green Dn25;codice presente sul sito (pagina ricambi-rubinetto-164-164-pp-r-164-multipinza) ma senza foto prodotto, solo immagine generica
+I4099040GR;Kit Teco Control Green Dn20;codice presente sul sito (pagina ricambi-rubinetto-164-164-pp-r-164-multipinza) ma senza foto prodotto, solo immagine generica
+KRPL0003;Kit Viti Regolazione Placca C01;codice presente sul sito (pagina ricambi-per-k2-2-k2-3-k2-4) ma senza foto prodotto, solo immagine generica
+KA00K40004;Kit Maniglia Ricambio K4.3 Blu-rossa;codice presente sul sito (pagina ricambi-collettore-k4-3-ck3) ma senza foto prodotto, solo immagine generica
+KRLE040100;Kit Teco-control Leva Con Guarnizione Dn15;codice presente sul sito (pagina ricambi-valvole-t4) ma senza foto prodotto, solo immagine generica
+KR00K00001;Kit Teco-control K4.0/k4.1/k4.2;codice presente sul sito (pagina ricambi-per-k4-0-k4-1-e-k4e) ma senza foto prodotto, solo immagine generica
+KR00K00002;Kit Teco-control K4.3;codice presente sul sito (pagina ricambi-collettore-k4-3-ck3) ma senza foto prodotto, solo immagine generica
+KR00K00003;Kit Box Superiore Per Installazione Placca E03;codice presente sul sito (pagina ricambi-collettore-k4-3-ck3) ma senza foto prodotto, solo immagine generica
+RKPL0001;Kit Placca Bianca Per Rk;codice presente sul sito (pagina ricambi-per-k2-1-k2-0-k164-rk) ma senza foto prodotto, solo immagine generica
+KR00K00004;Kit Prolunga Viti Placca;codice presente sul sito (pagina ricambi-per-k4-0-k4-1-e-k4e) ma senza foto prodotto, solo immagine generica
+KRPL0006;Kit Placca Manutenzione E01-e03;codice presente sul sito (pagina ricambi-collettore-k4-3-ck3) ma senza foto prodotto, solo immagine generica
+KRPL0002;Cornice Correzione C01;codice presente sul sito (pagina ricambi-per-k2-2-k2-3-k2-4) ma senza foto prodotto, solo immagine generica
+KRLE040600;Kit Teco-control Leva Con Guarnizione Dn50;codice presente sul sito (pagina ricambi-valvole-t4) ma senza foto prodotto, solo immagine generica
+KA00U40009;Ultra Kit Maniglia U4;codice presente sul sito (pagina ricambi-rubinetto-ultra-ultra-pp-r) ma senza foto prodotto, solo immagine generica
+K1PL0001;Kit Placca E Leva;codice presente sul sito (pagina ricambi-per-k2-1-k2-0-k164-rk) ma senza foto prodotto, solo immagine generica
+KRLE040200;Kit Teco-control Leva Con Guarnizione Dn20;codice presente sul sito (pagina ricambi-valvole-t4) ma senza foto prodotto, solo immagine generica
+KRSEI415000;164 - Ultra Kit 6 Guarnizioni Dn15;codice non trovato sul sito
+KRSEI420000;164 - Ultra Kit 4 Guarnizioni Dn20;codice non trovato sul sito
+KA00K00001;K2 Canaletta Modulare Per Incasso Tubi Gas 750x50 Esterni;codice non trovato sul sito
+AP004001;K2 Adattatore Per Raccordo Tenuta Piana Ø3/4" Con O-ring;foto della pagina/serie mostra un altro tipo di prodotto (277_raccordo-gas-1.jpg): tolta
+AP005001;K2 Adattatore Per Raccordo Tenuta Piana Ø1" Con O-ring;foto della pagina/serie mostra un altro tipo di prodotto (89_raccordo-gas-1.jpg): tolta
+KA00K00002;Fastec® F13 Tappo Maschio;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+KA00F10001;Fastec® F13 Raccordo Doppio Twin;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+K2PL0001;Placca Di Copertura Bianco;foto della pagina/serie mostra un altro tipo di prodotto (419_maniglia-ricambio-k2_0.jpg): tolta
+K2PL0002;Placca Di Copertura Cromo;foto della pagina/serie mostra un altro tipo di prodotto (419_maniglia-ricambio-k2_0.jpg): tolta
+K2PL0003;Placca Di Copertura Cromo Satinato;foto della pagina/serie mostra un altro tipo di prodotto (419_maniglia-ricambio-k2_0.jpg): tolta
+K2PL0004;Placca Di Copertura Nero;foto della pagina/serie mostra un altro tipo di prodotto (419_maniglia-ricambio-k2_0.jpg): tolta
+RF12310100;Fastec® F13 Raccordo Tee Maschio/femmina/femmina;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF12310200;Fastec® F13 Raccordo Tee Femmina/femmina/femmina;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+KA00K00008;Fastec® F13 Nipple Maschio/maschio;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF12110400;Fastec® Barilotto F13m L.25mm;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF12110200;Fastec® Manicotto F13f/f;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF22320100;Fastec® F14 Raccordo Tee Maschio/femmina/femmina;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF22120100;Fastec® Nipple F14 Femmina/femmina;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+KA00K00018;Fastec® F14 Tappo Femmina;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF122F0100;Fastec® Gomito Maschio F13m-1/2";foto della pagina/serie mostra un altro tipo di prodotto (104_F14-M-R3-4.png): tolta
+KA00K00017;Fastec® F14 Nipple Maschio/maschio;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF12110600;Fastec® Barilotto F13m L.75mm;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF12110500;Fastec® Barilotto F13m L.50mm;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta
+RF122F0200;Fastec® Gomito Femmina F13m-1/2";foto della pagina/serie mostra un altro tipo di prodotto (104_F14-M-R3-4.png): tolta
+KA00K00016;Fastec® F13 Tappo Femmina;foto della pagina/serie mostra un altro tipo di prodotto (231_fastec-raccordo-a-gomito-femmina.png): tolta

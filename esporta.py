@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Esporta il risultato del lavoro su UN catalogo in un file (JSON, anche .gz) da consegnare a chi tiene il database principale.
-Dentro ci sono SOLO: codice, nomeV1, nomeV2, famiglia, attributi (con origine e fonte), attributi candidati.
+Dentro ci sono SOLO: codice, nomeV1, nomeV2, famiglia, attributi (con origine e fonte), ambiguita' tra nome e attributi
+(campo «ambiguita» dell'articolo, se ce ne sono), attributi candidati.
 Niente prezzi, sconti o altri dati commerciali.
 
   py -3.15 esporta.py --catalogo "Acme SRL" [--out esportazioni/acme_srl.json.gz]
@@ -11,7 +12,7 @@ import gzip
 import json
 import os
 
-from arricchimento import cataloghi
+from arricchimento import ambiguita, cataloghi
 from arricchisci import collega, CATALOGO_DEFAULT
 
 
@@ -32,6 +33,8 @@ def main():
                    order by x.codice, x.chiave""", (a.catalogo,))
     for codice, chiave, valore, num, unita, origine, fonte in cur.fetchall():
         articoli[codice]["attributi"].append([chiave, valore, float(num) if num is not None else None, unita, origine, fonte])
+    for codice, testi in ambiguita.per_codice(cur, list(articoli)).items():   # ambiguita' tra nome e attributi
+        articoli[codice]["ambiguita"] = testi
     cur.execute("select testo, esempio_codice, n, stato, note from attributo_candidato where catalogo = %s order by n desc",
                 (a.catalogo,))
     candidati = [list(r) for r in cur.fetchall()]

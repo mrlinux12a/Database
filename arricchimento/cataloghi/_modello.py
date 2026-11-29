@@ -15,6 +15,11 @@ ABBREVIAZIONI = [         # (testo come scritto nel catalogo in minuscolo, testo
 ]
 
 
+# ambiguita' tra nome e attributi (OBBLIGATORIO dal 2026-11-23): analizza scrive qui {cod_fornitore: ["frase", ...]};
+# l'articolo va anche nella famiglia «Ambiguità» (vedi arricchimento/ambiguita.py ed esempio in oter.py)
+AMBIGUE = {}
+
+
 def prepara(righe):
     """Facoltativa: chiamata una volta con [(cod_fornitore, descrizione), ...] (es. per imparare i prefissi dei codici)."""
 

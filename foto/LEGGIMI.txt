@@ -22,3 +22,10 @@ Le foto messe a mano (foto/<Catalogo>/<codice>.jpg) vincono sulla mappa.
 affidabilita: alta = foto della pagina del codice; media / solo serie = abbinamento per somiglianza o per serie
 (la pagina web li mostra come "Da verificare"). "Qualita' bassa" = lato corto < 600 px o file < 25 KB
 (SOGLIA_LATO / SOGLIA_BYTE in web/server.py). Nella pagina: menu «Foto» (con / senza / qualita' bassa / da verificare).
+
+CONTROLLO DI UNA CARTELLA NUOVA (non scrive nulla):  py -3.15 controlla_foto.py ["Catalogo"] [--famiglie]
+Trovato il 2026-11-24 sulle cartelle consegnate: codici della mappa scritti diversi dal CSV (Geberit senza punti: nessuna foto
+in pagina), TIFF salvati come .jpg (il browser non li mostra), una foto di serie data a un altro tipo di prodotto (tubo su
+curve e terminali GBD, pompa su impianti a osmosi Euroacque: --famiglie le elenca, vanno guardate), un progetto intero copiato
+dentro foto/ (il server rilegge tutte le sottocartelle ogni 15 s: qui solo foto). Altre foto: fonti/foto_piana.py (Piana,
+immagini degli Art. di pianagozzano.it), fonti/foto_grandi.py (stessa foto a 1200 px per Georg Fischer e Geberit).

@@ -582,6 +582,48 @@
         "Rosone",
         "Adattatore"
       ]
+    },
+    {
+      "id": "2026-11-23-tassello",
+      "data": "2026-11-23",
+      "tipo": "nuovo",
+      "nota": "Fischer: tasselli in 5 tipi (Tassello, a rete, prolungato, a chiodo, per cartongesso); uniti i Tassello plastica di Giacomini",
+      "famiglie": [
+        "Tassello",
+        "Tassello a chiodo",
+        "Tassello a rete",
+        "Tassello per cartongesso",
+        "Tassello prolungato"
+      ]
+    },
+    {
+      "id": "2026-11-23-ancorante",
+      "data": "2026-11-23",
+      "tipo": "nuovo",
+      "nota": "Fischer: ancoranti chimici e metallici (FAZ II, FBN II, EA II, EMS, SL)",
+      "famiglie": [
+        "Ancorante chimico",
+        "Ancorante metallico"
+      ]
+    },
+    {
+      "id": "2026-11-23-collare-di-fissaggio",
+      "data": "2026-11-23",
+      "tipo": "migliorato",
+      "nota": "Fischer: 213 collari per tubi (FRS, FRSM, FRSN, CPT, CPE, ETR...) uniti ai collari di fissaggio di Air Control",
+      "famiglie": [
+        "Collare di fissaggio"
+      ]
+    },
+    {
+      "id": "2026-11-23-vite",
+      "data": "2026-11-23",
+      "tipo": "nuovo",
+      "nota": "Fischer: viti (a testa esagonale, doppia filettatura, per cartongesso) e viti per calcestruzzo FBS; viti di ricambio Caleffi e vite Giacomini",
+      "famiglie": [
+        "Vite",
+        "Vite per calcestruzzo"
+      ]
     }
   ]
 }
