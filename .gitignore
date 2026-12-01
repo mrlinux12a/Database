@@ -16,6 +16,9 @@ esportazioni/
 # Pagine del sito del produttore scaricate: si rigenerano con fonti/scrape_aircontrolclima.py
 fonti/aircontrolclima_it/pagine.json
 
+# Registro delle ricerche fatte sulla pagina (web/server.py): resta sul computer / sulla VPS, si legge con rivedi_ricerche.py
+log/
+
 # Password e impostazioni locali
 .env
 .env.*

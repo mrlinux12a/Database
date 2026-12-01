@@ -271,9 +271,57 @@ Leggi anche `README.md` (struttura, tabelle, esempio completo con Air Control).
   TECEneo / TECEone dedicati e anche WC bidet), da precisare 2. Modulo `arricchimento/tipi/sedile_wc.py`, scelte in
   `proposte_tipi/sedile_wc.md`. Controllo delle due insieme: 0 articoli cambiati fuori dalle due madri (a parte i 5 + 1
   detti), secondo giro «Nessuno spostamento», `prova_ricerca.py` invariato; riesportati 12 cataloghi.
+* Fatto: **«Collare di derivazione» divisa in tipi** (2026-11-30, applicata senza chiedere): 302 articoli di 4 cataloghi
+  (Plasson 277) in 5 tipi. ETIM ha una classe sola (EC011014 «Broaching saddle»); Plasson divide per sistema (prese a staffa
+  in PP, collari e selle a elettrofusione, collari in ghisa con due pagine: 26148. «tubi PE-PVC» e 26148M «tubi acc-ghisa").
+  Per il TUBO su cui si monta: a elettrofusione (tubi PE) 112, presa a staffa meccanica (tubi PE / PVC: PP, ghisa Plasson
+  26148., Tof/C Effebi) 150, per tubi metallici (acciaio / ghisa / inox: Plasson 26148M, Inoxpres 171/P) 30, accessorio per
+  presa in carico (ghigliottine) 6 (+2 anche: collari per pallone otturatore), tubo da precisare 4 (Tirinnanzi «72-80 mm
+  presa laterale», anche PE e metallico in giallo); materiale, bulloni 2B/4B/6B, rinforzo inox, valvola restano filtri. Tolto
+  il giallo della regola Plasson di ghigliottine / pallone in `famiglie_comuni.py`. Modulo
+  `arricchimento/tipi/collare_derivazione.py`, scelte in `proposte_tipi/collare_derivazione.md`; 0 articoli cambiati fuori
+  dalla madre; riesportati Plasson, Effebi, Tirinnanzi, Raccorderie Metalliche.
+* Fatto: **«Rosone» divisa in tipi** (2026-11-30, applicata senza chiedere): 268 rosoni di 16 cataloghi + 3 portati dentro
+  = 271 articoli in 7 tipi. ETIM EC011560 «Pipe rosette» (diametro del tubo, numero di tubi, interasse, altezza come
+  caratteristiche); i cataloghi tengono i rosoni con il loro impianto. Per IMPIANTO: tubi di adduzione, rubinetti e radiatori
+  124 (misura in POLLICI = tubo filettato; foro in mm fino a 22 in giallo), scarichi e canotti 30, canna fumaria 17 (GBD),
+  canali dell'aria 8 (Air Control), canaline del condizionamento 19 (Tecnosystemi, Tecnogas), poi i ricambi di un prodotto
+  preciso 24 (cassette Geberit AP, colonne vasca, Teco 164, Giacomini H174, «Cimm» = marca di cassette; anche scarichi se di
+  sifoni / vasche), da precisare 49 (foro Ø26-40 senza uso: canotti o tubi d'acciaio ¾"-1¼", anche scarichi e adduzione in
+  giallo; EPDM Ø60-100 anche canna fumaria). Portati dentro: Geberit «Rosetta Ø40» (era con le rondelle Fischer), Tirinnanzi
+  rosone «per eccentrico» (la regola dei pulsanti Tirinnanzi prendeva «rosone filetto»: ora `filetto(?! per eccentrico)`),
+  Giacomini H174B (senza famiglia). Tolti i gialli delle regole Rosone di Geberit, canaline, RM, kit Sky. Modulo
+  `arricchimento/tipi/rosone.py`, scelte in `proposte_tipi/rosone.md`; 0 articoli cambiati fuori dalla madre oltre ai 3;
+  riesportati i 16 cataloghi.
+* Fatto: **«Tubo isolante» divisa in tipi** (2026-11-30, applicata senza chiedere): 265 articoli (K-Flex 248) + le famiglie
+  «Isolante spessore» (12 isolanti in lana di vetro Air Control, nuova regola) e «Coppella isolante» (13 GBD, diventa un tipo
+  con il suo nome) = 290 articoli in 6 tipi. ETIM EC010258 «Pipe insulation» (termico / acustico, adesivo, tubo / coppella
+  come caratteristiche). Per IMPIANTO / USO: termico per riscaldamento / raffrescamento 223 (K-Flex ST, ST/SK, ST Plus),
+  alte temperature / solare 25 (Solar HT), tubi rame del condizionamento 7 (Tecnosystemi), acustico per scarichi 8 (Bampi
+  Fonodbam, Geberit disaccoppiante), canali dell'aria 14 (Air Control), coppella isolante 13 (GBD); tubi PREISOLATI e gusci
+  per valvole restano fuori. Tolti i gialli delle regole guaine Geberit / Bampi / Air Control. `web/categorie.py`: i tipi
+  «… del condizionamento» (Rosone, Tubo isolante) anche in Climatizzazione. Modulo `arricchimento/tipi/tubo_isolante.py`,
+  scelte in `proposte_tipi/tubo_isolante.md`; 0 articoli cambiati fuori dalla madre; riesportati K-Flex, Tecnosystemi,
+  Bampi, Geberit, Air Control, GBD.
+* Fatto: **«Manometro» divisa in tipi** (2026-11-30, applicata senza chiedere): 246 manometri di 5 cataloghi (Watts 205)
+  + le famiglie «Termomanometro» (10) e «Vacuometro» (9), che diventano tipi con il loro nome = 265 articoli in 9 tipi.
+  ETIM EC011170 «Bourdon tube pressure gauge» (sinonimi manometro, vacuometro; classe, unita', «liquid-damped», scala come
+  caratteristiche); Watts divide per uso (per centrale termica = i modelli «/R», a secco per applicazioni industriali, a bagno
+  di glicerina, per gas): il sito watts.eu risponde con la verifica anti-bot di Cloudflare, categorie lette dagli indirizzi
+  delle pagine nei risultati di ricerca. Tipi: riscaldamento e centrale termica 75 (INAIL / ISPESL, idrometri, «/R», Serie
+  Caleffi delle centrali / solari / PdC), uso generale e industriale 71 (Watts senza «/R», DAB, Caleffi per riduttori),
+  a bagno di glicerina 56 (MG-INOX; MXG1 in giallo, anche uso generale), gas 19 (mbar, MP1, Serie «Sicurezza gas»),
+  campione / di controllo 4 (MC1, prova vasi), impianti frigoriferi 14 (Tecnogas, Tecnosystemi), Termomanometro 13 (anche
+  in «Termometro»; ci entrano i Watts TIRM scritti «Manometro» con scala in bar e °C), Vacuometro 9, accessori 2; i 2 Watts
+  TB-ABS 51 «Manometro 100÷120 °C» (Serie «Termometri») vanno in «Termometro», gialli. Le regole di termomanometri e
+  vacuometri in `famiglie_comuni.py` mandano nella madre; tolti i gialli di idrometri, staffa e gomma di protezione.
+  `web/categorie.py`: tipo della centrale termica e Termomanometro anche in Riscaldamento. Da rivedere: Caleffi 255005
+  «0÷60 bar» (il sito Caleffi dice 0÷6 bar). Modulo `arricchimento/tipi/manometro.py`, scelte in
+  `proposte_tipi/manometro.md`; 0 articoli cambiati fuori dalla madre; riesportati Watts, Caleffi, Tecnogas, DAB Pumps,
+  Tecnosystemi.
 * **Famiglie fatte e da fare** (divisione in tipi): elenco sempre aggiornato in `proposte_tipi/STATO.md`
-  (`py -3.15 stato_tipi.py`). Al 2026-11-27: 18 fatte (18.158 articoli), 24 da dividere (4.332 articoli: Collare di
-  derivazione, Rosone, Tubo isolante, Manometro, Prolunga…), 34 grandi di 1-3 cataloghi da guardare, piccolissime da unire
+  (`py -3.15 stato_tipi.py`). Al 2026-11-30: 22 fatte (19.284 articoli), 20 da dividere (3.252 articoli: Prolunga,
+  Canotto per scarico, Piletta, Pulsante di scarico WC…), 34 grandi di 1-3 cataloghi da guardare, piccolissime da unire
   alla fine.
 * Gli altri cataloghi si lavorano uno per volta con la procedura sotto; la lista delle famiglie è condivisa tra cataloghi.
 * Chi consegna un catalogo aggiorna questa lista (nome, data, n. articoli, copertura) nel messaggio di consegna.
@@ -544,7 +592,8 @@ invece unite in una famiglia più grande.
 
 * **Cerca per nome** (pagina iniziale `#/home`, risultati `#/cerca?q=…`): `web/motore.py` costruisce all'avvio del sito un
   indice in memoria (~10-20 s, in sottofondo; si rifà da solo quando il database cambia) e legge la frase come la scrive una
-  persona: misure in tutte le grafie (1/2, 1/2", ½, mezzo pollice, G1/2, 1.1/4, 1 1/4, 1"1/4, 11/4, pollice e un quarto ·
+  persona: misure in tutte le grafie (1/2, 1/2", 1/2 pollice, ½, mezzo pollice, G1/2, 0,5", 0.5 pollici, 1.1/4, 1 1/4,
+  1"1/4, 11/4, 1,25", pollice e un quarto ·
   Ø20, d20, diametro 20, 20 mm · DN20 · PN16 · M10 · ff, f/f, mf, maschio/femmina, femmina · 3 bar, 230 V, 90°, tre vie), un
   numero da solo vale per tutte le misure possibili, plurali e femminili (radice), `sinonimi_ricerca.json`, nomi alternativi
   delle famiglie (`alias_famiglie.json`), completamento (press → pressare) e correzione (valvla → valvola), codici (anche
@@ -559,6 +608,12 @@ invece unite in una famiglia più grande.
   nome 99,9% (98,1% primo), parlato 100% trovati (64% nei primi 10, 94% al massimo 10 risultati dopo i filtri), nomeV1 100%.
   I «lontani» sono articoli senza attributi che li distinguono (il tipo detto da solo, «piletta»): serve scrivere il modello.
   `py -3.15 prova_ricerca.py` (frasi scritte a mano): 33 su 33 trovano il tipo giusto (prima 9).
+* **«1/2 pollice» e pollici con i decimali** (segnalato dall'utente, 2026-11-30): «pollice» da solo vale 1", ma la regola
+  prendeva anche il «pollice» di «1/2 pollice»: la frase cercava 1/2" E 1", non trovava niente, toglieva il 1/2 e mostrava
+  le valvole da 1". Ora «pollice» vale 1" solo se davanti non c'e' una misura (`_DETTE` in `web/motore.py`), e i pollici
+  scritti con i decimali (0,5" · 0.5 pollici · 0,75" · 1,25" · 1.5 pollici · 0,375") diventano le frazioni dei cataloghi
+  (`_m_pollice_decimale`). Prova veloce senza riavviare il sito: costruire `motore.Indice()` in un processo a parte (come
+  `prova_raggiungibili.py`) e chiamare `motore.cerca`. Il sito (porta 8001) va riavviato per usare il codice nuovo.
 * **Errori di battitura in ogni parola** (richiesta dell'utente, 2026-11-29): si corregge sulle PAROLE INTERE dei nomi, dei
   valori e delle famiglie (`Indice.vere`, non sulle radici: «docciaa» → doccia), a distanza 1 (2 dalle 6 lettere in su), prima
   la lettera doppia/scempia (bare → barre, manicoto → manicotto), poi il tasto vicino, poi la parola più usata; la prima
@@ -573,10 +628,56 @@ invece unite in una famiglia più grande.
   scritta male (grigia/griglia) non si cambia: la pagina propone «Forse cercavi …». Prova: `prova_raggiungibili.py` fa anche la
   frase «errori» (un errore in ogni parola di 4+ lettere): su tutti i 44.372 articoli 99,9% trovati (58 persi), primi 10
   63,8% (senza errori 63,9%); «Forse cercavi» su frasi giuste: 1 su 2.000.
+* **Come scrive un idraulico** (richiesta dell'utente, 2026-11-30: «1/2 o un mezzo, pollice o pp o altro»). `web/motore.py`
+  legge anche: unità dei pollici attaccate o staccate (1/2 pp, 1/2pp, 1/2 poll., 1 1/4poll come RS Components, 1/2 pol,
+  1/2 inch, 1/2'' ’’ ”; `_UNITA_POLLICE`: «pp» e «pol» solo dopo una frazione o un numero da 0 a 6, «tubo 20 pp» resta
+  polipropilene) · quarti «impropri» 5/4 = 1"1/4, 6/4 = 1"1/2, 8/4 = 2" (negli articoli solo con il segno ": Geberit
+  «Ø5/4"»), «cinque / sei quarti» · pollici misti («pollice e mezzo», «1" e 1/2», «2 pollici e mezzo»; «un metro e mezzo» =
+  1500 mm) · due misure con la «x» (3/4x1/2; «1x3/4» = 1" x 3/4"; anche negli ARTICOLI «M10x1/2"F», «Ø3/4"Mx1/2"F»,
+  «Ø1/2"mx3/8"f»: prima il pollice dopo la «x» si perdeva, `_PRIMA_POLL`) · maschio/femmina fxf, f-f, f.f., mxf, m-f,
+  m x f, mxm, bimaschio, bifemmina, fem/femm, masc/masch, «1/2 mm» = maschio/maschio · Ø: «fi 20», φ20, «diametro esterno
+  20», «Ø est. 20» · «16 atm» = bar · numeri a parole da 2 a 999 («curva a novanta gradi», «sedici per due»; non
+  un/uno/una, `_numeri_a_parole`) · «mi serve», «cerco», «avete», «c'è» non si cercano (STOP; prima «serve» diventava
+  «serie» e «cerco» «cercafughe») · «codice 549922», «cod.», «rif.», «ean» davanti al codice.
+  Misure equivalenti, solo per TROVARE e dopo chi le scrive come la frase: 3/4" ≈ DN20 ≈ Ø26,9 del tubo d'acciaio
+  (`POLLICE_DN`, `POLLICE_OD`, EN 10255); un decimale da solo può essere un pollice («valvola 1,25»). Intervalli: un valore
+  dentro il campo di un attributo («collare 28» trova i collari 25-30 mm e 25-28, «riduttore 3 bar» il campo 1÷6 bar,
+  `_intervalli_attributo`; la temperatura solo se si scrive °C, mai per «90 gradi», che può essere un angolo).
+  Correzioni: le parole di «conosciute» in `sinonimi_ricerca.json` non si correggono (canapa diventava «canna» e trovava
+  2.038 canne fumarie, ricotto → «ridotto», chiusino → «chiuso», marche che non vendiamo): se non trovano niente si tolgono e
+  la pagina lo dice; una parola non è un errore se c'è in un'altra forma (pozzo / pozzi, `Indice.vere_rad`); le parole col
+  trattino contano anche unite (o-ring → «oring» non diventa più «ring»). Quando la frase intera non trova niente si toglie
+  prima la parola corretta o completata, poi quella trovata solo nella descrizione, poi le misure e le parole che non sono un
+  tipo di prodotto (prima si toglieva la più comune, spesso «valvola»: «manicotto 1/2 femm» toglieva il 1/2).
+  Nomi alternativi nuovi (`alias_famiglie.json`): telefono doccia, doccino, tavoletta / copriwater / asse wc, armaflex,
+  mannesmann / tubo ferro / tubo zincato, tubo stufa / fumi, comignolo, staffa radiatore, collettore pavimento, testina
+  termostatica, pompa pozzo / drenaggio / ricircolo, autoclave, saldatrice polifusione, flessibile miscelatore, rubinetto
+  giardino; un nome alternativo vale la famiglia, ma mette prima chi ha anche le parole scritte. Sinonimi nuovi: stufa →
+  fumaria, cabina → box, muffola → manicotto, alpex → multistrato, t → tee, sanitario → idrosanitario, clic/clac.
+  Dopo una misura valgono anche le unita' scritte male (polll, polo, polici, pollico; non polietilene) e si correggono
+  trequarti, doppia/doppio, masc; le abbreviazioni di 3 lettere rare nei nomi si completano («rac», «rid», «gom», «man»,
+  «nip», «rub», «val» = raccordo, riduzione, gomito, manicotto…; prima «rac» diventava «rav»); «cr», «ott», «nich» =
+  cromato/cromo, ottone, nichelato.
+  Prove: `py -3.15 prova_lettura.py` (173 modi di scrivere misure e sigle con il risultato atteso, senza database, un
+  secondo; col motore di prima 61 non andavano) e `prova_ricerca.py` (60 frasi, tutte col tipo giusto; la ricerca semplice
+  ne trova 15). La frase «parlata» di `prova_raggiungibili.py` usa anche le grafie nuove (1/2 pp, 5/4, sei quarti, fxf,
+  bimaschio, fi 20). Confronto sullo stesso campione (`--campione 6000`, frasi nuove), motore di prima → nuovo: parlato
+  trovati 93,8% → 100%, primi 10 58,8% → 62,7%, al massimo 10 con i filtri 87,9% → 94,0%; con un errore in ogni parola
+  trovati 92,2% → 99,3%, primi 10 57,5% → 62,1%; codice, nome e nomeV1 invariati (100%).
+  **Velocità** (trabocchetto, 2026-11-30): `alias()`, `sinonimi()` e `parole_extra()` si calcolano una volta per versione
+  del file JSON (`_da_file`). Prima `alias()` rileggeva tutte le frasi del file (con `misure()`) a ogni parola cercata: con
+  la lettura più ricca una ricerca era passata da ~7 a ~47 ms. Dopo una modifica al motore misurare anche il tempo (mediana
+  di una ricerca ~6 ms, indice ~20 s all'avvio): `prova_raggiungibili.py` che dura molto più del solito è il segnale.
+* **Registro delle ricerche** (2026-11-30): `web/server.py` scrive ogni ricerca per nome (prima pagina, senza filtri) in
+  `log/ricerche.jsonl` (non va su git; niente indirizzi né dati di chi cerca; `RICERCA_REGISTRO=0` lo spegne; oltre 5 MB
+  diventa `.1`). `py -3.15 rivedi_ricerche.py [--da AAAA-MM-GG]` elenca le frasi senza risultati, le parole tolte, quelle
+  corrette e i «forse cercavi»: sono le frasi VERE degli idraulici, da cui prendere sinonimi, nomi alternativi e
+  «conosciute» (e frasi per `prove_ricerca.json`). Sulla VPS il registro è nella cartella del progetto.
 * Una parola nuova di chi cerca (sinonimo) va in `sinonimi_ricerca.json`; un nome alternativo di una famiglia in
-  `alias_famiglie.json`. Non sono attributi (regola 1).
+  `alias_famiglie.json`; una parola giusta che i cataloghi non hanno (da non correggere) in «conosciute». Non sono attributi
+  (regola 1). Dopo ogni modifica a `web/motore.py`: `prova_lettura.py`, poi `prova_ricerca.py` e `prova_raggiungibili.py`.
 
 ## File principali
 
 `schema.sql` (tabelle) · `import_catalogo.py` · `arricchisci.py` (nomi + attributi di un catalogo) · `anteprima.py` (controllo riga per riga senza scrivere) · `arricchimento/` (`attributi.py` elenco attributi, `comuni.py`, `v2.py`, `cataloghi/` un modulo per catalogo, `tipi/` famiglie madre divise in tipi, `parse.py`/`sito.py`/`web.py`/`famiglie.py` = Air Control) · `proposte_tipi/` (proposte delle famiglie divise in tipi; `STATO.md` = fatte e da fare, lo scrive `stato_tipi.py`) ·
-`smista_famiglie.py` · `proponi_famiglie.py` · `unisci_famiglie.py` · `prova_tipi.py` (prova / fotografia / confronto di una madre divisa in tipi) · `assegna_per_prefisso.py` · `segna_nuove.py` (+ `famiglie_nuove.json`, non più usati) · `proponi_attributi.py` (`--parole`) · `controlla_regressione.py` · `esporta.py` · `importa_risultati.py` · `alias_famiglie.json` · `sinonimi_ricerca.json` · `prova_ricerca.py` (+ `prove_ricerca.json`) · `prova_raggiungibili.py` (ogni articolo si trova?) · `web/` (pagina di consultazione, `avvia_web.bat`, porta 8001; `motore.py` = ricerca per nome, `categorie.py` = macro-categorie, `ricerca.py` = ricerca semplice di prima).
+`smista_famiglie.py` · `proponi_famiglie.py` · `unisci_famiglie.py` · `prova_tipi.py` (prova / fotografia / confronto di una madre divisa in tipi) · `assegna_per_prefisso.py` · `segna_nuove.py` (+ `famiglie_nuove.json`, non più usati) · `proponi_attributi.py` (`--parole`) · `controlla_regressione.py` · `esporta.py` · `importa_risultati.py` · `alias_famiglie.json` · `sinonimi_ricerca.json` · `prova_ricerca.py` (+ `prove_ricerca.json`) · `prova_raggiungibili.py` (ogni articolo si trova?) · `prova_lettura.py` (come si leggono le misure scritte dagli idraulici, senza database) · `rivedi_ricerche.py` (che cosa cercano davvero sulla pagina: `log/ricerche.jsonl`) · `web/` (pagina di consultazione, `avvia_web.bat`, porta 8001; `motore.py` = ricerca per nome, `categorie.py` = macro-categorie, `ricerca.py` = ricerca semplice di prima).

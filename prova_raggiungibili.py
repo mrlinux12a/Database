@@ -5,7 +5,8 @@ Per ogni articolo si scrivono quattro frasi e si guarda se l'articolo esce e in 
   codice    il codice fornitore (00549922, 549922 senza zeri)                       -> deve essere il primo
   nome      il nomeV2 + le misure dell'articolo scritte come nel catalogo            -> «Valvola a sfera 1/2" femmina/femmina»
   parlato   il tipo di prodotto detto in breve + le misure scritte come si dicono     -> «valvola a sfera mezzo pollice ff»
-            (pollici: 1/2, 1/2", mezzo pollice, G1/2; Ø: 20, d20, Ø20, 20 mm; maschio/femmina: ff, f/f, femmina femmina…)
+            (pollici: 1/2, 1/2", mezzo pollice, G1/2, 1/2 pp, 1/2 poll, 5/4, sei quarti, 0,5 pollici; Ø: 20, d20, Ø20,
+            20 mm, fi 20; maschio/femmina: ff, f/f, fxf, femmina femmina, mxf, bimaschio, fem…)
             la grafia si sceglie a caso ma sempre uguale per lo stesso codice (la prova si ripete uguale)
   nomev1    il nomeV1 intero                                                         -> deve essere tra i primi
   errori    la frase «parlato» con UN ERRORE DI BATTITURA IN OGNI PAROLA di almeno 4 lettere (lettera mancante, doppia,
@@ -43,13 +44,20 @@ def scelta(codice, sale, opzioni):
     return opzioni[h % len(opzioni)]
 
 
-DETTI = {"1/2": ["1/2", '1/2"', "mezzo pollice", "mezzo", "G1/2"], "3/4": ["3/4", '3/4"', "tre quarti"],
-         "1": ['1"', "1 pollice", "un pollice"], "1.1/4": ["1.1/4", "1 1/4", '1"1/4', "11/4", "pollice e un quarto"],
-         "1.1/2": ["1.1/2", "1 1/2", "1-1/2", "11/2", "pollice e mezzo"], "2": ['2"', "2 pollici", "due pollici"],
-         "3/8": ["3/8", '3/8"', "tre ottavi"], "1/4": ["1/4", '1/4"', "un quarto"], "2.1/2": ["2.1/2", "2 1/2", "due e mezzo"]}
-SESSO_DETTO = {"femmina/femmina": ["ff", "f/f", "femmina femmina", "femmina"], "maschio/femmina": ["mf", "m/f", "maschio femmina"],
-               "femmina/maschio": ["mf", "f/m", "maschio femmina"], "maschio/maschio": ["mm", "m/m", "maschio maschio", "maschio"],
-               "femmina": ["femmina", "f"], "maschio": ["maschio", "m"]}
+# come si dicono i pollici (2026-11-30: anche «1/2 pp», «1/2 poll», «1/2''», 5/4 e 6/4, «cinque quarti», decimali)
+DETTI = {"1/2": ["1/2", '1/2"', "mezzo pollice", "mezzo", "G1/2", "1/2 pp", "1/2 poll", "1/2''", "un mezzo", "0,5 pollici"],
+         "3/4": ["3/4", '3/4"', "tre quarti", "trequarti", "3/4 pp", "3/4 poll", "0,75 pollici"],
+         "1": ['1"', "1 pollice", "un pollice", "1 poll", "1''"],
+         "1.1/4": ["1.1/4", "1 1/4", '1"1/4', "11/4", "pollice e un quarto", "5/4", "cinque quarti", "1 1/4poll", "1,25 pollici"],
+         "1.1/2": ["1.1/2", "1 1/2", "1-1/2", "11/2", "pollice e mezzo", "6/4", "sei quarti", "1,5 pollici"],
+         "2": ['2"', "2 pollici", "due pollici", "2 poll"],
+         "3/8": ["3/8", '3/8"', "tre ottavi", "3/8 pp"], "1/4": ["1/4", '1/4"', "un quarto"],
+         "2.1/2": ["2.1/2", "2 1/2", "due e mezzo", "2 pollici e mezzo"]}
+SESSO_DETTO = {"femmina/femmina": ["ff", "f/f", "femmina femmina", "femmina", "fxf", "f-f", "doppia femmina"],
+               "maschio/femmina": ["mf", "m/f", "maschio femmina", "mxf", "m-f"],
+               "femmina/maschio": ["mf", "f/m", "maschio femmina", "fxm"],
+               "maschio/maschio": ["mm", "m/m", "maschio maschio", "maschio", "mxm", "bimaschio"],
+               "femmina": ["femmina", "f", "fem"], "maschio": ["maschio", "m", "masc"]}
 
 
 def pollici_detti(codice, valore, i):
@@ -82,7 +90,7 @@ def frase_parlata(codice, nome_tipo, v2, attr):
     elif "diametro" in a:
         n = re.findall(r"\d+(?:,\d+)?", a["diametro"])
         if n:
-            pezzi.append(scelta(codice, "d", [n[0], "d" + n[0], "Ø" + n[0], n[0] + " mm", "diametro " + n[0]]))
+            pezzi.append(scelta(codice, "d", [n[0], "d" + n[0], "Ø" + n[0], n[0] + " mm", "diametro " + n[0], "fi " + n[0]]))
     if "dn" in a:
         n = re.findall(r"\d+", a["dn"])
         if n:

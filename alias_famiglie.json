@@ -1,5 +1,5 @@
 {
-  "nota": "Nomi alternativi con cui un idraulico cerca una famiglia (prova su valvole e raccordi, 2026-11-19). Servono SOLO a trovare la famiglia nella ricerca: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «alias» = usati dalla ricerca; «da_confermare» = dubbi, NON usati finche' una persona non li sposta in «alias». Le parole che sono gia' scritte nel testo del catalogo (farfalla, taratura, miscelatore, detentore...) non servono qui. La chiave e' il nome ESATTO della famiglia. Regole di lettura della frase (mezzo pollice, due vie, dritto = diritto, plurali) stanno in web/ricerca.py.",
+  "nota": "Nomi alternativi con cui un idraulico cerca una famiglia (prova su valvole e raccordi, 2026-11-19). Servono SOLO a trovare la famiglia nella ricerca: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «alias» = usati dalla ricerca; «da_confermare» = dubbi, NON usati finche' una persona non li sposta in «alias». Le parole che sono gia' scritte nel testo del catalogo (farfalla, taratura, miscelatore, detentore...) non servono qui. La chiave e' il nome ESATTO della famiglia (anche una madre divisa in tipi: «Sedile WC», «Tubo isolante»). Regole di lettura della frase (mezzo pollice, 5/4, 1/2 pp, fxf, fi 20, due vie, plurali) stanno in web/motore.py; le parole singole equivalenti in sinonimi_ricerca.json.",
   "famiglie": {
     "Valvola a sfera": {
       "alias": ["rubinetto a sfera", "rubinetto"],
@@ -68,6 +68,78 @@
     "Raccordo bicono": {
       "alias": ["doppio cono"],
       "da_confermare": ["raccordo a compressione"]
+    },
+    "Doccetta": {
+      "alias": ["telefono doccia", "doccia a telefono", "telefono", "doccino"],
+      "da_confermare": []
+    },
+    "Flessibile doccia / doccetta": {
+      "alias": ["tubo doccia", "tubo per doccetta", "tubo flessibile doccia"],
+      "da_confermare": []
+    },
+    "Sedile WC": {
+      "alias": ["tavoletta", "tavoletta wc", "copriwater", "copri water", "coprivaso", "copri vaso", "copri wc", "asse wc", "asse water", "sedile water"],
+      "da_confermare": []
+    },
+    "Tubo isolante": {
+      "alias": ["armaflex", "guaina isolante", "isolante per tubi", "isolamento tubi", "coibente"],
+      "da_confermare": []
+    },
+    "Tubo in acciaio al carbonio / zincato": {
+      "alias": ["mannesmann", "tubo mannesmann", "tubo ferro", "tubo zincato"],
+      "da_confermare": ["tubo nero"]
+    },
+    "Tubo per canna fumaria": {
+      "alias": ["tubo stufa", "canna stufa", "tubo fumi", "tubo fumo"],
+      "da_confermare": []
+    },
+    "Terminale per canna fumaria": {
+      "alias": ["comignolo", "cappello canna fumaria"],
+      "da_confermare": []
+    },
+    "Mensola per radiatori": {
+      "alias": ["staffa radiatore", "staffa termosifone", "supporto radiatore", "supporto termosifone", "mensola termosifone"],
+      "da_confermare": []
+    },
+    "Fissaggio per radiatori": {
+      "alias": ["staffa radiatore", "staffa termosifone", "supporto radiatore", "supporto termosifone"],
+      "da_confermare": []
+    },
+    "Collettore per pannelli radianti / circuiti geotermici": {
+      "alias": ["collettore pavimento", "collettore riscaldamento a pavimento", "collettore radiante", "collettore impianto radiante"],
+      "da_confermare": []
+    },
+    "Testa termostatica / comando termostatico": {
+      "alias": ["testina termostatica", "testa radiatore", "testina radiatore", "testa termosifone", "testina termosifone"],
+      "da_confermare": []
+    },
+    "Pompa sommersa": {
+      "alias": ["pompa pozzo", "pompa per pozzi", "pompa da pozzo"],
+      "da_confermare": []
+    },
+    "Pompa sommergibile": {
+      "alias": ["pompa drenaggio", "pompa di drenaggio", "pompa a immersione", "pompa ad immersione", "pompa acque nere", "pompa acque sporche"],
+      "da_confermare": []
+    },
+    "Gruppo di pressurizzazione": {
+      "alias": ["autoclave", "pompa autoclave"],
+      "da_confermare": []
+    },
+    "Circolatore": {
+      "alias": ["pompa di circolazione", "pompa ricircolo", "pompa di ricircolo", "pompa riscaldamento", "pompa caldaia"],
+      "da_confermare": []
+    },
+    "Polifusore": {
+      "alias": ["saldatrice polifusione", "saldatore polifusione", "saldatrice ppr", "saldatrice polipropilene", "saldatrice tubi pp"],
+      "da_confermare": []
+    },
+    "Flessibile di collegamento per acqua (rubinetteria, sanitari)": {
+      "alias": ["flessibile miscelatore", "flessibile rubinetto", "flessibile rubinetteria", "flessibile lavabo", "flessibile lavello"],
+      "da_confermare": []
+    },
+    "Rubinetto a sfera di erogazione / portagomma": {
+      "alias": ["rubinetto giardino", "rubinetto esterno", "rubinetto per esterno"],
+      "da_confermare": []
     }
   }
 }

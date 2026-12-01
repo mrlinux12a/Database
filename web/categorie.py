@@ -52,6 +52,7 @@ MACRO = [
         r"dispositivo di sicurezza termica|neutralizzatore di condensa|trade disaeratore|comando master|gateway|ripetitore|"
         r"ricevitore|sonda|accessorio per (attuatore|circolatore)|gruppo termostatizzabile|kit valvola|regolatore di tiraggio)",
         r"^(nipplo|tappo) per radiatore", r"^guarnizione per radiatori",
+        r"^manometro per riscaldamento|^termomanometro$",                     # tipi di Manometro (2026-11-30)
     ]),
     ("Scarico", "freccia_giu", [
         r"^(sifone|piletta(?! per valvola di scarico wc)|braga|pozzetto|canotto per scarico|prolunga per scarico|"
@@ -105,6 +106,7 @@ MACRO = [
         r"refrigerante|toglivalvole|valvolina di carica|(dado|vite) per raccordo a cartella|cartellatrice|pettine per alette|"
         r"raccordo per fastpipe|utensile per raccordi fastpipe|box copricaldaia|collettore / derivazione per gas)",
         r"impianti frigoriferi|scarico condensa",
+        r"per canaline e tubi del condizionamento|per tubi rame del condizionamento",   # tipi di Rosone / Tubo isolante
     ]),
     ("Canne fumarie e fumi", "freccia_su", [
         r"canna fumaria|tubi fumo|condotto fumi|^prelievo fumi|^regolatore di tiraggio|^coppella isolante|^passaggio a tetto|"

@@ -94,7 +94,7 @@ COMUNI = [
     ("Pulsante di scarico WC", r"^(?:comando pneumatico|serie di pulsante|pistoncino|polmone pneumatico|"
                                r"soffietto pulsante|camera d'aria per pulsanti|ventosa per pulsanti|seeger pulsante|molla pulsante|"
                                r"prolunga pulsante|boccol[ae] (?:interna |pulsante)|bullone pulsante|ghiera (?:pulsante|placca stir|dorata)|"
-                               r"imbuto per pulsanti|kit molla stir|kit pneumatico oliver|rosone (?:pulsante|filetto|e boccol[ae]|"
+                               r"imbuto per pulsanti|kit molla stir|kit pneumatico oliver|rosone (?:pulsante|filetto(?! per eccentrico)|e boccol[ae]|"
                                r"con guarnizione|cromato \"cimm\"|filettato)|pastiglia|membrana per pulsanti|serie di membrana|"
                                r"tubo per pulsanti|gambett[oi]|blocco (?:pulsante|centrale))(?!\w)",
      r"^(?!.*\b(?:orinato|vasca|riscaldamento|on/off|curvatubo|flussometr|monolith|tipo\d|sigma|omega|geberit|ap1\d\d|twinline|topline|unifix|duofix|kombifix))"),
@@ -605,7 +605,7 @@ COMUNI = [
                          r"fissaggio|bidet supporto di fissaggio|staffa per armatura|500/join\(61 cm\)|set fissaggio "
                          r"(?:del sedile|orinatoio|per monolith)|attrezzi installazione vasi)", r"^(?!.*\btece)", INCERTO),
     ("Guaina impermeabilizzante", r"^foglio impermeabilizzante\b", INCERTO),
-    ("Tubo isolante", r"^guaina isolante disaccoppiante\b", INCERTO),
+    ("Tubo isolante", r"^guaina isolante disaccoppiante\b"),          # tipo: tipi/tubo_isolante.py (acustica per scarichi)
     ("Dispositivo antiristagno", r"^(?:dispositivo antiristagno|protezione cantiere per dispositivo antiristagno)"),
     # 2026-11-27 (Collettore divisa in tipi): placche e manopole dell'unita' collettore Compact nelle loro famiglie (le altre
     # placche Compact sono gia' in «Placca»); il resto e' dell'unita' collettore per acqua potabile (tipo idrosanitari)
@@ -630,8 +630,11 @@ COMUNI = [
     ("Tappo", r"^(?:coperchietto di chiusura|cappuccio protezione per fine tubo|set cappucci di protezione|tappi (?:laterali|per kit in "
               r"acciaio inox)$|kit tappi copertura piastra)", INCERTO),
     ("Ispezione per tubo di scarico", r"^(?:coperchio (?:tondo per )?braga d'ispezione|coperchio chiusura braghe ispezione)", INCERTO),
+    # rosoni Geberit (ricambi di cassette, colonne vasca, sifoni): dal 2026-11-30 il tipo lo sceglie tipi/rosone.py, niente giallo
     ("Rosone", r"^rosone (?:per (?:cassetta|colonna vasca|sifone vasca|manicotto)|di chiusura con guarnizione|colore$|premistoppa|"
-               r"ricambio per canotto|p\. ta maniglia)", INCERTO),
+               r"ricambio per canotto|p\. ta maniglia)"),
+    ("Rosone", r"^rosetta$", r"^rosetta ø\d+, cromat"),   # Geberit «Rosetta Ø40» del sifone lavabo: NON la rosetta-rondella Fischer
+    ("Rosone", r"^rosone/prolunga/cappuccio\b"),          # Giacomini H174B, come il rosone e cappuccio H174A
     ("Sifone", r"^(?:corpo sifone|vaschetta (?:morbida )?(?:per )?sifone|urinal trap)"),    # parti / sifone per orinatoio
     ("Guarnizione", r"^(?:kit (?:di )?guarnizioni|set (?:di )?guarnizion[ei]|guarnizone|ricambio sestra guarnizione)",
      r"^(?!.*\b(?:box|porta|cristallo|doccia)\b)", INCERTO),
@@ -735,8 +738,9 @@ COMUNI = [
                                r"derivazione per acciaio/ghisa)|sella grande diametro|presa a staffa|staffa(?: [246]b)?(?: rinforzo "
                                r"inox| sfusa)?$|collari presa\b|presa manometrica)", r"polietilene|polipropilene|ghisa|plassaddle|"
                                r"\bin pp\b|presa manometrica|collari presa"),
-    ("Collare di derivazione", r"^(?:collare per pallone otturatore|ghigliottina per presa in carico|adattatore ghigliottina in carico)\b",
-     INCERTO),
+    # pallone otturatore e ghigliottine: dal 2026-11-30 hanno il loro posto nei tipi della madre (tipi/collare_derivazione.py),
+    # non piu' in giallo qui
+    ("Collare di derivazione", r"^(?:collare per pallone otturatore|ghigliottina per presa in carico|adattatore ghigliottina in carico)\b"),
     ("Raccordo diritto", r"^raccordo(?: con flangia)?$", r"\bpolipropilene\b|serie uno|ecofit|irrifit|g-plass|plasson barrier"),
     ("Tappo", r"^(?:fine linea|calotta(?: filettata)?)$", r"\bpolietilene|pe100|polipropilene|serie uno|ecofit|irrifit\b"),
     ("Cartella / bocchello per flangia libera", r"^cartella(?: svasata)?$", r"\bpe100\b"),
@@ -794,9 +798,9 @@ COMUNI = [
                                r"rotondo)?))$", r"\b(?:excellens|optima)\b|-(?:exc|opt)\b|\btm ?\d"),
     ("Terminale per canalina", r"^tappo terminale (?:destro|sinistro) (?:tdry|tsry)$"),
     ("Terminale per canalina", r"^maschera di copertura mcry$", INCERTO),
-    ("Rosone", r"^rosone da muro$", r"\b(?:excellens|optima)\b|-(?:exc|opt)\b", INCERTO),
+    ("Rosone", r"^rosone da muro$", r"\b(?:excellens|optima)\b|-(?:exc|opt)\b"),   # tipo: tipi/rosone.py (canaline)
     ("Rosone", r"^(?:rosone (?:antistrappo|di finitura) universale|rosone estetico (?:quadrato|rotondo)|kit antistrappo universale)\b",
-     r"\b(?:ra|rfe|req|ret|ka|karfe)\b", INCERTO),
+     r"\b(?:ra|rfe|req|ret|ka|karfe)\b"),
     ("Supporto per canalina", r"^(?:ferma tubi per canalina|fissaggio per canalina|fascetta per fissaggio tubi in canalina|clips di "
                               r"fissaggio per canalina|graffa di fissaggio)\b"),
     ("Cutter taglia canalina", r"^pinza taglia canalina\b"),
@@ -1120,7 +1124,7 @@ COMUNI = [
     ("Riduzione per canalina", r"^riduzione (?:derivazione per|da) canalina\b"),
     ("Supporto per canalina", r"^supporto (?:di )?bloccaggio canalina\b"),
     ("Terminale per canalina", r"^(?:tappo terminale|terminale(?: da muro)?) per canalina\b"),
-    ("Rosone", r"^rosone per canalina\b", INCERTO),
+    ("Rosone", r"^rosone per canalina\b"),
     ("Cutter taglia canalina", r"^(?:lama di ricambio )?cutter taglia canalina\b"),
     ("Canale per VMC", r"^canale (?:circolare|piatto rettangolare)\b", r"air-flow$"),
     ("Adattatore per canale VMC", r"^adattatore rettangolare/circolare\b", r"air-flow$"),
@@ -1156,7 +1160,7 @@ COMUNI = [
     ("Guarnizione", r"^guarnizioni verdi per fruste$"),
     ("Batteria", r"^batteria$", r"flangiatubo", INCERTO),
     ("Carica batteria", r"^caricabatteria$", r"flangiatubo", INCERTO),
-    ("Manometro", r"^gomma di protezione per manometri$", INCERTO),
+    ("Manometro", r"^gomma di protezione per manometri$"),            # tipo: tipi/manometro.py (accessorio)
     ("Kit lavaggio impianti", r"^cover (?:con telaio per climatizzatore|universale per split)\b", INCERTO),
     ("Tee", r"^raccordo a t$", r"a saldare in rame|ø\d+$|ø\d+ "),
     ("Prolunga", r"^raccordo prolunga\b", INCERTO),
@@ -1173,7 +1177,7 @@ COMUNI = [
                                                       r"gas/liquido coibentata)$", r"\bin rame\b|gas/liquido"),
     ("Gruppo manometrico", r"^(?:gruppo manometrico|kit manometri|kit manometrico|kit manifold digitale|kit completo di gruppo "
                            r"manometrico)\b"),
-    ("Vacuometro", r"^vacuometro\b"),
+    ("Manometro", r"^vacuometro\b"),                                 # tipo «Vacuometro» della madre (tipi/manometro.py)
     ("Pompa per vuoto", r"^pompa (?:per vuoto|bistadio)\b"),
     ("Pompa scarico condensa", r"^(?:pompa (?:per )?scarico condensa|minipompa|pompa peristaltica)\b"),
     ("Tubo flessibile per vuoto e carico", r"^(?:tubo flessibile|kit 3 fruste|kit 3 tubi di carica|kit 3 pezzi tubo flessibile|"
@@ -1304,7 +1308,7 @@ COMUNI = [
     ("Pinza / inserto per pressatrice", r"^adattatore$", r"\bper aco203xl-zb22\d$", INCERTO),
     ("Profilo di montaggio", r"^profilo \d", r", articolo (?:157|210)-"),
     ("Bandella forata", r"^supporto per bandella\b", INCERTO),
-    ("Rosone", r"^rosetta apribile\b", INCERTO),
+    ("Rosone", r"^rosetta apribile\b"),
     ("Staffa per sanitari sospesi", r"^(?:plus )?(?:staffa fissaggio|fissaggio (?:componibile|assemblato))\b.*\b(?:wc|bidet|lavabo)\b"),
     ("Staffa per sanitari sospesi", r"^(?:coppia staffe di rinforzo per 234/235|kit fissaggio staffa wc/bidet|kit viteria "
                                     r"cappucci)", INCERTO),
@@ -1474,7 +1478,7 @@ COMUNI = [
     ("Canotto per scarico", r"^canotto (?:liscio|con cartella|con ghiera|con portagomma|curvo|eccentrico|rigato|telescopico)\b",
      r"^canotto .*ø\d\d(?!\d)"),
     ("Canotto per scarico", r"^tubo (?:a gomito|squadra)$", r"^tubo (?:a gomito|squadra) ø\d\d ", INCERTO),
-    ("Rosone", r"^piastra rettangolare\b", INCERTO),                      # piastra di copertura per canotto Ø26-30
+    ("Rosone", r"^piastra rettangolare\b"),                      # piastra di copertura per canotto Ø26-30
     ("Rosone", r"^rosone\b", r"^rosone .*\bin (?:ottone|acciaio inox)\b"),
     ("Piastra per sifone", r"^piastra con alette per sifone lavatrice$"),
     ("Prolunga", r"^prolunga per retrogruppo\b"),
@@ -1687,7 +1691,7 @@ COMUNI = [
     ("Manicotto per WC", r"^manicotto (?:per )?wc\b"),
     ("Raccordo adattatore", r"^raccordo di transizione\b", INCERTO),
     ("Guarnizione", r"^anello$", r"^anello in gomma .*per raccordi in polipropilene"),
-    ("Tubo isolante", r"^guaina isolante$", r", fonodbam$", INCERTO),
+    ("Tubo isolante", r"^guaina isolante$", r", fonodbam$"),
     ("Lastra isolante", r"^lastra stratificata$", r", fonoecodbam$", INCERTO),
     ("Placca di comando WC", r"^(?:placca|controplacca)\b",
      r"(?:, (?:flow|ti|queen|vega|wave|tess|trix|blind|iota|zeta)$|^placca (?:cieca|con leve) wc|^controplacca con leve)"),
@@ -1740,7 +1744,8 @@ COMUNI = [
     # isolante» Ø75/Ø90 di Air Control (in giallo), le colle per profili e il nastro in alluminio di Air Control, la vernice
     # Safety-Plus di Aquatechnik (in giallo).
     ("Tubo isolante", r"^tubo isolante\b(?! per vmc)"),
-    ("Tubo isolante", r"^guaina isolante$", r"^guaina isolante ø\d+, rotolo\b", INCERTO),
+    ("Tubo isolante", r"^guaina isolante$", r"^guaina isolante ø\d+, rotolo\b"),
+    ("Tubo isolante", r"^isolante$", r"^isolante in lana di vetro spessore \d+ mm, ø\d+$"),   # Air Control, canali dell'aria
     ("Lastra isolante", r"^lastra isolante\b"),
     ("Curva di rivestimento", r"^curva 90°", r", (?:pack ca 200 w|se 90 3s|blech cu501)$"),
     ("Tee di rivestimento", r"^tee preformato\b", r"\bin pvc\b"),
@@ -2108,8 +2113,8 @@ COMUNI = [
     ("Termostato", r"^(?:bitermostato|microtermostato)\b", INCERTO),
     # (C) tipi nuovi che raccolgono anche articoli di Caleffi rimasti senza famiglia (una scala diversa = un nomeV2 diverso)
     ("Manometro", r"^manometro\b"),
-    ("Manometro", r"^idrometro\b", INCERTO),                           # manometro con la scala in metri d'acqua
-    ("Termomanometro", r"^termomanometro\b"),
+    ("Manometro", r"^idrometro\b"),                                    # manometro con la scala in metri d'acqua
+    ("Manometro", r"^termomanometro\b"),                             # tipo «Termomanometro» della madre, anche Termometro
     ("Termometro", r"^termometro\b"),
     ("Cronotermostato", r"^cronotermostato\b"),
     ("Pressostato", r"^pressostato\b"),
@@ -2521,7 +2526,7 @@ COMUNI = [
     ("Ricambio filtro", r"^kit filtro con o-ring ø"),
     ("Manopola", r"^kit manopola manovra incas\b"),
     ("Prolunga stelo / leva per valvola", r"^kit prolunga (?:incas|manopola incas|ø)"),
-    ("Rosone", r"^kit rosone sky\b", INCERTO),
+    ("Rosone", r"^kit rosone sky\b"),
     ("Vitone", r"^kit stelo vitone ø", INCERTO),
     ("Valvola da incasso", r"^kit stelo/sfera/(?:seggi|teflon) ø", INCERTO),
     ("Dispositivo di bloccaggio per valvola", r"^dispositivo bloccaggio dn\d+"),
@@ -2665,7 +2670,7 @@ COMUNI = [
     ("Raccordo adattatore", r"^adattatore per collegamento gruppi rilancio\b", INCERTO),
     ("Raccordo adattatore", r"^kit 2 raccordi girevoli\b", INCERTO),
     ("Pozzetto", r"^custodia diritta$", r"ottone"),
-    ("Manometro", r"^staffa per montaggio a pannello$", r"s inox 63", INCERTO),
+    ("Manometro", r"^staffa per montaggio a pannello$", r"s inox 63"),   # accessorio (tipi/manometro.py)
     ("Termometro", r"^molla (?:clips|coop)$", r"\bmodello mcl?\b", INCERTO),
     ("Gateway", r"^unità centrale con wi-fi$", INCERTO),
 ]

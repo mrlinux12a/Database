@@ -1,8 +1,8 @@
 # Famiglie divise in tipi: fatte e da fare
 
-Aggiornato il 2026-11-27 con `py -3.15 stato_tipi.py` (non scrivere a mano: si rifà dal database). Metodo in CLAUDE.md, «Famiglie divise in tipi». Articoli = quelli che hanno la famiglia come principale.
+Aggiornato il 2026-11-30 con `py -3.15 stato_tipi.py` (non scrivere a mano: si rifà dal database). Metodo in CLAUDE.md, «Famiglie divise in tipi». Articoli = quelli che hanno la famiglia come principale.
 
-## Fatte (18 famiglie, 18.158 articoli)
+## Fatte (22 famiglie, 19.284 articoli)
 
 | | Famiglia | Data | Tipi | Articoli | Cataloghi | Scelte |
 |---|---|---|---:|---:|---:|---|
@@ -24,27 +24,27 @@ Aggiornato il 2026-11-27 con `py -3.15 stato_tipi.py` (non scrivere a mano: si r
 | ✅ | Placca di comando WC | 2026-11-27 | 6 | 467 | 4 | [placca_wc.md](placca_wc.md) |
 | ✅ | Sifone | 2026-11-27 | 10 | 362 | 12 | [sifone.md](sifone.md) |
 | ✅ | Sedile WC | 2026-11-27 | 6 | 336 | 4 | [sedile_wc.md](sedile_wc.md) |
+| ✅ | Collare di derivazione | 2026-11-30 | 5 | 302 | 4 | [collare_derivazione.md](collare_derivazione.md) |
+| ✅ | Rosone | 2026-11-30 | 7 | 271 | 16 | [rosone.md](rosone.md) |
+| ✅ | Tubo isolante | 2026-11-30 | 6 | 290 | 6 | [tubo_isolante.md](tubo_isolante.md) |
+| ✅ | Manometro | 2026-11-30 | 9 | 263 | 5 | [manometro.md](manometro.md) |
 
-## Da dividere: grandi e mescolate (100+ articoli, 4+ cataloghi): 24 famiglie, 4.332 articoli
+## Da dividere: grandi e mescolate (100+ articoli, 4+ cataloghi): 20 famiglie, 3.252 articoli
 
 Il lavoro vero, una alla volta (o a gruppi che si dividono con le stesse regole, come i raccordi).
 
 | | Famiglia | Articoli | Cataloghi | Nomi diversi | Catalogo più grande | Cataloghi principali |
 |---|---|---:|---:|---:|---:|---|
-| ⬜ | Collare di derivazione | 302 | 4 | 28 | 91% | Plasson, Effebi, Giuseppe Tirinnanzi, Raccorderie Metalliche |
-| ⬜ | Rosone | 268 | 16 | 113 | 46% | Giuseppe Tirinnanzi, Piana, GBD SPA, Tecnosystemi … |
-| ⬜ | Tubo isolante | 265 | 5 | 8 | 93% | K-Flex, Tecnosystemi, Geberit, Bampi … |
-| ⬜ | Manometro | 246 | 5 | 214 | 83% | Watts, Caleffi, Tecnogas, DAB Pumps … |
 | ⬜ | Prolunga | 244 | 10 | 42 | 52% | Effebi, Piana, Giuseppe Tirinnanzi, Raccorderie Metalliche … |
 | ⬜ | Canotto per scarico | 231 | 5 | 78 | 44% | Giuseppe Tirinnanzi, Piana, Ghidini Faustino Bosco, Geberit … |
 | ⬜ | Piletta | 230 | 7 | 147 | 29% | Ghidini Faustino Bosco, Lira SPA, Giuseppe Tirinnanzi, Ercos - Ponsi … |
-| ⬜ | Pulsante di scarico WC | 201 | 4 | 158 | 48% | Geberit, Giuseppe Tirinnanzi, Bampi, Tece |
+| ⬜ | Pulsante di scarico WC | 200 | 4 | 157 | 49% | Geberit, Giuseppe Tirinnanzi, Bampi, Tece |
 | ⬜ | Tassello | 196 | 6 | 99 | 78% | Fischer, Oter, Raccorderie Metalliche, Tecnogas … |
 | ⬜ | Vitone | 181 | 6 | 148 | 75% | Giuseppe Tirinnanzi, Caleffi, Aquatechnik, Giacomini … |
 | ⬜ | Giunto | 180 | 11 | 34 | 43% | Plasson, Aquatechnik, Geberit, Tecnosystemi … |
 | ⬜ | Valvola di scarico WC | 168 | 4 | 140 | 78% | Giuseppe Tirinnanzi, Bampi, Geberit, Tece |
 | ⬜ | Aeratore | 165 | 5 | 50 | 54% | Neoperl, Giuseppe Tirinnanzi, Piana, Ercos - Ponsi … |
-| ⬜ | Termometro | 157 | 5 | 104 | 74% | Watts, Caleffi, Tecnosystemi, Tecnogas … |
+| ⬜ | Termometro | 159 | 5 | 106 | 74% | Watts, Caleffi, Tecnosystemi, Tecnogas … |
 | ⬜ | Portagomma | 145 | 7 | 33 | 48% | Effebi, Giuseppe Tirinnanzi, Raccorderie Metalliche, Lira SPA … |
 | ⬜ | Rubinetto di arresto | 142 | 9 | 57 | 59% | Piana, Aquatechnik, Giuseppe Tirinnanzi, Geberit … |
 | ⬜ | Vite | 141 | 9 | 80 | 35% | Fischer, Raccorderie Metalliche, Oter, Geberit … |
@@ -97,7 +97,7 @@ Di solito già ordinate (un solo produttore): si dividono solo se a guardarle so
 | ⬜ | Valvola termostatica / termostatizzabile | 105 | 3 | 38 | 65% | Caleffi, Giacomini, Tece |
 | ⬜ | Riduttore di pressione | 103 | 2 | 19 | 99% | Caleffi, Geberit |
 
-## Da guardare: medie mescolate (20-99 articoli, 4+ cataloghi): 60 famiglie, 3.018 articoli
+## Da guardare: medie mescolate (20-99 articoli, 4+ cataloghi): 60 famiglie, 3.017 articoli
 
 Si guardano dopo le grandi; molte vanno bene come sono.
 
@@ -128,8 +128,8 @@ Si guardano dopo le grandi; molte vanno bene come sono.
 | ⬜ | Cassetta per collettori | 55 | 4 | 35 | 45% | Giacomini, Tece, Caleffi, Teco |
 | ⬜ | Codolo | 55 | 7 | 21 | 43% | Effebi, Caleffi, Giuseppe Tirinnanzi, Aquatechnik … |
 | ⬜ | Ghiera | 54 | 5 | 8 | 46% | Giuseppe Tirinnanzi, Effebi, Aquatechnik, Piana … |
-| ⬜ | Rosetta | 54 | 6 | 19 | 55% | Fischer, Raccorderie Metalliche, Oter, K-Flex … |
 | ⬜ | Attuatore | 53 | 6 | 49 | 60% | Air Control SRL, Caleffi, Teco, Tece … |
+| ⬜ | Rosetta | 53 | 5 | 18 | 56% | Fischer, Raccorderie Metalliche, Oter, K-Flex … |
 | ⬜ | Fissaggio per sanitari | 52 | 4 | 47 | 40% | Fischer, Oter, Tece, Giuseppe Tirinnanzi |
 | ⬜ | Leva di scarico WC | 50 | 4 | 46 | 60% | Giuseppe Tirinnanzi, Geberit, Bampi, Tece |
 | ⬜ | Prolunga per scarico | 49 | 5 | 34 | 36% | Giuseppe Tirinnanzi, Lira SPA, Geberit, Ghidini Faustino Bosco … |
@@ -164,7 +164,7 @@ Si guardano dopo le grandi; molte vanno bene come sono.
 | ⬜ | Dima | 20 | 6 | 16 | 60% | Caleffi, Aquatechnik, K-Flex, Geberit … |
 | ⬜ | Nastro anticondensa | 20 | 4 | 9 | 55% | K-Flex, Tecnosystemi, Tecnogas, Air Control SRL |
 
-## Per ora niente: 462 famiglie da 5 a 99 articoli di 1-3 cataloghi (10.213 articoli)
+## Per ora niente: 458 famiglie da 5 a 99 articoli di 1-3 cataloghi (10.169 articoli)
 
 ## Da unire alla fine: 182 famiglie piccolissime (1-4 articoli, 509 articoli)
 
@@ -172,4 +172,4 @@ Il contrario della divisione: ognuna va messa come tipo dentro una famiglia più
 
 Accessorio per deumidificatore (2), Accessorio per pompa di lavaggio (3), Adattatore per canale VMC (3), Additivo (1), Angolare (3), Antigelo con inibitore (3), Armadietto copricontatore (3), Banda tagliafuoco (1), Bandella in tessuto (2), Binario fissatubo (4), Bombola CO2 (3), Bussola con ghiera (4), By-pass per addolcitore (4), Campana (3), Canaletta per tubi (1), Canotto (4), Canotto - innesto rapido (4), Cappuccio con rosone (4), Cassetta custodia (4), Castello completo di leve (3), Catena e accessori per sospensione (4), Cestello raccogli polvere (3), Chiarificatore (4), Chiodino in plastica (2), Collarino ovale (3), Controdima (3), Controllo remoto per pompe (3), Convertitore (4), Coprirubinetto per unità esterna (3), Cronotermoumidostato (3), Cutter taglia canalina (3), Dearsenificatore (4), Deferrizzatore (4), Detergente per resine (2), Deumidificatore (2), Diffusore a scomparsa (3), Diluente (2), Disinfettante per acqua (3), Disotturante per scarichi (3), Dispositivo antiristagno (2), Dispositivo di bloccaggio per valvola (3), Distanziale per piletta (4), Dosatore per colla (1), Eiettore (3), Elettromagnete (4), Equalizzatore tessile (4), Filtro (3), Filtro disidratatore (4), Filtro disoleatore (2), Flangia (4), Flangia a sella (2), Flussometro (4), Foglio barriera in polietilene (2), Fondo (4), Fonometro (1), Generatore di biossido di cloro (1), Generatore di ozono (2), Ghiera per piletta (3), Griglia pedonabile (4), Griglia per VMC (3), Gruppo controllo temperatura (3), Guaina per collare CPE (2), Idrantino (2), Idroscopino (1), Indicatore di liquido / umidità (2), Inibitore elettrolitico del calcare (1), Innesto a scarpa (2), Interfaccia per pompa di calore (2), Kit addolcimento a cartuccia (4), Kit alette (4), Kit antimanomissione (3), Kit collegamento collettore/separatore idraulico (3), Kit di bloccaggio (2), Kit di continuità (3), Kit di montaggio per caldaia (2), Kit eccentrico (4), Kit espansione completo (4), Kit estensione (3), Kit filtro e additivo (1), Kit predisposizione (2), Kit prolunga per cassetta WC (1), Kit tenuta O-ring con pattini guida (4), Kit termostato di sicurezza (3), Kit tirante (4), Kit volumetrico e pulse (4), Lamina di rivestimento (4), Lastra in cristallo per modulo WC (3), Legioflow (3), Liquido pulitore per saldatura (2), Maniglia a volantino (3), Materiale filtrante (2), Membrana per osmosi (2), Miscelatore vasca (4), Molla (3), Multimetro (4), Neutralizzante per disincrostazione (1), Occhiolo / gancio filettato (3), Ogiva (4), Orologio programmatore (3), Pannello filtrante (2), Pannello preisolato per canali (2), Passaggio a tetto (2), Pettine per alette (3), Piastra di montaggio per allacciamento (3), Piastra per sifone (2), Piastrina (4), Piedino di montaggio per drenaggio (4), Piedino per radiatore (2), Piletta per valvola di scarico WC (3), Pompa manuale di caricamento (1), Presa di pressione (4), Presa rapida gas (2), Prodotto per osmosi (2), Produttore di cloro (2), Prolunga per galleggiante (1), Prolunga per miscelatore da incasso (2), Prolunga telescopica (3), Protezione (3), Pulisci tubi (2), Pulitore lato fumi (2), Punteruolo (1), Punzone MC 1420 (3), Purificatore d'aria (2), Raccordo (4), Raccordo multivia per autoclave (2), Raccordo per scaldacqua (4), Raccordo speciale OT228 (4), Regolatore di pressione per gas (4), Resina per addolcitori (3), Rete elettrosaldata (3), Rialzo (3), Riccio ammortizzatore (3), Ricciolo / serpentina (4), Ricevitore (3), Riduttore del rumore (1), Riduttore di pressione per azoto (4), Rilevatore con elettrovalvola (4), Ritegno (4), Ritegno a monte (4), Rompigetto (3), Sacchetto tagliafuoco (4), Sbobinatrice (1), Scambiatore di calore (2), Schiacciatubi (4), Segnalatore ottico / acustico (2), Sensore di flusso a turbina (2), Sensore perdite acqua (2), Separatore di flusso (4), Servomotore per placca WC (2), Software di configurazione (2), Sollevatore per unità esterna (4), Spargiacqua per turca (3), Specchio di ispezione (3), Stacco (4), Stucco (3), Supporto (3), Supporto per isolante (1), Tegola (3), Telecamera di ispezione (2), Telecomando per climatizzatore (2), Telecomando per VMC (2), Terminale esterno per VMC (4), Termoanemometro (3), Termofusibile (2), Test per l'acqua dell'impianto (2), Tiranti (4), Torretta per saldatrice (3), Trade disaeratore HED (3), Tronchetto per sifone (2), Tubo di collegamento (2), Utensile per raccordi Fastpipe (4), Valvola a globo (3), Valvola a sede inclinata (3), Valvola antiallagamento (1), Valvola di eccesso di flusso (2), Valvola di non ritorno per VMC (1), Valvola di scarico automatica con timer (4), Valvola gas monotubo / bitubo (2), Valvola motorizzata (3), Valvola per apparecchi gas (2), Valvola rompivuoto (2), Vernice (4)
 
-Articoli in tutto: 44.372, senza famiglia: 296.
+Articoli in tutto: 44.372, senza famiglia: 295.

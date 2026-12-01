@@ -1,5 +1,5 @@
 {
-  "nota": "Parole che nella RICERCA PER NOME valgono l'una per l'altra (web/motore.py). Servono solo a TROVARE: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «gruppi» = parole equivalenti (ognuna trova anche le altre); «verso» = una parola che trova anche le altre, ma non il contrario (chi scrive «lavandino» puo' volere un lavabo o un lavello; chi scrive «lavabo» vuole un lavabo). Una parola sola per voce (niente frasi: le frasi vanno in alias_famiglie.json, che porta a una famiglia). Le parole gia' scritte nel catalogo non servono qui. Aggiungere parole VERE sentite da chi cerca; provare con py -3.15 prova_raggiungibili.py.",
+  "nota": "Parole che nella RICERCA PER NOME valgono l'una per l'altra (web/motore.py). Servono solo a TROVARE: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «gruppi» = parole equivalenti (ognuna trova anche le altre); «verso» = una parola che trova anche le altre, ma non il contrario (chi scrive «lavandino» puo' volere un lavabo o un lavello; chi scrive «lavabo» vuole un lavabo). «conosciute» = parole GIUSTE che nei cataloghi non ci sono (canapa, marche che non vendiamo): non si correggono in un'altra parola (prima «canapa» diventava «canna»); se non trovano niente la pagina dice che sono state tolte. Una parola sola per voce (niente frasi: le frasi vanno in alias_famiglie.json, che porta a una famiglia). Le parole gia' scritte nel catalogo non servono qui. Aggiungere parole VERE sentite da chi cerca (vedi rivedi_ricerche.py); provare con py -3.15 prova_lettura.py e py -3.15 prova_raggiungibili.py.",
   "gruppi": [
     ["termosifone", "radiatore", "calorifero"],
     ["inox", "inossidabile"],
@@ -22,7 +22,11 @@
     ["staffaggio", "staffa"],
     ["staffe", "staffa"],
     ["filettato", "filettata"],
-    ["isolante", "coibentato", "coibentazione"]
+    ["isolante", "coibentato", "coibentazione", "coibente"],
+    ["piegatubi", "curvatubi"],
+    ["clic", "click"],
+    ["clac", "clack"],
+    ["elettrosaldabile", "elettrofusione"]
   ],
   "verso": {
     "lavandino": ["lavabo", "lavello"],
@@ -34,9 +38,26 @@
     "gomito": ["curva"],
     "curva": ["gomito"],
     "ti": ["tee"],
+    "t": ["tee"],
     "tassello": ["ancorante"],
     "fischer": ["tassello"],
     "sfiato": ["sfogo"],
-    "pressfitting": ["pressare"]
-  }
+    "pressfitting": ["pressare"],
+    "doccino": ["doccetta"],
+    "cabina": ["box"],
+    "stufa": ["fumaria", "fumo", "pellet"],
+    "muffola": ["manicotto"],
+    "alpex": ["multistrato"],
+    "sanitario": ["idrosanitario"],
+    "clicclac": ["clickclack", "click"],
+    "cr": ["cromato", "cromo"],
+    "ott": ["ottone"],
+    "nich": ["nichelato"]
+  },
+  "conosciute": [
+    "canapa", "ricotto", "chiusino", "pappagallo", "loctite", "frenafiletti", "flussante",
+    "valsir", "rehau", "uponor", "henco", "ivar", "rbm", "cimberio", "itap", "bonomi", "emmeti", "vaillant", "baxi",
+    "ariston", "beretta", "riello", "ferroli", "junkers", "viessmann", "grundfos", "wilo", "lowara", "ebara", "pedrollo",
+    "calpeda", "pentair", "grohe", "hansgrohe", "jacuzzi", "mannesmann", "armaflex"
+  ]
 }

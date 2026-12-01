@@ -29,3 +29,15 @@ in pagina), TIFF salvati come .jpg (il browser non li mostra), una foto di serie
 curve e terminali GBD, pompa su impianti a osmosi Euroacque: --famiglie le elenca, vanno guardate), un progetto intero copiato
 dentro foto/ (il server rilegge tutte le sottocartelle ogni 15 s: qui solo foto). Altre foto: fonti/foto_piana.py (Piana,
 immagini degli Art. di pianagozzano.it), fonti/foto_grandi.py (stessa foto a 1200 px per Georg Fischer e Geberit).
+
+RECUPERO DEI SENZA FOTO (2026-11-30): da 16.486 a 13.385 articoli senza foto.
+  py -3.15 fonti/elenca_senza_foto.py ["Catalogo"]   -> fonti/senza_foto/<catalogo>.csv (come il menu «Foto» della pagina)
+  fonti/foto_effebi.py           Effebi, figure «Art.» delle pagine effebi.com (prima scrape_effebi_figure.py), media
+  fonti/foto_dab.py              DAB Pumps, foto della pagina di GAMMA solo per pompe/circolatori/motori..., solo serie
+  fonti/foto_ercos_varianti.py   Ercos, foto della variante (POST onSelectAttribute, file = codice), alta
+  fonti/foto_tecnogas_sku.py     Tecnogas, codici nelle tabelle sku delle pagine con una sola foto, alta
+  fonti/foto_bampi.py            Bampi, pagina prodotto gia' collegata nei dati (non la pagina Bamplast PP-tech)
+  fonti/foto_comune.py           pezzi comuni: scarica (controlla che sia un'immagine), aggiunge alla mappa senza toccare
+                                 le voci che c'erano, nome_unico (WordPress ripete 1-1.jpg in mesi diversi: prima davano
+                                 la foto sbagliata).
+Ognuno rilanciato non riscarica le foto gia' prese e riscrive senza_foto.txt con il motivo.

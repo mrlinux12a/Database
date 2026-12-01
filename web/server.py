@@ -313,6 +313,36 @@ def motore_attivo():
     return ricerca.ATTIVA and motore.INDICE.pronto
 
 
+# ---- registro delle ricerche (2026-11-30) ------------------------------------------------------------------------------
+# Una riga per ogni ricerca per nome (la prima pagina, senza filtri) in log/ricerche.jsonl: la frase, quanti articoli, le
+# parole tolte o corrette, le prime famiglie. Niente indirizzi ne' altri dati di chi cerca. Serve a rivedi_ricerche.py per
+# vedere che cosa scrivono davvero gli idraulici e che cosa non trovano (sinonimi e nomi alternativi da aggiungere).
+# RICERCA_REGISTRO=0 lo spegne; oltre 5 MB il file diventa ricerche.jsonl.1 (si tiene solo il precedente).
+FILE_REGISTRO = os.path.join(os.path.dirname(BASE), "log", "ricerche.jsonl")
+REGISTRO_ATTIVO = os.environ.get("RICERCA_REGISTRO", "1").strip().lower() not in ("0", "no", "false", "falso")
+_LOCK_REGISTRO = threading.Lock()
+
+
+def registra_ricerca(q, risposta, famiglia=0):
+    if not REGISTRO_ATTIVO or not (q or "").strip() or not isinstance(risposta, dict):
+        return
+    try:
+        riga = {"t": time.strftime("%Y-%m-%d %H:%M"), "q": q.strip()[:200], "n": risposta.get("totale", 0),
+                "tolte": risposta.get("tolte", []), "forse": risposta.get("forse", ""),
+                "corrette": [c.get("etichetta", "") for c in risposta.get("capito", []) if c.get("tipo") == "corretta"],
+                "fam": [f.get("nome", "") for f in risposta.get("famiglie_trovate", [])[:3]]}
+        if famiglia:
+            riga["in_famiglia"] = famiglia
+        with _LOCK_REGISTRO:
+            os.makedirs(os.path.dirname(FILE_REGISTRO), exist_ok=True)
+            if os.path.exists(FILE_REGISTRO) and os.path.getsize(FILE_REGISTRO) > 5_000_000:
+                os.replace(FILE_REGISTRO, FILE_REGISTRO + ".1")
+            with open(FILE_REGISTRO, "a", encoding="utf-8") as f:
+                f.write(json.dumps(riga, ensure_ascii=False) + "\n")
+    except Exception as e:                       # il registro non deve mai fermare la ricerca
+        print("Registro delle ricerche:", repr(e), file=sys.stderr)
+
+
 def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="", foto=None):
     """Condizione SQL (su `materiale m`) e parametri per i filtri della pagina. `filtri` = [(chiave, valore), ...]: per ogni
     chiave l'articolo deve avere UNO dei valori scelti, e deve soddisfare TUTTE le chiavi (le faccette). `escludi` = chiave
@@ -1061,8 +1091,11 @@ class Handler(BaseHTTPRequestHandler):
                                            arg("chiave")[:60]))
                     else:
                         valido = ordine in ("codice", "nome", "rilevanza") or re.fullmatch(r"a:[a-z0-9_]{1,40}", ordine)
-                        self.json(cerca(arg("q"), pagina, arg("attr")[:60], origine, ordine if valido else "codice",
-                                        arg("catalogo")[:120], famiglia, filtri, arg("verso")))
+                        risposta = cerca(arg("q"), pagina, arg("attr")[:60], origine, ordine if valido else "codice",
+                                         arg("catalogo")[:120], famiglia, filtri, arg("verso"))
+                        if pagina == 1 and not filtri and motore_attivo():
+                            registra_ricerca(arg("q")[:200], risposta, famiglia)
+                        self.json(risposta)
             except Exception as e:
                 print("Errore database:", repr(e), file=sys.stderr)
                 self.invia(500, b'{"errore": "database non raggiungibile"}', "application/json; charset=utf-8")

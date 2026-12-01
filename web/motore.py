@@ -7,21 +7,31 @@ Come funziona
     modello, del catalogo, della descrizione originale, dei valori degli attributi, e i CODICI (fornitore, interno, EAN).
   * Le MISURE si leggono allo stesso modo nella frase di chi cerca e negli articoli, e diventano "gettoni" uguali per tutte le
     grafie (vedi `misure`):
-        pollici   1/2  1/2"  ½  mezzo  mezzo pollice  G1/2  Rp 1/2      -> p:1/2
-                  1.1/4  1-1/4  1 1/4  1"1/4  11/4  pollice e un quarto  -> p:1.1/4
-                  1"  un pollice  2 pollici                               -> p:1  p:2
-        diametro  Ø20  ø 20  d20  d.20  diam 20  diametro 20             -> d:20      (20mm, 20 mm = Ø20 OPPURE 20 mm)
+        pollici   1/2  1/2"  1/2''  ½  mezzo  un mezzo  mezzo pollice  G1/2  Rp 1/2  1/2 pp  1/2 poll  1/2 inch
+                  0,5"  0.5 pollici                                               -> p:1/2
+                  1.1/4  1-1/4  1 1/4  1"1/4  11/4  1 1/4poll  pollice e un quarto  5/4  cinque quarti  1,25"  -> p:1.1/4
+                  1"  un pollice  1 pp  2 pollici  due pollici  6/4 (= 1.1/2)  8/4 (= 2)  10" (cartucce)   -> p:1  p:2
+                  3/4x1/2  1x3/4  M10x1/2"F  Ø3/4"Mx1/2"F (anche negli articoli)  -> tutte e due le misure
+        diametro  Ø20  ø 20  d20  d.20  diam 20  diametro 20  fi 20  φ20  diametro esterno 20  -> d:20
+                  (20mm, 20 mm = Ø20 OPPURE 20 mm)
         DN / PN   DN20  dn 20  /  PN16  pn 10/16                         -> dn:20  /  pn:16
         filetto   M10  m 10  M8/M10                                      -> m:10
-        maschio / femmina  maschio  femmina  M/F  mf  F/F  ff  1/2F  1/2" m  -> sx:m  sx:f  sx:mf  sx:ff  sx:mm
-        altro     3 bar  230 V  1500 W  90°  90 gradi  3 vie  tre vie  300 mm  30 cm
-    Un numero scritto da solo («tee 20», «valvola 1») vale per tutte le misure possibili: Ø, DN, pollici, mm, angolo...
-    (l'ordine mette prima chi ha quel valore come attributo).
+        maschio / femmina  maschio  femmina  fem  masc  M/F  mf  m-f  mxf  F/F  ff  f-f  fxf  f.f.  bimaschio  1/2F
+                  1/2" m  1/2 mm (dopo un pollice = maschio/maschio)       -> sx:m  sx:f  sx:mf  sx:ff  sx:mm
+        altro     3 bar  16 atm  230 V  1500 W  90°  90 gradi  novanta gradi  3 vie  tre vie  300 mm  30 cm  1 metro e mezzo
+    I numeri si possono scrivere a parole («sedici per due», «curva a novanta»). Un numero scritto da solo («tee 20»,
+    «valvola 1») vale per tutte le misure possibili: Ø, DN, pollici, mm, angolo... (l'ordine mette prima chi ha quel valore
+    come attributo). Misure che per un idraulico sono la stessa valgono anche loro, ma dopo: 3/4" ~ DN20 ~ Ø26,9 del tubo
+    d'acciaio. Un valore dentro un campo di un attributo vale («collare 28» -> collare 25-30 mm, «3 bar» -> campo 1÷6 bar).
+  * Chi scrive come parla («mi serve una valvola…», «cerco», «avete», «c'è») non cerca quelle parole (STOP).
   * Le PAROLE si confrontano per radice (valvola = valvole, tubo = tubi, bianco = bianchi, doppia = doppio), con i
     sinonimi di sinonimi_ricerca.json e i nomi alternativi delle famiglie di alias_famiglie.json («clapet» = Valvola di
     ritegno). Una parola che non c'e' in nessun articolo si completa (press -> pressare, pressatrice) o si corregge se e'
-    scritta male (valvla -> valvola).
-  * Tutte le parole devono esserci (E). Se insieme non danno niente, si toglie la parola che blocca e si dice quale.
+    scritta male (valvla -> valvola), tranne le parole giuste che i cataloghi non hanno («conosciute» in
+    sinonimi_ricerca.json: canapa, marche che non vendiamo).
+  * Tutte le parole devono esserci (E). Se insieme non danno niente, si toglie la parola che blocca e si dice quale (prima
+    le parole corrette o trovate solo nella descrizione, poi le misure, per ultimo il tipo di prodotto).
+  Prova della lettura senza database: prova_lettura.py; registro delle ricerche vere: web/server.py + rivedi_ricerche.py.
   * ORDINE: prima chi ha le parole nel nome della famiglia / del tipo, poi nel nome dell'articolo, poi negli attributi, poi
     nella descrizione; a parita', il nome piu' corto (piu' vicino a quello che si e' scritto).
 Gli alias e i sinonimi servono solo a TROVARE: non sono attributi e non si mostrano come dati del prodotto (regola 1).
@@ -49,6 +59,15 @@ CHIAVI_TESTO_NO = {"ean"}         # valori che non si spezzano in parole (vanno 
 STOP = {"a", "ad", "al", "ai", "agli", "alla", "alle", "allo", "c", "con", "col", "da", "dal", "dalla", "dalle", "dai",
         "dagli", "dei", "del", "della", "delle", "dello", "degli", "di", "e", "ed", "gli", "i", "il", "in", "nel", "nella",
         "nei", "la", "le", "lo", "l", "per", "su", "sul", "sulla", "un", "una", "uno", "o", "od", "x", "tipo", "mod"}
+# chi scrive come parla («mi serve una valvola», «cerco», «avete…»): parole che in nessun articolo ci sono (controllato
+# sul database il 2026-11-30; «ti», «te», «ce», «ne» invece ci sono: tee, marcatura CE). Prima «serve» si correggeva in
+# «serie» e «cerco» si completava in «cercafughe».
+STOP |= {"mi", "me", "ho", "hai", "ha", "abbiamo", "avete", "hanno", "serve", "servono", "servirebbe", "servirebbero",
+         "cerco", "cercavo", "cerchiamo", "cercando", "vorrei", "voglio", "volevo", "vorremmo", "bisogno", "bisogna", "dammi",
+         "datemi", "mandami", "mandatemi", "trovami", "mostrami", "dimmi", "quanto", "quanta", "quanti", "quante", "costa",
+         "costano", "costo", "prezzo", "prezzi", "listino", "disponibile", "disponibili", "disponibilita", "che", "chi",
+         "come", "dove", "quale", "quali", "qualcosa", "qualche", "anche", "grazie", "ciao", "salve", "buongiorno",
+         "buonasera", "favore", "cortesia", "esiste", "esistono", "sono", "ordinare", "vedere"}
 
 NUM = r"\d+(?:[.,]\d+)?"
 
@@ -64,8 +83,10 @@ def normalizza(s):
     s = (s or "").lower()
     for k, v in _FRAZ.items():
         s = s.replace(k, v)
-    s = s.replace("''", '"').replace("”", '"').replace("“", '"').replace("″", '"').replace("×", "x").replace("÷", "-")
-    s = s.replace("’", "'").replace("–", "-").replace("—", "-").replace("Φ".lower(), "ø").replace("⌀", "ø")
+    s = s.replace("’", "'").replace("‘", "'").replace("´", "'").replace("`", "'").replace("′", "'")
+    s = s.replace("''", '"').replace("”", '"').replace("“", '"').replace("″", '"').replace("＂", '"').replace("×", "x")
+    s = s.replace("÷", "-").replace("–", "-").replace("—", "-").replace("Φ".lower(), "ø").replace("⌀", "ø")
+    s = s.replace("ϕ", "ø")
     s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
     return _A_T.sub(" a tee", s)
 
@@ -102,28 +123,130 @@ def _pollice(intero, fraz):
     return (intero + "." + fraz) if intero else fraz
 
 
-# ---- modi di dire le misure a parole (prima di leggere le cifre) ------------------------------------------------------
+# ---- la frase di chi cerca, prima di leggere le misure ----------------------------------------------------------------
 _PAROLE_NUM = {"un": "1", "uno": "1", "una": "1", "due": "2", "tre": "3", "quattro": "4", "cinque": "5", "sei": "6"}
+
+
+def _numeri_a_parole():
+    """{'due': '2', 'sedici': '16', 'ventisei': '26', 'novanta': '90', 'centodieci': '110', ...} da 2 a 999 («un», «uno»,
+    «una» no: sono articoli). Chi detta al telefono scrive «curva a novanta gradi», «multistrato sedici per due»."""
+    unita = ["", "uno", "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove"]
+    dieci = ["dieci", "undici", "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto",
+             "diciannove"]
+    decine = ["", "", "venti", "trenta", "quaranta", "cinquanta", "sessanta", "settanta", "ottanta", "novanta"]
+
+    def sotto100(n):
+        if n < 10:
+            return unita[n]
+        if n < 20:
+            return dieci[n - 10]
+        d, u = divmod(n, 10)
+        if u in (1, 8):
+            return decine[d][:-1] + unita[u]           # ventuno, ventotto
+        return decine[d] + unita[u]
+    out = {}
+    for n in range(2, 1000):
+        c, r = divmod(n, 100)
+        testa = "" if not c else ("cento" if c == 1 else unita[c] + "cento")
+        forme = [testa + (sotto100(r) if r else "")]
+        if c and r and sotto100(r)[0] in "ou":         # centotto, centottanta, centuno
+            forme.append(testa[:-1] + sotto100(r))
+        for f in forme:
+            out[f] = str(n)
+    return out
+
+
+_NUMERI_PAROLE = _numeri_a_parole()
+_RX_LETTERE = re.compile(r"[a-z]+")
+_RX_ELISIONE = re.compile(r"\b(?:l|d|dell|dall|nell|sull|all|dagl|degl|negl|un|c|quest|quell)'")
+# abbreviazioni e modi di scrivere di chi cerca (solo nella frase di chi cerca, prima di leggere le misure)
+_ABBREV_DOMANDA = [(re.compile(a), b) for a, b in [
+    (r"\bbi-?maschi[oe]?\b", " maschio maschio "),                # nipplo bimaschio
+    (r"\bbi-?femmin[ae]\b", " femmina femmina "),
+    (r"(?<![a-z])femm?\.?(?![a-z])", " femmina "),                # 1/2 fem, 1/2 femm.
+    (r"(?<![a-z])masch?\.?(?![a-z])", " maschio "),               # 3/4 masc
+    (r"(?<![a-z0-9])fi\s*(?=\d)", "ø"),                            # fi 20 = Ø20 (dal greco φ)
+    # un intero accanto a un pollice con la «x» e' un pollice anche lui: «tee 1x3/4» = 1" x 3/4", «3/4x1» = 3/4" x 1"
+    (r'(?<![\d./,])([1-6])(?=\s*x\s*\d{1,2}/\d)', r'\1"'),
+    (r'((?:/\d{1,2})"?\s*x\s*)([1-6])(?![\d./,"])', r'\1\2"'),
+]]
+
+
+def _prepara_domanda(s):
+    """La frase (gia' normalizzata) con le elisioni tolte (l'attacco, c'e'), i numeri detti a parole in cifre (novanta ->
+    90; non «un/uno/una») e le abbreviazioni sciolte (fem -> femmina, bimaschio -> maschio maschio, fi 20 -> Ø20)."""
+    s = _RX_ELISIONE.sub(" ", s)
+    s = _RX_LETTERE.sub(lambda m: _NUMERI_PAROLE.get(m.group(0), m.group(0)), s)
+    for rx, nuovo in _ABBREV_DOMANDA:
+        s = rx.sub(nuovo, s)
+    return s
+
+
+# «Ø esterno 14», «diametro interno 20», «Ø est. 20»: il Ø e' il numero. Negli articoli la parola resta davanti («esterno
+# ø14»), nella frase di chi cerca si toglie (chi scrive «diametro esterno 20» vuole il Ø20, anche se l'articolo non dice
+# «esterno»).
+_RX_DIAM_QUALE = re.compile(r"(ø|diam(?:etr[oi])?\.?)\s*(est(?:erno)?|int(?:erno)?|nom(?:inale)?)\.?\s*(?=\d)")
+# (regex, sostituzione) per la frase di chi cerca E per gli articoli, prima di leggere le misure
+_PREPARA = [(re.compile(a), b) for a, b in [
+    # «1 1-4''» = 1 1/4" (con il trattino al posto della barra, solo con il segno del pollice)
+    (r'(?<![\d./,-])([1357])-([248])(?=\s*")', r"\1/\2"),
+    # «DN 1/2», «dn 3/4»: chi scrive cosi' intende il pollice
+    (r"(?<![a-z0-9])dn\s*\.?\s*(?=[1-9](?:[.\-\s]?[1-9])?/\d)", " "),
+]]
+
+# unita' dei pollici scritte come capita: «1/2 poll», «1 1/4poll» (RS Components), «3/4pp», «1/2 inch», «2 pollici».
+# Diventano il segno ". «pp» e «pol» solo dopo una frazione o un numero piccolo: «tubo 20 pp» e' polipropilene.
+# Dopo una misura valgono anche scritte male: polll, polo, polici, pollico (ma non polietilene, polipropilene).
+_U_TOLLERANTE = r'(?:pol{1,3}(?:i?c[eio]|ici|[ioe])?|pp|inch(?:es)?)\.?(?![a-z])'
+_UNITA_POLLICE = [(re.compile(a), b) for a, b in [
+    (r'(?<=/\d)\s*' + _U_TOLLERANTE, '"'),
+    (r'(?<=/\d\d)\s*' + _U_TOLLERANTE, '"'),
+    (r'(?<![\d.,/])((?:[1-6]|0)(?:[.,]\d{1,3})?)\s*' + _U_TOLLERANTE, r'\1"'),
+    (r'(?<![\d.,/])(\d{1,2})\s*(?:pollic[ei]|poll|inch(?:es)?)\.?(?![a-z])', r'\1"'),
+]]
+
+
+def _quarti(n):
+    """5 -> '1.1/4', 6 -> '1.1/2', 8 -> '2' (quarti di pollice: 5/4" = 1"1/4)."""
+    i, r = divmod(int(n), 4)
+    f = {0: "", 1: "1/4", 2: "1/2", 3: "3/4"}[r]
+    return (str(i) + ("." + f if f else "")) if i else f
+
+
+def _misto(m):
+    """«1 e mezzo», «un pollice e un quarto», «2" e 1/2» -> p:1.1/2 ..."""
+    i = _PAROLE_NUM.get(m.group("i") or "1", m.group("i") or "1")
+    f = re.sub(r"\s+", " ", m.group("f"))
+    f = {"mezzo": "1/2", "quarto": "1/4", "quarti": "1/4", "3 quarti": "3/4", "tre quarti": "3/4"}.get(f, f)
+    return {"p:" + i + "." + f}
+
+
+_U_POLL = r'(?:"|pollic[ei]\b|poll?\b\.?|pp\b\.?|inch(?:es)?\b)'
 # (regex, gettoni): la misura detta a parole diventa SUBITO un gettone (se si riscrivesse in cifre, «un pollice 3/4» si
 # leggerebbe 1.3/4 e «2" mezzo» 2.1/2). Solo nella frase di chi cerca.
 _DETTE = [
-    (r"\b(?:un\s+|1\s+)?pollic[ei]\s+e\s+(?:un\s+|1\s+)?mezzo\b", {"p:1.1/2"}),
-    (r"\b(?:un\s+|1\s+)?pollic[ei]\s+e\s+(?:un\s+|1\s+)?quart[oi]\b", {"p:1.1/4"}),
-    (r"\b(?:un|uno|1)\s+e\s+(?:un\s+)?mezzo\b", {"p:1.1/2"}),
-    (r"\b(?:un|uno|1)\s+e\s+(?:un\s+)?quart[oi]\b", {"p:1.1/4"}),
-    (r"\b(?:due|2)\s+(?:pollici\s+)?e\s+(?:un\s+)?mezzo\b", {"p:2.1/2"}),
-    (r"\b(?:tre|3)\s+(?:pollici\s+)?e\s+(?:un\s+)?mezzo\b", {"p:3.1/2"}),
+    # pollice e mezzo / uno e un quarto / 2" e 1/2 / due pollici e mezzo (i numeri a parole sono gia' cifre, tranne «un»)
+    (r'(?<![\d/.,])(?:\b(?P<i>un|uno|[1-4])\s*' + _U_POLL + r'?|\b(?:un\s+)?pollic[ei])\s+e\s+(?:un\s+|1\s+)?'
+     r'(?P<f>mezzo|quart[oi]|1/2|1/4|3/4|(?:3|tre)\s+quarti)\b', _misto),
+    (r"\b(un|uno|[1-9])\s+metr[oi]\s+e\s+mezzo\b",               # «un metro e mezzo» = 1,5 m, non mezzo pollice
+     lambda m: {"mm:" + str(int(_PAROLE_NUM.get(m.group(1), m.group(1))) * 1000 + 500)}),
     (r"\bmezzo\s+metro\b", {"mm:500"}),
     (r"\bmezzo\s+pollice\b", {"p:1/2"}),
     # «mezzo manicotto», «mezzo giunto» sono pezzi, non misure
     (r"\bmezzo\b(?!\s+(?:manicott|giunt|tub|bocchetton|raccord|nippl|tee|curv|gomit|metr|cartell))", {"p:1/2"}),
+    # «cinque quarti», «sei quarti» = 5/4" e 6/4" = 1"1/4 e 1"1/2 (anche «otto quarti» = 2")
+    (r"\b(?P<n>[5-9]|10)\s*quart[io](?:\s+di\s+pollice)?\b", lambda m: {"p:" + _quarti(m.group("n"))}),
     (r"\b(?:tre|3)\s*quart[io](?:\s+di\s+pollice)?\b", {"p:3/4"}),
     (r"\b(?:un|1)\s+quart[oi](?:\s+di\s+pollice)?\b", {"p:1/4"}),
-    (r"\b(?:tre|3)\s+ottav[io](?:\s+di\s+pollice)?\b", {"p:3/8"}),
+    (r"\b(?:tre|3)\s*ottav[io](?:\s+di\s+pollice)?\b", {"p:3/8"}),
     (r"\b(?:un|1)\s+ottav[oi](?:\s+di\s+pollice)?\b", {"p:1/8"}),
-    (r"\b(?:cinque|5)\s+ottav[io](?:\s+di\s+pollice)?\b", {"p:5/8"}),
-    (r"(?<![/.,\d])\b(un|uno|due|tre|quattro|cinque|sei|[1-9])\s+pollic[ei]\b", lambda m: {"p:" + _PAROLE_NUM.get(m.group(1), m.group(1))}),
-    (r"\bpollice\b", {"p:1"}),
+    (r"\b(?:cinque|5)\s*ottav[io](?:\s+di\s+pollice)?\b", {"p:5/8"}),
+    # «un pollice», «2 pollici», «2pp» (il segno " lo legge _m_intero: '2"1/2' e' 2"1/2, non 2" e 1/2")
+    (r'(?<![/.,\d])\b(un|uno|due|tre|quattro|cinque|sei|[1-9])\s*(?:pollic[ei]\b|poll?\b\.?|pp\b\.?|inch(?:es)?\b)'
+     r'(?![\s"]*\d/\d)', lambda m: {"p:" + _PAROLE_NUM.get(m.group(1), m.group(1))}),
+    # «pollice» da solo = 1", ma non dopo una misura: «1/2 pollice», «0,5 pollice» sono l'unita' della misura davanti
+    # (prima «valvola sfera 1/2 pollice» cercava 1/2" E 1", non trovava niente e toglieva il 1/2: 2026-11-30)
+    (r'(?<![\d"]\s)(?<![\d"]\s\s)(?<![\d"])(?<!\d\sdi\s)\bpollice\b', {"p:1"}),
     (r"\b(due|tre|quattro)\s+vie\b", lambda m: {"vie:" + _PAROLE_NUM[m.group(1)]}),
     (r"\bdoppi[ao]\s+femmin[ae]\b", {"sx:f", "sx:ff"}),
     (r"\bdoppi[ao]\s+maschi[oe]?\b", {"sx:m", "sx:mm"}),
@@ -142,13 +265,18 @@ def _sesso(*lati):
     return out
 
 
-SUFF_SESSO = r'(?:\s*(?P<sx>[mf])(?:\s*/\s*(?P<sx2>[mf]))?(?=$|[^a-z0-9]|x))?'
+# maschio / femmina dopo la misura: 1/2F, 1/2 m, 3/4 ff, 3/4 m/f, 3/4 m-f, 3/4 mxf, 3/4 m.f., 1/2 mm (dopo un pollice
+# «mm» e' maschio/maschio, non millimetri)
+SUFF_SESSO = r'(?:\s*(?P<sx>[mf])(?:\s*[/\-.x]?\s*(?P<sx2>[mf]))?\.?(?=$|[^a-z0-9]|x))?'
+# prima di un pollice: niente cifre o lettere attaccate, ma si' la «x» di una misura doppia (3/4x1/2, Ø22x3/4", M10x1/2",
+# 1/2"Mx3/8"). Prima il pollice dopo la «x» non si leggeva: «riduzione 3/4x1/2» cercava «x1» e 2.
+_PRIMA_POLL = r'(?:(?<![\d./,a-z])|(?<=[\d"mf]x))'
 _MISURE = []
 
 
-def _misura(rx):
+def _misura(rx, solo_domanda=False):
     def dec(f):
-        _MISURE.append((re.compile(rx), f))
+        _MISURE.append((re.compile(rx), f, solo_domanda))
         return f
     return dec
 
@@ -158,13 +286,35 @@ def _m_tirinnanzi(m, dom):
     return [{"p:" + m["i"] + "." + m["f"]} | _sesso(m["sx"], m["sx2"])]
 
 
-@_misura(r'(?<![\d./,a-z])(?:(?:g|r|rp|rc)\s?)?(?:(?P<i>[1-9])(?:\s*[.\-]\s*|\s+e\s+|"(?=\d)|\s+))?(?P<f>[1357]/(?:2|4|8|16))(?![\d/])'
+_DECIMALI = {"125": "1/8", "25": "1/4", "375": "3/8", "5": "1/2", "625": "5/8", "75": "3/4", "875": "7/8"}
+
+
+@_misura(_PRIMA_POLL + r'(?P<i>\d{1,2})[.,](?P<d>125|25|375|5|625|75|875)0*(?![\d/])\s*(?:"|pollic[ei]\b)' + SUFF_SESSO)
+def _m_pollice_decimale(m, dom):
+    """Pollici con i decimali, come li scrive chi non usa le frazioni: 0,5" / 0.5 pollici = 1/2", 1,25" = 1.1/4"."""
+    i = m["i"].lstrip("0")
+    return [{"p:" + _pollice(i, _DECIMALI[m["d"]])} | _sesso(m["sx"], m["sx2"])]
+
+
+# quarti di pollice «impropri»: 5/4" = 1"1/4, 6/4" = 1"1/2, 8/4" = 2" (Geberit «Sifone bidet Ø5/4"x32mm»). Negli articoli
+# solo con il segno del pollice; nella frase di chi cerca anche senza («valvola sfera 6/4»).
+@_misura(_PRIMA_POLL + r'(?P<n>[5-9]|10)/4(?![\d/])\s*"' + SUFF_SESSO)
+def _m_quarti(m, dom):
+    return [{"p:" + _quarti(m["n"])} | _sesso(m["sx"], m["sx2"])]
+
+
+@_misura(_PRIMA_POLL + r'(?P<n>[5-9]|10)/4(?![\d/])' + SUFF_SESSO, solo_domanda=True)
+def _m_quarti_domanda(m, dom):
+    return [{"p:" + _quarti(m["n"])} | _sesso(m["sx"], m["sx2"])]
+
+
+@_misura(_PRIMA_POLL + r'(?:(?:g|r|rp|rc)\s?)?(?:(?P<i>[1-9])(?:\s*[.\-]\s*|\s+e\s+|"(?=\d)|\s+))?(?P<f>[1357]/(?:2|4|8|16))(?![\d/])'
          r'(?:\s*"|\s+(?:di\s+)?pollic[ei]\b)?' + SUFF_SESSO)
 def _m_frazione(m, dom):
     return [{"p:" + _pollice(m["i"], m["f"])} | _sesso(m["sx"], m["sx2"])]
 
 
-@_misura(r'(?<![\d./,])(?:(?:g|r|rp|rc)\s?)?(?P<i>[1-9])\s*"' + SUFF_SESSO)
+@_misura(r'(?<![\d./,])(?:(?:g|r|rp|rc)\s?)?(?P<i>1\d|20|[1-9])\s*"' + SUFF_SESSO)       # 1" ... 20" (cartucce 10", 20")
 def _m_intero(m, dom):
     return [{"p:" + m["i"]} | _sesso(m["sx"], m["sx2"])]
 
@@ -206,8 +356,9 @@ def _m_litri(m, dom):
     return [{"l:" + numero(m["n"])}]
 
 
-@_misura(r'(?<![\d.,])(?P<n>' + NUM + r')\s*(?P<u>mbar|bar)\b')
+@_misura(r'(?<![\d.,])(?P<n>' + NUM + r')\s*(?P<u>mbar|bar|atm|atmosfere?)\b')
 def _m_bar(m, dom):
+    """3 bar, 300 mbar; «16 atm», «6 atmosfere» (come si diceva una volta) valgono come bar."""
     return [{("mbar:" if m["u"] == "mbar" else "bar:") + numero(m["n"])}]
 
 
@@ -260,7 +411,7 @@ def _m_f(m, dom):
     return [{"sx:f"}]
 
 
-@_misura(r'(?<![a-z0-9])(?P<a>[mf])\s*/\s*(?P<b>[mf])(?![a-z0-9])')
+@_misura(r'(?<![a-z0-9])(?P<a>[mf])\s*[/\-.x]\s*(?P<b>[mf])\.?(?![a-z0-9])')      # m/f, f-f, fxf, mxf, m.f.
 def _m_mf_sigla(m, dom):
     return [_sesso(m["a"], m["b"])]
 
@@ -273,12 +424,47 @@ _PAROLA = re.compile(r"\d+[.,]\d+(?![\d.,a-z])|[a-zø0-9]+(?:[-'][a-zø0-9]+)*")
 ANGOLI = {"15", "30", "45", "60", "67", "87", "88", "90", "135", "180"}
 PN_TIPICI = {"6", "10", "16", "25", "40"}
 VOLT_TIPICI = {"12", "24", "230", "400"}
+# pollice -> DN nominale e Ø esterno del tubo d'acciaio filettato (EN 10255 / ISO 65). Servono solo a TROVARE: chi scrive
+# «valvola DN20» trova anche le valvole da 3/4" (e chi scrive 3/4" anche le DN20), dopo quelle scritte come lui.
+POLLICE_DN = {"1/8": "6", "1/4": "8", "3/8": "10", "1/2": "15", "3/4": "20", "1": "25", "1.1/4": "32", "1.1/2": "40",
+              "2": "50", "2.1/2": "65", "3": "80", "4": "100", "5": "125", "6": "150"}
+DN_POLLICE = {v: k for k, v in POLLICE_DN.items()}
+POLLICE_OD = {"1/8": "10.2", "1/4": "13.5", "3/8": "17.2", "1/2": "21.3", "3/4": "26.9", "1": "33.7", "1.1/4": "42.4",
+              "1.1/2": "48.3", "2": "60.3", "2.1/2": "76.1", "3": "88.9", "4": "114.3", "5": "139.7", "6": "168.3"}
+OD_POLLICE = {v: k for k, v in POLLICE_OD.items()}
+# un numero con i decimali scritto da solo puo' essere un pollice: «valvola 1,25» = 1"1/4
+DECIMALI_POLLICE = {"0.125": "1/8", "0.25": "1/4", "0.375": "3/8", "0.5": "1/2", "0.75": "3/4", "1.25": "1.1/4",
+                    "1.5": "1.1/2", "2.5": "2.1/2"}
+
+
+def _equivalenti(gettoni):
+    """Le misure che per un idraulico sono la stessa: [(gettone, qualita')] (3/4" ~ DN20 ~ Ø26,9 del tubo d'acciaio)."""
+    out = []
+    for g in gettoni:
+        k, _, v = g.partition(":")
+        if k == "p":
+            if v in POLLICE_DN:
+                out.append(("dn:" + POLLICE_DN[v], 0.8))
+            if v in POLLICE_OD:
+                out.append(("d:" + POLLICE_OD[v], 0.7))
+        elif k == "dn" and v in DN_POLLICE:
+            out.append(("p:" + DN_POLLICE[v], 0.8))
+        elif k == "d" and v in OD_POLLICE:
+            out.append(("p:" + OD_POLLICE[v], 0.7))
+    return [x for x in out if x[0] not in gettoni]
 
 
 def misure(testo, domanda=False):
     """-> (resto del testo, [(testo trovato, {gettoni alternativi})]). `domanda`=True per la frase di chi cerca (alcune
     scritte valgono di piu': «20 mm» puo' essere un Ø; «ff» da sola = femmina/femmina)."""
     s = normalizza(testo)
+    if domanda:
+        s = _prepara_domanda(s)
+    if "est" in s or "int" in s or "nom" in s:
+        s = _RX_DIAM_QUALE.sub(r"\1 " if domanda else r"\2 \1 ", s)
+    if "dn" in s or "-" in s:
+        for rx, nuovo in _PREPARA:
+            s = rx.sub(nuovo, s)
     trovate = []
     if domanda:
         for rx, gettoni in _DETTE:
@@ -286,7 +472,13 @@ def misure(testo, domanda=False):
                 trovate.append((m.group(0).strip(), gettoni(m) if callable(gettoni) else set(gettoni)))
                 return " § "
             s = rx.sub(detta, s)
-    for rx, f in _MISURE:
+    if "pol" in s or "pp" in s or "inch" in s:              # dopo i modi di dire («un pollice e mezzo»)
+        for rx, nuovo in _UNITA_POLLICE:
+            s = rx.sub(nuovo, s)
+    for rx, f, solo_domanda in _MISURE:
+        if solo_domanda and not domanda:
+            continue
+
         def sost(m):
             for alt in f(m, domanda):
                 if alt:
@@ -372,6 +564,7 @@ class Indice:
         forme = {}              # radice -> parola intera come e' scritta nei nomi (valvol -> valvola): per dire che cosa si e' capito
         vere = {}               # parole intere dei nomi e dei valori -> quante volte: le parole su cui si corregge chi scrive male
         docs, codici, doc_di = [], {}, {}
+        intervalli = {}         # prefisso (d, bar, mbar, t, mm) -> [(lo, hi, doc)]
         cache_testo = {}
 
         def analizza(testo):
@@ -426,7 +619,7 @@ class Indice:
                             metti(doc, analizza(dentro)[1], P_PARENTESI - 1)
             metti(doc, pw2, P_V2)
             metti(doc, ms2, P_V1)
-            for w in _PAROLA_VERA.findall(normalizza(v1)):
+            for w in _parole_vere(normalizza(v1)):
                 vere[w] = vere.get(w, 0) + 1
                 if len(w) >= 4:
                     forme.setdefault(radice(w), w)
@@ -446,11 +639,13 @@ class Indice:
                     if k:
                         codici.setdefault(k, []).append(doc)
                     continue
-                for w in _PAROLA_VERA.findall(normalizza(valore)):
+                for w in _parole_vere(normalizza(valore)):
                     vere[w] = vere.get(w, 0) + 1
                 msa, pwa = analizza(valore)
                 metti(doc, msa | set(_gettoni_attributo(chiave, valore, num)), P_MISURA_ATTR)
                 metti(doc, pwa, P_BASE if chiave == "tipo_base" else P_ATTR)
+                for pref, lo, hi in _intervalli_attributo(chiave, valore):
+                    intervalli.setdefault(pref, []).append((lo, hi, doc))
 
         post = {}
         for g, d in gettoni.items():
@@ -463,10 +658,15 @@ class Indice:
                 for w in _PAROLA_VERA.findall(normalizza(t or "")):
                     vere[w] = vere.get(w, 0) + 5
         canc = {}                                       # parola con una lettera in meno -> parole vere (correzione veloce)
-        for w in vere:
+        vere_rad = {}                                   # radice -> quante volte (pozzo non e' un errore se c'e' «pozzi»)
+        for w, n in vere.items():
             for i in range(len(w)):
                 canc.setdefault(w[:i] + w[i + 1:], []).append(w)
-        self.vere = vere
+            r = radice(w)
+            vere_rad[r] = vere_rad.get(r, 0) + n
+        self.vere, self.vere_rad = vere, vere_rad
+        # intervalli dei valori («25-30 mm» di un collare, «1÷6 bar»): [lo], [(lo, hi, doc)] ordinati per lo
+        self.intervalli = {pref: ([x[0] for x in sorted(v)], sorted(v)) for pref, v in intervalli.items()}
         self.docs, self.post, self.vocab, self.cancellazioni = docs, post, vocab, canc
         self.codici, self.codici_ord, self.famiglie, self.doc_di = codici, sorted(codici), famiglie, doc_di
         self.forme = forme
@@ -578,6 +778,45 @@ def _gettoni_attributo(chiave, valore, num):
     return out
 
 
+_RX_TRATTINO = re.compile(r"[a-z]+(?:-[a-z]+)+")
+
+
+def _parole_vere(testo):
+    """Le parole intere di un testo (gia' normalizzato) su cui si corregge chi scrive male: quelle di 3 lettere e piu' e
+    quelle col trattino scritte unite («o-ring» -> oring, «pp-r» -> ppr: prima «oring» si correggeva in «ring»)."""
+    out = _PAROLA_VERA.findall(testo)
+    if "-" in testo:
+        out += [u for u in (x.replace("-", "") for x in _RX_TRATTINO.findall(testo)) if len(u) >= 3]
+    return out
+
+
+_RX_INTERVALLO = re.compile(r"(?<![\d.,/])(-?\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)(?![\d/.,])\s*(mbar|bar|°\s*c|mm|cm)?(?![a-z0-9])")
+_CHIAVI_LUNGHEZZA = ("lunghezza", "altezza", "larghezza", "profondita", "interasse", "campo_regolazione", "dimensioni")
+
+
+def _intervalli_attributo(chiave, valore):
+    """[(prefisso, lo, hi)] dei campi scritti in un valore di attributo: «25-30 mm» di un diametro (un collare va su tutti i
+    tubi da 25 a 30), «1÷6 bar», «-20÷120 °C», «980÷1020 mm». Chi cerca «collare 28» trova anche il collare 25-30."""
+    if "-" not in valore and "÷" not in valore:
+        return []
+    out = []
+    for a, b, u in _RX_INTERVALLO.findall(normalizza(valore)):
+        lo, hi = float(a.replace(",", ".")), float(b.replace(",", "."))
+        u = u.replace(" ", "")
+        if not lo < hi:
+            continue
+        if chiave == "diametro" and u in ("", "mm"):
+            out.append(("d", lo, hi))
+        elif u in ("bar", "mbar"):
+            out.append((u, lo, hi))
+        elif u == "°c":
+            out.append(("t", lo, hi))
+        elif u in ("mm", "cm") and chiave in _CHIAVI_LUNGHEZZA:
+            f = 10 if u == "cm" else 1
+            out.append(("mm", lo * f, hi * f))
+    return out
+
+
 def distanza(a, b):
     """Distanza di Damerau-Levenshtein (con lo scambio di due lettere vicine)."""
     if a == b:
@@ -625,11 +864,27 @@ def _chiave_frase(testo):
     return tuple(p for w in re.findall(r"[a-zø0-9]+(?:[-'][a-zø0-9]+)*", resto) if w not in STOP for p in parole(w)[:1])
 
 
+_CALCOLATI = {}
+
+
+def _da_file(nome, dati, calcola):
+    """Il risultato di calcola(dati), rifatto solo quando il file JSON cambia (`_leggi_json` da' lo stesso oggetto finche'
+    il file non cambia). Prima alias() rileggeva tutte le frasi a ogni parola cercata: 7 volte piu' lento (2026-11-30)."""
+    v = _CALCOLATI.get(nome)
+    if v is None or v[0] is not dati:
+        v = _CALCOLATI[nome] = (dati, calcola(dati))
+    return v[1]
+
+
 def alias():
-    """[(chiave = radici della frase, [nomi di famiglia])] dal piu' lungo; si usano solo gli «alias» (non i da_confermare)."""
-    dati = _leggi_json(FILE_ALIAS).get("famiglie", {})
+    """[(chiave = radici della frase, [nomi di famiglia])] dal piu' lungo; si usano solo gli «alias» (non i da_confermare).
+    Il risultato e' condiviso: non va cambiato."""
+    return _da_file("alias", _leggi_json(FILE_ALIAS), _calcola_alias)
+
+
+def _calcola_alias(dati):
     voci = {}
-    for nome, d in dati.items():
+    for nome, d in dati.get("famiglie", {}).items():
         for a in d.get("alias", []):
             k = _chiave_frase(a)
             if k:
@@ -639,8 +894,11 @@ def alias():
 
 def sinonimi():
     """{radice: [radici equivalenti]} da sinonimi_ricerca.json: «gruppi» = parole che valgono l'una per l'altra,
-    «verso» = una parola che vale anche per altre (lavandino -> lavabo, lavello), non il contrario."""
-    dati = _leggi_json(FILE_SINONIMI)
+    «verso» = una parola che vale anche per altre (lavandino -> lavabo, lavello), non il contrario. Condiviso: non cambiarlo."""
+    return _da_file("sinonimi", _leggi_json(FILE_SINONIMI), _calcola_sinonimi)
+
+
+def _calcola_sinonimi(dati):
     out = {}
     for gruppo in dati.get("gruppi", []):
         rad = [radice(normalizza(w)) for w in gruppo if " " not in w.strip()]
@@ -649,6 +907,21 @@ def sinonimi():
     for w, altre in dati.get("verso", {}).items():
         out.setdefault(radice(normalizza(w)), set()).update(radice(normalizza(a)) for a in altre if " " not in a.strip())
     return {k: sorted(v) for k, v in out.items()}
+
+
+_CONOSCIUTE = {"dati": None, "radici": set()}
+
+
+def conosciute():
+    """Le radici delle parole GIUSTE che negli articoli non ci sono («canapa», «ricotto», «chiusino», marche che i
+    cataloghi non hanno): non si correggono in un'altra parola (prima «canapa» diventava «canna» e trovava 2.038 canne
+    fumarie, «ricotto» diventava «ridotto»). Se non trovano niente si tolgono e la pagina lo dice. sinonimi_ricerca.json,
+    voce «conosciute»."""
+    dati = _leggi_json(FILE_SINONIMI)
+    if _CONOSCIUTE["dati"] is not dati:
+        _CONOSCIUTE["radici"] = {radice(normalizza(w)) for w in dati.get("conosciute", []) if w.strip()}
+        _CONOSCIUTE["dati"] = dati
+    return _CONOSCIUTE["radici"]
 
 
 # ======================================================================================================================
@@ -680,11 +953,26 @@ class Condizione:
                 s = w * q
                 if out.get(d, 0) < s:
                     out[d] = s
-        if self.famiglie:
-            ids = {i for i, (nome, madre) in ix.famiglie.items() if nome in self.famiglie or madre in self.famiglie}
-            for d, (_, fid, _, _) in enumerate(ix.docs):
-                if fid in ids:
-                    out[d] = max(out.get(d, 0), P_FAMIGLIA)
+        con_parola = set(out) if self.famiglie else ()         # chi ha la parola scritta (per il nome alternativo)
+        rng = getattr(ix, "intervalli", None)
+        if rng:                                                # il valore cade in un campo («collare 28» -> 25-30 mm)
+            # «90 gradi» puo' essere un angolo: allora niente campi di temperatura (quasi tutti i raccordi vanno a 90 °C)
+            angolo = any(g.startswith("g:") for g, _ in self.alternative)
+            for g, q in self.alternative:
+                pref, _, val = g.partition(":")
+                lista = rng.get(pref)
+                if not lista or (pref == "t" and angolo):
+                    continue
+                try:
+                    v = float(val)
+                except ValueError:
+                    continue
+                los, campi = lista
+                s = P_MISURA_ATTR * q * 0.9
+                for k in range(bisect.bisect_right(los, v)):
+                    lo, hi, d = campi[k]
+                    if hi >= v and out.get(d, 0) < s:
+                        out[d] = s
         if self.frase:                                         # o la frase scritta (tutte le sue parole)
             inter = None
             for g in self.frase:
@@ -696,6 +984,15 @@ class Condizione:
             q_frase = getattr(self, "peso_frase", 0.9)        # 2.0: due parole staccate scritte («porta gomma»)
             for d, s in (inter or {}).items():
                 out[d] = max(out.get(d, 0), q_frase * s / max(1, len(self.frase)))
+            if self.famiglie:
+                con_parola = set(inter or ())
+        if self.famiglie:
+            # gli articoli della famiglia; prima quelli che hanno anche le parole scritte («piletta click clack»: prima
+            # le click-clack, poi le altre pilette)
+            ids = {i for i, (nome, madre) in ix.famiglie.items() if nome in self.famiglie or madre in self.famiglie}
+            for d, (_, fid, _, _) in enumerate(ix.docs):
+                if fid in ids:
+                    out[d] = max(out.get(d, 0), P_FAMIGLIA) + (1.5 if d in con_parola else 0.0)
         self.n = len(out)
         return out
 
@@ -711,18 +1008,20 @@ def _etichetta_misura(g):
 
 # parole che servono a leggere le misure: si correggono PRIMA di leggere la frase («police» -> pollice, «femnina» -> femmina)
 CHIAVI_MISURE = ("maschio", "maschi", "femmina", "femmine", "pollice", "pollici", "mezzo", "quarti", "quarto", "ottavi",
-                 "ottavo", "diametro", "diametri", "gradi", "metro", "metri", "litri", "litro", "volt", "watt", "quattro", "cinque")
+                 "ottavo", "diametro", "diametri", "gradi", "metro", "metri", "litri", "litro", "volt", "watt", "quattro", "cinque",
+                 "trequarti", "doppia", "doppio", "masc")
 
 
 def correggi_chiavi(q, ix):
     """La frase con le parole delle misure scritte male corrette (solo parole che negli articoli non ci sono) e l'elenco
     delle correzioni [(scritta, corretta)]."""
     corrette = []
-    testo = normalizza(q)
+    testo = _prepara_domanda(normalizza(q))       # prima le abbreviazioni («bimaschio» = maschio maschio, «fem»)
 
     def sost(m):
         w = m.group(0)
-        if w in CHIAVI_MISURE or getattr(ix, "vere", {}).get(w, 0) >= 5 or len(w) < 4:
+        if w in CHIAVI_MISURE or getattr(ix, "vere", {}).get(w, 0) >= 5 or len(w) < 4 or w in STOP \
+                or radice(w) in conosciute() or w in _NUMERI_PAROLE:
             return w
         maxd = 1 if len(w) <= 6 else 2
         vicine = sorted((distanza(w, c), c) for c in CHIAVI_MISURE if abs(len(c) - len(w)) <= maxd)
@@ -743,16 +1042,21 @@ def correggi_chiavi(q, ix):
 
 
 def parole_extra():
-    """Le parole dei nomi alternativi delle famiglie e dei sinonimi (non sono scritte negli articoli, ma si correggono)."""
-    out = set()
-    for k, _ in alias():
-        for w in k:
-            if w.isalpha():
-                out.add(w)
-    for k, v in sinonimi().items():
-        out.add(k)
-        out.update(v)
-    return {w for w in out if len(w) >= 4}
+    """Le parole dei nomi alternativi delle famiglie e dei sinonimi (non sono scritte negli articoli, ma si correggono).
+    Si rifanno solo quando uno dei due file cambia."""
+    chiave = (id(_leggi_json(FILE_ALIAS)), id(_leggi_json(FILE_SINONIMI)))
+    v = _CALCOLATI.get("extra")
+    if v is None or v[0] != chiave:
+        out = set()
+        for k, _ in alias():
+            for w in k:
+                if w.isalpha():
+                    out.add(w)
+        for k, s in sinonimi().items():
+            out.add(k)
+            out.update(s)
+        v = _CALCOLATI["extra"] = (chiave, {w for w in out if len(w) >= 4})
+    return v[1]
 
 
 _COPPIE = {"dati": None, "coppie": set()}
@@ -803,6 +1107,9 @@ def _leggi_parola(ix, tok, sin, ultima):
     principale = gs[0]                 # la parola intera (radice), o la sigla intera (upm3), o la parola unita (pe-x -> pex)
     alt = [(principale, 1.0)] + [(x, 0.9) for x in sin.get(principale, ())]
     etich, tipo, lettura, riserva, unite = tok, "parola", principale, [], None
+    if principale in conosciute():     # parola giusta che i cataloghi non hanno («canapa»): ne' corretta ne' completata
+        return {"gs": gs, "principale": principale, "alt": alt, "etich": etich, "tipo": tipo, "lettura": lettura,
+                "riserva": [], "unite": None, "corr": []}
     df = sum(ix.df(g) for g, _ in alt)
     alias1 = {k[0] for k, _ in alias() if len(k) == 1}
     corr = []                          # (radice, parola) delle correzioni, dalla piu' vicina
@@ -811,18 +1118,31 @@ def _leggi_parola(ix, tok, sin, ultima):
             r = radice(c)
             if r != principale and (r in ix.post or r in alias1) and r not in [x for x, _ in corr]:
                 corr.append((r, c))
-    pref0 = ix.completa(radice(tok) if ultima else principale, 60) if (len(principale) >= 4 or ultima and len(tok) >= 2) \
+    # quante volte c'e' la parola, contando le altre forme (pozzo / pozzi): prima «pompa pozzo» diventava «pompa pezzo»
+    n_tok = max(ix.vere.get(tok, 0), getattr(ix, "vere_rad", {}).get(principale, 0))
+    # 3 lettere che nei nomi ci sono poco («rac», «rid», «gom», «man») sono abbreviazioni: si completano anche loro
+    corta = len(principale) == 3 and n_tok < 20
+    pref0 = ix.completa(radice(tok) if ultima else principale, 60) if (len(principale) >= 4 or corta or ultima and len(tok) >= 2) \
         and principale.isalpha() else []
-    if ultima and pref0:
-        pref0 = sorted(pref0, key=lambda g: -ix.df(g))[:25]
+    if pref0:                                   # le piu' comuni prima (sono quelle che si dicono nell'etichetta)
+        pref0 = sorted(pref0, key=lambda g: -ix.df(g))[:25 if ultima else 60]
+    completata = False
     if df and pref0 and (ultima or df < 30 or 4 * df < sum(ix.df(g) for g in pref0)):   # «press» = anche «pressare»
         alt += [(g, 0.7) for g in pref0]
         etich = tok + "… (" + ", ".join(ix.forma(g) for g in pref0[:3]) + ("…" if len(pref0) > 3 else "") + ")"
+        completata = True
     if not df:
-        if corr:                       # scritta male: le parole vere piu' vicine
+        pref = pref0 if ultima else (sorted(ix.completa(principale), key=lambda g: -ix.df(g)) if len(principale) >= 3 else [])
+        # abbreviazione («rac», «racc», «rid», «gom»): l'inizio di parole molto comuni vale piu' di una correzione verso
+        # una parola rara (prima «rac 3/4» diventava «rav»)
+        n_pref = sum(ix.df(g) for g in pref[:10])
+        n_corr = ix.df(corr[0][0]) if corr else 0
+        abbrev = bool(pref) and bool(corr) and (len(tok) <= 4 and n_pref >= 3 * n_corr or n_pref >= 20 * max(1, n_corr))
+        if corr and not abbrev:        # scritta male: le parole vere piu' vicine
             alt += [(g, 0.65 if j == 0 else 0.55) for j, (g, _) in enumerate(corr[:3])]
             etich, tipo, lettura = tok + " → " + corr[0][1], "corretta", corr[0][0]
-        pref = pref0 if ultima else (ix.completa(principale) if len(principale) >= 3 else [])
+        elif abbrev:
+            corr = []
         if pref and (ultima or not corr):          # a meta' («valv»): le parole che cominciano cosi'
             alt += [(g, 0.6) for g in pref]
             if not corr:
@@ -842,7 +1162,8 @@ def _leggi_parola(ix, tok, sin, ultima):
             etich, tipo = tok + " → " + migliore[1] + " " + migliore[2], "corretta"
             return {"gs": gs, "principale": principale, "alt": alt, "etich": etich, "tipo": tipo, "lettura": principale,
                     "riserva": [], "unite": unite, "corr": corr}
-    if df and corr and ix.vere.get(tok, 0) <= 3 and ix.vere.get(corr[0][1], 0) >= 20 * max(1, ix.vere.get(tok, 0)):
+    if df and corr and not (completata and len(principale) <= 4) and n_tok <= 3 \
+            and ix.vere.get(corr[0][1], 0) >= 20 * max(1, n_tok):
         # c'e', ma quasi solo come errore di un catalogo («valvla»): anche la parola giusta
         alt += [(corr[0][0], 0.65)]
         etich, tipo = tok + " → " + corr[0][1], "corretta"
@@ -865,13 +1186,16 @@ def capisci(q, ix=None, finale=False):
         sx = [g for g in alt if g.startswith("sx:")]
         altre = [g for g in alt if not g.startswith("sx:")]
         if altre:
-            conds.append(Condizione(scritta, "misura", [(g, 1.0) for g in sorted(altre)],
-                                    " o ".join(_etichetta_misura(g) for g in sorted(altre))))
+            etich = " o ".join(_etichetta_misura(g) for g in sorted(altre))
+            simili = _equivalenti(altre)                       # 3/4" ~ DN20 (dopo chi ha la misura scritta come la frase)
+            dn = [_etichetta_misura(g) for g, _ in simili if not g.startswith("d:")]
+            conds.append(Condizione(scritta, "misura", [(g, 1.0) for g in sorted(altre)] + simili,
+                                    etich + (" (o " + ", ".join(dn) + ")" if dn else "")))
         if sx:                                                 # «ff» = femmina/femmina (meglio) o almeno un lato femmina
             piu = max(sx, key=len)
             conds.append(Condizione(scritta, "misura", [(g, 1.0 if g == piu else 0.6) for g in sx], _etichetta_misura(piu)))
-    # parole e numeri rimasti, in ordine («16x2» = 16 e 2)
-    resto = re.sub(r"(?<=\d)\s*x\s*(?=\d)", " ", resto)
+    # parole e numeri rimasti, in ordine («16x2» = 16 e 2; «16x1/2» = 16 e il pollice gia' letto)
+    resto = re.sub(r"(?<=[\d§])\s*x\s*(?=[\d§])", " ", resto)
     pezzi, staccate = [], {}               # staccate: posizione -> le due parole scritte («porta gomma» = portagomma)
     grezzi = re.findall(r"\d+(?:[.,]\d+)?(?![\d.,a-z])|[a-zø0-9]+(?:[-'][a-zø0-9]+)*|§", resto)
     j = 0
@@ -893,12 +1217,15 @@ def capisci(q, ix=None, finale=False):
         if not re.fullmatch(NUM, t) and t not in ("m", "f"):
             letture[i] = _leggi_parola(ix, t, sin, finale and i == len(pezzi) - 1)
     # nomi alternativi delle famiglie (frasi): consumano le loro parole (anche scritte male: «clappet» = clapet)
-    rad = {i: (letture[i]["lettura"] if letture.get(i) else (parole(t) or [""])[0]) for i, t in enumerate(pezzi)}
+    # ogni parola si legge come e' scritta e, se e' stata corretta, anche come la correzione («clic» -> clix: il nome
+    # alternativo «clic clac» vale lo stesso)
+    rad = {i: ({letture[i]["lettura"], letture[i]["principale"]} if letture.get(i) else {(parole(t) or [""])[0]})
+           for i, t in enumerate(pezzi)}
     usati = set()
     for chiave, nomi in alias():                       # tutte le parole del nome alternativo, in qualunque ordine
         idx = []
         for w in chiave:
-            i = next((i for i, r in rad.items() if r == w and i not in usati and i not in idx), None)
+            i = next((i for i, r in rad.items() if w in r and i not in usati and i not in idx), None)
             if i is None:
                 break
             idx.append(i)
@@ -932,6 +1259,10 @@ def capisci(q, ix=None, finale=False):
                 alt.append(("v:" + n, 0.8))
             if n.isdigit() and 3 <= int(n) <= 30:
                 alt.append(("m:" + n, 0.7))
+            if n in DECIMALI_POLLICE:                          # «valvola 1,25» = 1"1/4, «0,5» = 1/2"
+                alt.append(("p:" + DECIMALI_POLLICE[n], 0.8))
+            if n in OD_POLLICE:                                # «tubo 33,7» = il tubo d'acciaio da 1"
+                alt.append(("p:" + OD_POLLICE[n], 0.7))
             conds.append(Condizione(tok, "numero", alt, n + " (Ø, DN, pollici, mm…)"))
             continue
         if tok in ("m", "f"):
@@ -988,7 +1319,11 @@ def _cerca(ix, q, finale=False):
     vuoto = {"docs": [], "condizioni": [], "tolte": [], "codice": False, "ix": ix}
     if not ix.pronto or not (q or "").strip():
         return vuoto
-    # 1. un codice (fornitore, interno, EAN) scritto per intero: solo quello
+    # 1. un codice (fornitore, interno, EAN) scritto per intero: solo quello. Anche con davanti «cod.», «codice», «rif.»,
+    #    «ean» («codice 549922»: prima «codice» restava una parola da cercare e il numero valeva come misura)
+    m = re.match(r"\s*(?:cod(?:ice)?|rif(?:erimento)?|ean)\b\.?\s*:?\s*(\S.*)$", q, re.I)
+    if m and codice_norm(m.group(1)) in ix.codici and any(ch.isdigit() for ch in codice_norm(m.group(1))):
+        q = m.group(1)
     k = codice_norm(q)
     codice_lettere = bool(k) and k in ix.codici and not any(ch.isdigit() for ch in k) and len(q.split()) == 1
     if k and k in ix.codici and any(ch.isdigit() for ch in k) and len(q.split()) <= 5:
@@ -1045,15 +1380,22 @@ def _cerca(ix, q, finale=False):
                 break
             c.alternative, mappe[i] = vecchie, vecchia_mappa
             c.n = len(vecchia_mappa)
-    # 3b. ancora niente: si toglie la parola che blocca (prima quelle che non trovano niente da sole, poi quelle corrette o
-    #     completate, che sono le meno sicure, poi la piu' comune, che dice meno sull'articolo)
+    # 3b. ancora niente: si toglie la parola che blocca. Prima quelle che non trovano niente da sole, poi quelle corrette o
+    #     completate (le meno sicure), poi quelle trovate solo nella descrizione del catalogo («femm» di un'abbreviazione),
+    #     poi le misure e le parole che non sono il TIPO di prodotto («valvola sfera 7/8» senza valvole da 7/8: si tolgono
+    #     i 7/8 e si mostrano le valvole a sfera; prima si toglieva «valvola», la piu' comune), infine la piu' comune.
+    def da_togliere(i):
+        mp = mappe[i]
+        massimo = max(mp.values()) if mp else 0
+        tipo_prodotto = conds[i].tipo == "alias" or massimo >= P_FAMIGLIA * 0.6 - 1e-9     # c'e' nel nome di una famiglia
+        return (conds[i].tipo in ("corretta", "completata"), massimo <= P_DESCR + 1e-9, not tipo_prodotto, len(mp))
     while not acc and len(attive) > 1:
         vuote = [i for i in attive if not mappe[i]]
         if vuote:
             via = vuote[0]
         else:
             buone = [i for i in attive if unisci([j for j in attive if j != i])]
-            via = max(buone or attive, key=lambda i: (conds[i].tipo in ("corretta", "completata"), len(mappe[i])))
+            via = max(buone or attive, key=da_togliere)
         attive.remove(via)
         tolte.append(conds[via].testo)
         acc = unisci(attive)

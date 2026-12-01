@@ -15,10 +15,11 @@ nella madre senza una regola. Indecisi = in TUTTI i tipi possibili (il primo pri
 «altri tipi» (e il tipo stesso) puo' essere anche una famiglia che non e' un tipo della madre (es. «Portagomma»).
 """
 from . import (curva_gomito, raccordi_madri, valvola_sfera, tubo, collare_fissaggio, guarnizione, collettore, flessibile,
-               placca_wc, sifone, sedile_wc)
+               placca_wc, sifone, sedile_wc, collare_derivazione, rosone, tubo_isolante, manometro)
 
 MODULI = [curva_gomito] + raccordi_madri.MADRI + [valvola_sfera, tubo, collare_fissaggio, guarnizione, collettore, flessibile,
-                                                 placca_wc, sifone, sedile_wc]
+                                                 placca_wc, sifone, sedile_wc, collare_derivazione, rosone, tubo_isolante,
+                                                 manometro]
 DIVISE = {m.MADRE: m for m in MODULI}                           # madre -> modulo / oggetto
 MADRE_DI = {t: m.MADRE for m in MODULI for t in m.TIPI}         # tipo -> madre
 TIPI = [t for m in MODULI for t in m.TIPI]
