@@ -7,5 +7,5 @@ default:
     @just --list
 
 upload-foto:
-    cmd /c 'tar -cf - -C "C:\Users\SAMSUNG\lavoro\flash_express\db_serio" foto | ssh {{vps}} "tar --skip-old-files -xf - -C {{remote-dir}}"'
+    cmd /c 'tar -cf - -C "C:\Users\SAMSUNG\lavoro\flash_express\db_serio" foto | ssh {{vps}} "tar --skip-old-files -xvf - -C {{remote-dir}}"'
 
