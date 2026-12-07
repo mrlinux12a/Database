@@ -85,11 +85,11 @@ def _falsi_amici(a):
     if cat == "Geberit" and re.search(r"^tubo (?:flessibile corazzato|flex dn\d+)", n1):
         return FLESS, False, ()
     if cat == "Geberit" and re.search(r"^tubo (?:d'uscita|ingresso)\b", n1):         # tubo d'uscita / d'ingresso del sifone
-        return CANOTTO, True, ()
+        return CANOTTO, False, ()                     # «Canotto per scarico» divisa il 2026-12-07: il tipo lo da' canotto.py
     if cat == "Ghidini Faustino Bosco":                                               # tubi dei sifoni Ø26-50
         flex = bool(re.search(r"^pipeflex\b|flessibile", n1))
         lav = (LAVATRICE,) if "lavatrice" in n1 else ()
-        return CANOTTO, flex or bool(lav), lav
+        return CANOTTO, False, lav                    # flessibili e lavatrice: tipo loro in canotto.py (2026-12-07)
     if cat == "Lira SPA" and re.search(r"^tubo in ottone\b", n1):                     # Ricambi e griglie: tubo Ø40?
         return CANOTTO, True, ()
     if cat == "Piana" and re.search(r"^rotolo tubo in rame\b", n1):                  # come «Tubetto in rotoli» Tirinnanzi

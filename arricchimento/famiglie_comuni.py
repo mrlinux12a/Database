@@ -130,8 +130,8 @@ COMUNI = [
      r"cassetta|monoblocco|sopravanzo|sede estraibile|silenziatore|risciacquamento|sollevamento|vecchie sedi|inox piletta)"),
     ("Valvola di scarico WC", r"^(?:galleggiante (?:in para|para)|sfera calibrata|flap|piattello|membrana(?: per batterie|$)|"
                               r"valvola gomma con piattello)",
-     r"^(?:galleggiante (?:in )?para|sfera calibrata|flap|piattell\w* para|membrana (?:para|per batterie)|valvola gomma)", INCERTO),
-    ("Valvola di scarico WC", r"^(?:tubo (?:tp|troppo|troppopieno)|tubetto troppopieno|forcella troppopieno)(?!\w)", INCERTO),
+     r"^(?:galleggiante (?:in )?para|sfera calibrata|flap|piattell\w* para|membrana (?:para|per batterie)|valvola gomma)"),   # tipi/cassetta_wc.py
+    ("Valvola di scarico WC", r"^(?:tubo (?:tp|troppo|troppopieno)|tubetto troppopieno|forcella troppopieno)(?!\w)"),   # tipi/cassetta_wc.py
     ("Campana di scarico WC", r"^campana (?:complet[ao] unibox|kariba)(?!\w)"),
     ("Coperchio per cassetta WC", r"^(?:coperchio (?:cassetta corallo|super|superduo|topazio|bianco biblo|\"kariba|\"super|"
                                   r"ispezione per cassetta)|finestra trasparente|sportello (?:completo|pucci|forato|comp)|"
@@ -174,8 +174,8 @@ COMUNI = [
     ("Cappuccio", r"^cappuccio (?:universale|bordo|per rubinetto|f19)", INCERTO),
     # aeratori, rompigetto, doccia
     ("Aeratore", r"^(?:miniaeratore|frangigetto|assortimento (?:miniaeratori|12 aeratori))(?!\w)"),
-    ("Aeratore", r"^(?:rompigetto|mini rompigetto)(?!\w)", r"^(?:rompigetto|mini rompigetto) (?!.*\bvalvol)", INCERTO),
-    ("Cartuccia per aeratore", r"^filtro aeratori\b", INCERTO),
+    ("Aeratore", r"^(?:rompigetto|mini rompigetto)(?!\w)", r"^(?:rompigetto|mini rompigetto) (?!.*\bvalvol)"),
+    ("Cartuccia per aeratore", r"^filtro aeratori\b"),
     ("Regolatore di flusso", r"^limitatore flusso\b", INCERTO),
     ("Snodo per aeratore", r"^snodo aeratori\b"),
     ("Riduzione", r"^assortimento 34 riduzioni\b", INCERTO),
@@ -279,7 +279,7 @@ COMUNI = [
     ("Raccordo eccentrico", r"^(?:eccentrico|coppia di eccentrici|coppia di colonnette|colonnetta)(?!\w)",
      r"^(?:eccentrico (?:ø\S+\"x\S+\" x \d|pesante|snodato|ø1/2\" lunghezza|ø1/2\"x2)|coppia di (?:eccentrici|colonnette)|"
      r"colonnetta vasca)"),
-    ("Prolunga", r"^(?:coppia di retrogruppo|distanziatore)(?!\w)", r"^(?:coppia di retrogruppo|distanziatore (?:ø1/2\"|ø3/8\"|per gruppi))", INCERTO),
+    ("Prolunga", r"^(?:coppia di retrogruppo|distanziatore)(?!\w)", r"^(?:coppia di retrogruppo|distanziatore (?:ø1/2\"|ø3/8\"|per gruppi))"),   # tipi/prolunga.py
     ("Tubetto di collegamento", r"^(?:tubetto|attacchino|attacco (?:pieghevole|acciaio esagono|esagono)|squadretta|curvetta tubo|"
                                 r"tubo|curva)(?!\w)",
      r"^(?:tubett|attacchin|attacco (?:acciaio esagono|pieghevole)|squadretta (?:\d|con dado)|curvetta tubo rame|tubo rame cromato|"
@@ -351,14 +351,14 @@ COMUNI = [
     ("Flessibile", r"^flessibile(?!\w)", r"^flessibile (?:doccia|cromato lunghezza|lunghezza \d+ cm|inox estensibile|inox m |"
                                          r"\"tedeschi\"|doppia graffatura|bicono|acciaio|con curva|monoforo|inox tubetto)"),
     ("Galleggiante per cassetta WC", r"^(?:flessibile angel|valvola rubinetto galleggiante|rubinetto con supporto|raccordo entrata|"
-                                     r"raccordo tubo entrata)", INCERTO),
+                                     r"raccordo tubo entrata)"),   # tipi/cassetta_wc.py
     ("Prolunga", r"^prolunga(?!\w)", r"^prolunga (?:ottone (?:cromato|lucido) (?:da )?ø|ø\S+ x \d|ø\S+\"x\S+\" (?:forata|non forata)|cromat[oa] (?:da )?ø|"
                                      r"da ø\S+ x|forat|non forat|"
                                      r"senza foro|cromo|rame cromato)"),
     ("Ghiera", r"^ghiera(?!\w)", r"^(?!.*\btof link)ghiera (?:abs|bronzat|con battuta ø\S+\"x|ottone|cromat\w* ø|ø\d\S*\"x|filetto fm)"),
     ("Collare di fissaggio", r"^staffa per tubi(?!\w)", r"^staffa zincata per tubi"),
     ("Resistenza per scaldabagno", r"^resistenza(?!\w)", r"\d+ w\b|scaldabagno|ariston|piegat|flangia ovale"),
-    ("Piletta", r"^gattinara(?!\w)", INCERTO),
+    ("Piletta", r"^gattinara(?!\w)"),
     ("Regolatore di flusso", r"^(?:raccordo portata limitata|regolatore di flusso per tubo di cacciata)(?!\w)", INCERTO),
     ("Valvola di ritegno", r"^raccordo con valvola(?!\w)", r"non ritorno", INCERTO),
     ("Raccordo bicono", r"^raccordo con calotta(?!\w)", r"calotta conica", INCERTO),
@@ -368,8 +368,7 @@ COMUNI = [
     ("Toglivalvole / estrattore", r"^(?:estrattore|set 2 estrattori)(?!\w)", r"^(?:estrattore (?:conico|universale faismilani|brevettato)|set 2 estrattori)", INCERTO),
     ("Materiale per saldatura", r"^(?:pasta saldante|verghetta stagno|pezza per saldatura|scatola stearina)(?!\w)"),
     ("Valvola di scarico WC", r"^(?:sede estraibile|telaio \"pucci\"|tampone sferico|testina valvola|pistone per valvola|"
-                              r"asta e valvola|gruppo valvola complet|valvola con piattello|kit aggiornamento valv)",
-     INCERTO),
+                              r"asta e valvola|gruppo valvola complet|valvola con piattello|kit aggiornamento valv)"),   # tipi/cassetta_wc.py
     ("Coperchio per cassetta WC", r"^(?:coperchio biblo|finestra)(?!\w)", r"^(?:coperchio .*biblo|finestra trasparente)"),
     ("Placca di comando WC", r"^(?:placca|kit placca porta)(?!\w)", r"^(?:placca (?:abs cromo lucido trop|con telaio-rosone)|"
                                                                    r"kit placca porta mecc)"),
@@ -434,7 +433,7 @@ COMUNI = [
                                r"ricambio pulsante|set di adattatori per comando pneumatico|membrana a soffietto comando pneumatico|"
                                r"involucro incasso per comando pneumatico|anello di fissaggio per comando pneumatico|set da 10 pz molle|"
                                r"molle? per tast|mola per tasto|acciaio tasto twico|pulsanti monolith)",
-     r"\b(?:sigma|omega|kappa|tipo ?\d+|ap\d{3}|up\d{3}|cassett|twico|monolith|unica)\b|pneumatic|placca|risciacquo|pedale", INCERTO),
+     r"\b(?:sigma|omega|kappa|tipo ?\d+|ap\d{3}|up\d{3}|cassett|twico|monolith|unica)\b|pneumatic|placca|risciacquo|pedale"),   # tipi/cassetta_wc.py
     ("Sollevatore per cassetta WC", r"^(?:sollevatore|sigma70 sollevatore|supporti? (?:del |dei )?(?:sollevatore|soll)|supporti sollevatore|"
                                     r"supporto (?:con )?(?:dispo|dispositivo)|supporto delle leve con dispositivo|supporto dispositivo di "
                                     r"sollevamento|dispositivo (?:di )?sollevamento|leve e dado per sollevatore)",
@@ -466,7 +465,7 @@ COMUNI = [
                                     r"nastro isolamento acustico|pasta sigillante per pannelli|viti per lastre in cartongesso|kit montaggio "
                                     r"(?:combifix|duofix)|kit per strutture leggere|kit viti di fissaggio duofix|set fissaggi muro per duofix|"
                                     r"dotazione completa)", r"duofix|combifix|up320|109\.760|nicchia|cartongesso|ancoraggi|antitorsione|"
-                                                          r"sigma8|strutture leggere|binari|montante|traversa|pannell", INCERTO),
+                                                          r"sigma8|strutture leggere|binari|montante|traversa|pannell"),   # tipi/cassetta_wc.py
     ("Modulo sanitario", r"^(?:monolith (?:vaso|bidet|per vaso)|monolith 2 coperchio|coperchio (?:completo )?monolith|coperchio monolith|"
                          r"superfici laterali monolith|unit elettrica completa monolith|profilo alluminio monolith|tappino laterale "
                          r"monolith|vetro nero monolith|set trasformazione plus)", r"monolith"),
@@ -614,7 +613,7 @@ COMUNI = [
     ("Collettore", r"^(?:duplex compact|raccordo doppio per collettore compact|ricambio corpo valvola collettore)", INCERTO),
     # Geberit, ricambi scritti senza la gamma (nomi esatti o quasi: non prendono articoli degli altri cataloghi)
     ("Pulsante di scarico WC", r"^(?:comando manuale(?: completo)?$|pulsante rient\.|pulsant[ei] (?:completo|colore|cassetta)$|ricambio pulsante "
-                               r"completo|tast[oi] di (?:comando|risciacquo)$|molla per tasto$|mola per tasto)", r"^(?!.*\bserie\b)", INCERTO),
+                               r"completo|tast[oi] di (?:comando|risciacquo)$|molla per tasto$|mola per tasto)", r"^(?!.*\bserie\b)"),   # tipi/cassetta_wc.py
     ("Sollevatore per cassetta WC", r"^(?:dispositivo di sollevamento(?: completo)?(?: per comando pneumatico)?$|sollevatore idraulico$|"
                                     r"leve e dado per sollevatore)"),
     ("Leva di scarico WC", r"^(?:forcella(?: d'interruzione| interruzione)?$|stanghette$|artline supporto delle leve)", INCERTO),
@@ -622,7 +621,7 @@ COMUNI = [
     ("Campana di scarico WC", r"^(?:campana (?:doppio risciacquo|ricambio)$|ferma-campana$|nuvo campana|anello (?:di tenuta sollevatore "
                               r"campana|per campana placche))", INCERTO),
     ("Galleggiante per cassetta WC", r"^(?:rubinetto galleggiante universale$|kit montaggio sotto parete galleggiante$|kit di guarnizioni "
-                                     r"per rubinetto a galleggiante|adattatore eccentrico per att\. galleggiante)", INCERTO),
+                                     r"per rubinetto a galleggiante|adattatore eccentrico per att\. galleggiante)"),   # tipi/cassetta_wc.py
     ("Flessibile", r"^(?:flessibile(?: completo)?(?: (?:con )?(?:rinforzato|rivestimento|rivest\.|innesto senza attrezzi)| per (?:sigma|"
                    r"unica|rubinetto a galleggiante|attacco basso)| cassetta kappa| up720| valvola a sfera| \d{3}\.\d{3}| 3/8)|set "
                    r"flessibile$|flex sigma|doppio tubo (?:aria|per l'aria)|ap123/ap130 flessibile|artline flessibile)",
@@ -643,7 +642,7 @@ COMUNI = [
     ("Cornice / telaio per placca WC", r"^(?:telaio di fissaggio (?:orizzontale|verticale|per comando pneumatico)$|telaio fissaggio (?:/|con "
                                        r"meccanismo)|elementi a basculante omega)", INCERTO),
     ("Pulsante di scarico WC", r"^(?:pern[oi] di comando|set perni di comando|perni di regolazione tasti|barra filettato per tasto placca|"
-                               r"anello tenuta per comando pneumatico|telaio di fissaggio per comando pneumatico)", INCERTO),
+                               r"anello tenuta per comando pneumatico|telaio di fissaggio per comando pneumatico)"),   # tipi/cassetta_wc.py
     ("Prolunga per scarico", r"^(?:prolunga (?:per sifone|scarico per sifone|piletta per sifone|per canotto lavabo)|ricambio canotto per "
                              r"sifone)", INCERTO),
     ("Colonna di scarico per vasca", r"^(?:rosone p\. ta maniglia colonna|clou con piletta di scarico)", INCERTO),
@@ -966,21 +965,21 @@ COMUNI = [
     ("Telaio per sanitari sospesi", r"^modulo (?:wc|lavabo|bidet|per bidet|orinatoio)\b", r"tece"),
     ("Telaio per sanitari sospesi", r"^(?:modulo per maniglioni|traversa regolabile modulo|piedini (?:per moduli|di montaggio per "
      r"moduli wc)|set per il montaggio di precisione del modulo|lastra di fissaggio per maniglioni|set piastre|set di montanti|"
-     r"ricambio piedino modulo)", INCERTO),
+     r"ricambio piedino modulo)"),   # tipi/cassetta_wc.py
     ("Fissaggio per sanitari", r"^(?:fissaggio (?:telescopico per moduli|per modulo|modulo 320|a parete 45)|kit viti di fissaggio "
      r"a doppia filettatura)", r"tece|fissaggio a parete 45|doppia filettatura|montaggio indipendente", INCERTO),
     ("Cassetta di scarico WC", r"^cassetta (?:uni|base per wc)\b"),
     ("Valvola di scarico WC", r"^(?:kit )?valvola di scarico (?:a \d|u \d)\b"),
     ("Valvola di scarico WC", r"^(?:ricambio pressore per valvola di scarico|ricambio peso aggiuntivo valvola di scarico|barra di "
-     r"trazione piccola peso aggiuntivo|alloggiamento valvola di scarico orinatoio|elemento di irrigidimento con pressore)", INCERTO),
+     r"trazione piccola peso aggiuntivo|alloggiamento valvola di scarico orinatoio|elemento di irrigidimento con pressore)"),   # tipi/cassetta_wc.py
     ("Galleggiante per cassetta WC", r"^valvola di riempimento f10 universale$"),
     ("Galleggiante per cassetta WC", r"^(?:valvola di riempimento f10 |supporto valvola (?:di )?riempimento|alloggiamento supporto "
-     r"valvola di riempimento)", INCERTO),
+     r"valvola di riempimento)"),   # tipi/cassetta_wc.py
     ("Leva di scarico WC", r"^(?:ricambio )?gancio per leva", INCERTO),
     ("Tubo di cacciata", r"^(?:ricambio )?tubo di risciacquo\b", INCERTO),
     ("Pulsante di scarico WC", r"^(?:pulsante pneumatico esterno|azionamento comando pneumatico)\b"),
     ("Pulsante di scarico WC", r"^(?:rilascio remoto pneumatico|azionamento remoto del comando pneumatico|azionamento pneumatico a "
-     r"pedale|cover$)", r"teceflushpoint|tecebox", INCERTO),
+     r"pedale|cover$)", r"teceflushpoint|tecebox"),   # tipi/cassetta_wc.py
     ("Coperchio per cassetta WC", r"^ricambio copertura cassetta\b", INCERTO),
     ("Servomotore per placca WC", r"^ricambio motore di azionamento elettronico per cassetta\b", INCERTO),
     ("Canotto per WC", r"^canotto di collegamento per wc\b"),
@@ -1078,7 +1077,7 @@ COMUNI = [
     ("Manopola", r"^manopola$", r"valvola ad incasso"),
     ("Cesoia", r"^cesoia per tubi lama di ricambio$"),
     ("Prolunga", r"^espansione prolunga sotto traccia$", INCERTO),
-    ("Galleggiante per cassetta WC", r"^set di riduzione della pressione$", r"per cassette", INCERTO),
+    ("Galleggiante per cassetta WC", r"^set di riduzione della pressione$", r"per cassette"),   # tipi/cassetta_wc.py
     ("Cassetta di scarico WC", r"^(?:set di riparazione per cassette|protezione (?:per costruzione grezza per cassetta|del canotto "
      r"scarico)|tunnel di installazione con protezione)", INCERTO),
     ("Coperchio per cassetta WC", r"^ricambio piastra di protezione completa$", r"cassette octa", INCERTO),
@@ -1087,7 +1086,7 @@ COMUNI = [
     ("Cerniera per sedile WC", r"^ricambio raccordo (?:destro )?e ammortizzatore per sedile/coperchio\b", INCERTO),
     ("Vaso WC", r"^set aggiuntivo (?:costruzione )?(?:per )?parete (?:a secco|in muratura)\b", r"wc con bidet tece", INCERTO),
     ("Telaio per sanitari sospesi", r"^(?:supporto per curva scarico per wc|ricambio staffa supporto per curva di scarico wc|"
-     r"ricambio supporto per tubo di scarico|fissaggio per modulo, per montaggio indipendente)", INCERTO),
+     r"ricambio supporto per tubo di scarico|fissaggio per modulo, per montaggio indipendente)"),   # tipi/cassetta_wc.py
     ("Guarnizione", r"^anello sigillante di ricambio tra tubo di scarico\b", INCERTO),
     ("Sifone", r"^gancio di rimozione per sifone\b", r"tecedrainprofile"),       # tipo «Parte di ricambio per sifone»
     ("Pozzetto / piletta a pavimento", r"^cover protettiva per pozzetti\b", r"tecedrainprofile", INCERTO),
@@ -1163,8 +1162,8 @@ COMUNI = [
     ("Manometro", r"^gomma di protezione per manometri$"),            # tipo: tipi/manometro.py (accessorio)
     ("Kit lavaggio impianti", r"^cover (?:con telaio per climatizzatore|universale per split)\b", INCERTO),
     ("Tee", r"^raccordo a t$", r"a saldare in rame|ø\d+$|ø\d+ "),
-    ("Prolunga", r"^raccordo prolunga\b", INCERTO),
-    ("Prolunga", r"^prolunga tubo ods\b", INCERTO),
+    ("Prolunga", r"^raccordo prolunga\b"),                                     # tipi/prolunga.py
+    ("Prolunga", r"^prolunga tubo ods\b"),                                     # tipi/prolunga.py
     ("Riduzione", r"^riduzione rame (?:ff|mf) a saldare$"),
     ("Attacco rapido", r"^(?:raccordo )?attacco rapido (?:angolato|diritto)$"),
     ("Adattatore per bombola gas", r"^(?:adattatore per bombola\b|raccordo per bombole$|raccordo 21,8\b|supporto per bombola$)", r"\bsae\b|per bombole"),
@@ -1303,8 +1302,7 @@ COMUNI = [
     ("Mensola a sbalzo", r"^mensola da saldare a parete\b", r", articolo 231/"),
     ("Mensola a sbalzo", r"^mensola (?:da saldare|saldata a) squadra\b", r", articolo 230\b", INCERTO),
     ("Connettore per profilati", r"^(?:mensola (?:supporto|frontale) (?:longitudinale|trasversale)|angolare \d+°|kit angolare|"
-                                 r"squadretta rinforzata|piastrina di congiunzione)(?!\w)", r", articolo (?:158/)?(?:20[5-8]|212)(?!\d)",
-     INCERTO),
+                                 r"squadretta rinforzata|piastrina di congiunzione)(?!\w)", r", articolo (?:158/)?(?:20[5-8]|212)(?!\d)"),   # tipi/fissaggi.py
     ("Pinza / inserto per pressatrice", r"^adattatore$", r"\bper aco203xl-zb22\d$", INCERTO),
     ("Profilo di montaggio", r"^profilo \d", r", articolo (?:157|210)-"),
     ("Bandella forata", r"^supporto per bandella\b", INCERTO),
@@ -1312,7 +1310,7 @@ COMUNI = [
     ("Staffa per sanitari sospesi", r"^(?:plus )?(?:staffa fissaggio|fissaggio (?:componibile|assemblato))\b.*\b(?:wc|bidet|lavabo)\b"),
     ("Staffa per sanitari sospesi", r"^(?:coppia staffe di rinforzo per 234/235|kit fissaggio staffa wc/bidet|kit viteria "
                                     r"cappucci)", INCERTO),
-    ("Telaio per sanitari sospesi", r"^supporto autoportante (?:wc|bidet|lavabo|orinatoio) sospeso\b", INCERTO),
+    ("Telaio per sanitari sospesi", r"^supporto autoportante (?:wc|bidet|lavabo|orinatoio) sospeso\b"),   # tipi/cassetta_wc.py
     ("Staffa per unità esterna", r"^staffa (?:universale|a tetto)\b.*\bunità esterna\b"),
     ("Gancio per scaldabagno", r"^coppia codette e tassello\b.*\bscaldabagno\b"),
     ("Kit di fissaggio", r"^coppia fissalavabo\b", INCERTO),
@@ -1366,7 +1364,7 @@ COMUNI = [
     ("Kit riparazione piatto doccia", r"^kit riparazione piatto doccia\b"),
     ("Griglia per piletta", r"^griglia(?: copripiletta)?\b", r"\bpiatto doccia\b", INCERTO),
     ("Canalina doccia", r"^canalina doccia\b"),
-    ("Piletta", r"^(?:scarico saltarello|valvola di scarico piatti doccia)\b", INCERTO),
+    ("Piletta", r"^(?:scarico saltarello|valvola di scarico piatti doccia)\b"),
     ("Box doccia", r"^(?:walk-in|parete fissa|porta (?:saloon|a soffietto|scorrevole|pivottante|a battente)|lato scorrevole|"
                    r"fisso 3° lato|box doccia|box semitondo)\b"),
     ("Accessorio per box doccia", r"^(?:set carrellini|kit carrellini|kit viteria completo box|guarnizion[ei] (?:chiusura "
@@ -1463,7 +1461,7 @@ COMUNI = [
     # tubo di rame Ø10-14 con calotta. Rubinetti sottolavabo e per cassetta WC nel «Rubinetto di arresto» come gia' Effebi Star
     # e Bampi «Rubinetto di arresto WC».
     ("Cartuccia per aeratore", r"^interno per aeratore\b"),
-    ("Aeratore", r"^rompigetto a snodo\b", r"^rompigetto a snodo m24x1\b", INCERTO),
+    ("Aeratore", r"^rompigetto a snodo\b", r"^rompigetto a snodo m24x1\b"),
     ("Snodo per aeratore", r"^snodo$", r"^snodo m22x1 maschio\b"),
     ("Doccetta per cucina", r"^doccetta tipo economico a snodo\b", INCERTO),   # doccetta sul filetto dell'aeratore
     ("Cannuccia flessibile", r"^cannuccia\b"),
@@ -1477,7 +1475,7 @@ COMUNI = [
     ("Raccordo per scaldacqua", r"^raccordo per scaldacqua$"),
     ("Canotto per scarico", r"^canotto (?:liscio|con cartella|con ghiera|con portagomma|curvo|eccentrico|rigato|telescopico)\b",
      r"^canotto .*ø\d\d(?!\d)"),
-    ("Canotto per scarico", r"^tubo (?:a gomito|squadra)$", r"^tubo (?:a gomito|squadra) ø\d\d ", INCERTO),
+    ("Canotto per scarico", r"^tubo (?:a gomito|squadra)$", r"^tubo (?:a gomito|squadra) ø\d\d "),
     ("Rosone", r"^piastra rettangolare\b"),                      # piastra di copertura per canotto Ø26-30
     ("Rosone", r"^rosone\b", r"^rosone .*\bin (?:ottone|acciaio inox)\b"),
     ("Piastra per sifone", r"^piastra con alette per sifone lavatrice$"),
@@ -1613,7 +1611,7 @@ COMUNI = [
     ("Guaina impermeabilizzante", r"^guaina adesiva impermeabilizzante\b"),
     ("Colonna di scarico per vasca", r"^colonna\b", r"^colonna (?:in ottone/rame )?per vasca\b"),
     ("Piletta", r"^pilettone sifonato\b"),
-    ("Piletta", r"^scarico automatico con troppopieno$", INCERTO),       # 576: piletta automatica per lavabo (sito «Pilette»)
+    ("Piletta", r"^scarico automatico con troppopieno$"),      # 576: piletta automatica per lavabo (sito «Pilette»)
     ("Troppopieno per lavabo", r"^troppopieno$", r"^troppopieno per lavabo\b"),
     ("Distanziale per piletta", r"^distanziale piletta\b"),
     ("Vite per piletta", r"^vitone$", r"^vitone per art\. 333/334$"),
@@ -1663,10 +1661,10 @@ COMUNI = [
     ("Regolatore di flusso", r"^regolatore di (?:flusso|portata)$", r"^regolatore di (?:flusso|portata) .*\bl/min\b"),
     ("Cartuccia per aeratore", r"^cartuccia(?: interna)?$", r"^cartuccia (?:interna )?per (?:m\d|ø3/8)"),
     ("Aeratore", r"^aeratore\b"),
-    ("Aeratore", r"^scatola aeratori servizio$", INCERTO),
+    ("Aeratore", r"^scatola aeratori servizio$"),
     ("Chiave", r"^(?:chiavi pl-rc [yz]|assortimento di chiavette per aeratore)$", INCERTO),
     ("Doccetta per cucina", r"^doccetta per cucina$"),
-    ("Snodo per aeratore", r"^snodo per bidet$", r"^snodo m24x1 x m24x1\b", INCERTO),
+    ("Snodo per aeratore", r"^snodo per bidet$", r"^snodo m24x1 x m24x1\b"),
     ("Pulisci tubi", r"^pulisci tubi\b"),
     ("Kit di montaggio per caldaia", r"^kit di montaggio per caldaia\b"),
     ("Rosone", r"^rosone esagonale$", r"\bin acciaio inox, sacchetto da \d+ pezzi$"),
@@ -1697,7 +1695,7 @@ COMUNI = [
      r"(?:, (?:flow|ti|queen|vega|wave|tess|trix|blind|iota|zeta)$|^placca (?:cieca|con leve) wc|^controplacca con leve)"),
     ("Cassetta di scarico WC", r"^cassetta wc\b"),
     ("Telaio per sanitari sospesi", r"^telaio (?:con dima )?per (?:wc|bidet|lavabo)\b"),
-    ("Telaio per sanitari sospesi", r"^modulo bidet$", INCERTO),
+    ("Telaio per sanitari sospesi", r"^modulo bidet$"),   # tipi/cassetta_wc.py
     ("Pulsante di scarico WC", r"^pulsante\b",
      r"(?:, push (?:dual|inc|metal|total|total one|one)$|, foot (?:ext|inc)$|per dual ?valv?e?$|^pulsante pneumatico da incasso/esterno)"),
     ("Galleggiante per cassetta WC", r"^galleggiante\b"),
@@ -1865,7 +1863,7 @@ COMUNI = [
     ("Connettore per profilati", r"^(?:piastra (?:angolare|congiunzione|di unione|a ponte|connessione)\b|piastra (?:9|13)\d° |"
                                  r"(?:squadra|collegamento|angolare universale|rinforzo per mensola|elemento rinforzo mensola)\b)"),
     ("Chiodo", r"^chiodi per bandella\b"),
-    ("Connettore per profilati", r"^(?:giunto|cerniera sismica|griffa|piastrina)\b", r", articolo 1\d\d-\d\d$", INCERTO),
+    ("Connettore per profilati", r"^(?:giunto|cerniera sismica|griffa|piastrina)\b", r", articolo 1\d\d-\d\d$"),   # tipi/fissaggi.py
     ("Supporto scorrevole per tubi", r"^(?:slitta di scorrimento|sella sl-|supporto a rullo)\b"),
     ("Morsetto", r"^morsetto omologato\b"),
     ("Fissaggio per cappotto", r"^ancoraggio per pareti con cappotto\b", INCERTO),
@@ -2020,7 +2018,7 @@ COMUNI = [
     ("Valvola a sfera", r"^valvola antimanomissione lucchettabile\b"),   # Venus 1011B: nella pagina Venus Lock tra le valvole a sfera
     ("Valvola a sfera", r"^valvola a squadra con (?:girello|portagomma)\b", INCERTO),   # Venus 1076/1079: «sfera» non e' scritto
     ("Valvola a sfera", r"^valvola$", r"^valvola per collettore\b", INCERTO),   # Aster 2048 (pagina «Collettore A»)
-    ("Rubinetto di arresto", r"^rubinetto sottolavabo\b", INCERTO),      # Star 1722..C3
+    ("Rubinetto di arresto", r"^rubinetto sottolavabo\b"),      # Star 1722..C3 (tipo sottolavabo dal 2026-12-07)
     ("Ghiera", r"^ghiera (?:con battuta|riduzione|sae)\b", INCERTO),     # Tof Link 238/239, Tof Cold 09GF
     ("Staffa", r"^staffa femmina (?:piana|sagomata)\b", INCERTO),        # Multipinza KU02/KU03 (staffa di fissaggio)
     ("Leva", r"^(?:kit |prolunga )?leva\b", INCERTO),                    # ricambi: leve di manovra delle valvole a sfera
@@ -2222,6 +2220,9 @@ COMUNI = [
     ("Defangatore", r"^separatore con filtro magnetico\b", ANCHE("Separatore idraulico")),
     ("Separatore idraulico", r"^separatore idraulico\b"),
     ("Separatore idraulico", r"^separatore esterno\b", INCERTO),      # Sepcoll
+    # Combinati defangatore + degasatore / disaeratore (Caleffi 5461, 546 Discaldirt) e Tee Dirtmag per lavaggio: nella madre
+    # «Defangatore» (divisa in tipi il 2026-12-07); i Discaldirt ANCHE in «Disaeratore» (arricchimento/tipi/defangatore.py).
+    ("Defangatore", r"^(?:degasatore-defangatore|disaeratore-defangatore|tee dirtmag per lavaggio)\b"),
     ("Disaeratore", r"^disaeratore\b"),
     ("Disconnettore", r"^disconnettore\b"),
     ("Disconnettore", r"^gruppo disconnettore\b", INCERTO),           # disconnettore con filtro e valvole
@@ -2344,7 +2345,7 @@ COMUNI = [
     # Disc «Rondella isolante», L-Boxx, FIS MR Plus «Miscelatore», cancano / occhiolo FIS A. Non trovate sul sito (restano
     # senza famiglia): WIS, WIC, PFM, TZA, BUAK, FIAM, PUR 500, HM-Z, PN, PT.
     # Falsi amici (NON uniti): «Flangia» di Air Control = flangia estensibile dei canali (i kit flange in PVC Euroacque restano
-    # fuori); «Molla» = molla piegatubi (le molle clips Watts dei termometri vanno in Termometro, giallo); «Contenitore» =
+    # fuori); «Molla» = molla piegatubi (le molle clips Watts dei termometri vanno in «Accessorio per termometri»); «Contenitore» =
     # vaso dei filtri (il contenitore per trasporto tubo Spyro resta fuori); «Tiranti» = tiranti M8 dei collettori Caleffi (il
     # tirante a occhiolo Fischer va in «Occhiolo / gancio filettato»); «Raccordo girevole» Tecnogas e' gia' in Raccordo
     # adattatore (lo stesso tipo prende i girevoli Watts/Tirinnanzi, giallo); «Terminale di ventilazione» Geberit = sfiato
@@ -2407,7 +2408,7 @@ COMUNI = [
     ("Attacco a sella", r"^derivazione diretta$", r"per tubo multistrato", INCERTO),
     # -- Caleffi
     ("Defangatore", r"^accessorio per defangatore\b", INCERTO),
-    ("Termometro", r"^accessorio termometro\b", INCERTO),
+    ("Termometro", r"^accessorio termometro\b"),          # accessorio (tipi/termometro.py)
     ("Funzione per modulo d'utenza", r"^(?:funzione acqua|acqua sanitaria con miscelatore uscita impulsiva)\b"),
     ("Modulo di comunicazione per contatore", r"^modulo mbus per contatore di calore\b"),
     ("Modulo di comunicazione per contatore", r"^(?:acquisitore impulsi conteca|acquisizione ingresso impulsivo|uscita impulsiva termie|"
@@ -2484,7 +2485,7 @@ COMUNI = [
     ("Scambiatore di calore", r"^(?:kit scambiatore \d+ piastre|ricambio scambiatore per sat)"),
     ("Kit di collegamento solare-caldaia", r"^(?:plus kit termostatico solare-caldaia|solarincal-t kit termostatico solare-caldaia|"
      r"solar(?:in|no)cal kit collegamento solare-caldaia|kit solarincal \d+)"),
-    ("Vitone", r"^kit (?:sostituzione vitone|trasformazione chiave vitone)\b", INCERTO),
+    ("Vitone", r"^kit (?:sostituzione vitone|trasformazione chiave vitone)\b"),
     ("Segnalatore ottico / acustico", r"^(?:lampeggiatore ad intermittenza|sirena rotante)\b"),
     ("Rivelatore di gas", r"^rilevatore metano$"),
     ("Rivelatore di gas", r"^sensore supplementare\b", r"(?:gpl|metano)", INCERTO),
@@ -2527,16 +2528,16 @@ COMUNI = [
     ("Manopola", r"^kit manopola manovra incas\b"),
     ("Prolunga stelo / leva per valvola", r"^kit prolunga (?:incas|manopola incas|ø)"),
     ("Rosone", r"^kit rosone sky\b"),
-    ("Vitone", r"^kit stelo vitone ø", INCERTO),
+    ("Vitone", r"^kit stelo vitone ø"),
     ("Valvola da incasso", r"^kit stelo/sfera/(?:seggi|teflon) ø", INCERTO),
     ("Dispositivo di bloccaggio per valvola", r"^dispositivo bloccaggio dn\d+"),
-    ("Snodo per aeratore", r"^attacco rapido a snodo sky\b", INCERTO),
+    ("Snodo per aeratore", r"^attacco rapido a snodo sky\b"),
     # -- Euroacque
     ("Bocchettone", r"^kit 2 bocchettoni$", r"per gigant"),
     ("Kit salvacaldaia", r"^kit 2 prodotti lava & proteggi\b"),
     # -- Fischer (tipo dal nome di prodotto di fischer.it, vedi sopra)
     ("Vite", r"", r"^(?:fhs clix\b|fcs(?: n)?\b|fcsn\b|pfcn \d|zks\b|fsn-tpb\b|fps-fpb zpf\b)"),
-    ("Vite", r"^kit$", r"^kit sts plus\b", INCERTO),
+    ("Vite", r"^kit$", r"^kit sts plus\b"),   # tipi/fissaggi.py
     ("Dado", r"", r"^fsm clix\b"),
     ("Rosetta", r"", r"^hk \d"),
     ("Morsetto", r"", r"^tkr \d"),
@@ -2551,7 +2552,7 @@ COMUNI = [
     ("Connettore per profilati", r"", r"^(?:faf \d|fff \d|pfaf \d|pfuf\b|fuf\b|puws \d|psf \d|pwk \d|wk \d|sf l \d|vb$|staffa vb\b|"
      r"mw (?:\d|clix)|connettore sv\b|connettore per profili sv\b|elemento di collegamento pf[auf]f\b|piede variabile per profili pvb)"),
     ("Connettore per profilati", r"", r"^(?:ws 31-45°|staffa ad angolo variabile s-va|staffaggio per profilo ad angolo s-vb|"
-     r"staffa per rinforzo sismico s-faf)", INCERTO),
+     r"staffa per rinforzo sismico s-faf)"),   # tipi/fissaggi.py
     ("Controvento sismico", r"", r"^(?:sae \d|controvento sismico per barra)"),
     ("Controvento sismico", r"", r"^fwi-s(?:b|gy)-kit\b", INCERTO),
     ("Fissaggio per sanitari", r"", r"^(?:wb \d|wd \d|wst \d|pfd \d|fissaggio premium universale wc)"),
@@ -2577,7 +2578,7 @@ COMUNI = [
     # -- GBD SPA, Geberit
     ("Cesoia", r"^forbici\b", r"flexomega", INCERTO),
     ("Canale portante per pluviale", r"^barra portante$", r"pluvia", INCERTO),
-    ("Canotto per scarico", r"^cannotto entrata \d+ mm\b", INCERTO),
+    ("Canotto per scarico", r"^cannotto entrata \d+ mm\b"),
     ("Accessorio per WC bidet", r"^(?:carter filtro|coperchio unit|filtro idrico|kit montaggio sedile aq)\b", r"(?:aquaclean|monolith)",
      INCERTO),
     ("Pulsante di scarico WC", r"^comando tipo70$", INCERTO),
@@ -2600,12 +2601,12 @@ COMUNI = [
     ("Nastro adesivo", r"^nastro sintetico per tubi\b", INCERTO),
     ("Modulo sanitario", r"^pavimento$", r"monolith", INCERTO),
     ("Piastra di montaggio per allacciamento", r"^piastra di montaggio allacciamento\b"),
-    ("Prolunga", r"^prolunga 1\"$", INCERTO),
+    ("Prolunga", r"^prolunga 1\"$"),                     # tipi/prolunga.py: in «Prolunga per scarico»
     ("Elettronica", r"^(?:sensore elettrico con adattatore|set elettronico completo)\b", INCERTO),
     ("Cerniera per sedile WC", r"^set griletti cerniere sedile\b", INCERTO),
     ("Mobile bagno", r"^set piedini$", r"cromo lucido", INCERTO),
     ("Devolgitore", r"^srotolatore (?:per tubi|universale di tubo)\b"),
-    ("Vite", r"^viti a testa piatta t25\b", INCERTO),
+    ("Vite", r"^viti a testa piatta t25\b"),   # tipi/fissaggi.py
     # -- Giacomini
     ("Cassetta per collettori", r"^armadio metallico \d+x\d+x\d+ per collettori\b"),
     ("Attuatore", r"^attuatore controllo wireless active\b", INCERTO),
@@ -2671,7 +2672,7 @@ COMUNI = [
     ("Raccordo adattatore", r"^kit 2 raccordi girevoli\b", INCERTO),
     ("Pozzetto", r"^custodia diritta$", r"ottone"),
     ("Manometro", r"^staffa per montaggio a pannello$", r"s inox 63"),   # accessorio (tipi/manometro.py)
-    ("Termometro", r"^molla (?:clips|coop)$", r"\bmodello mcl?\b", INCERTO),
+    ("Termometro", r"^molla (?:clips|coop)$", r"\bmodello mcl?\b"),   # accessorio (tipi/termometro.py)
     ("Gateway", r"^unità centrale con wi-fi$", INCERTO),
 ]
 

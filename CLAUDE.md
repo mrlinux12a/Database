@@ -319,10 +319,155 @@ Leggi anche `README.md` (struttura, tabelle, esempio completo con Air Control).
   «0÷60 bar» (il sito Caleffi dice 0÷6 bar). Modulo `arricchimento/tipi/manometro.py`, scelte in
   `proposte_tipi/manometro.md`; 0 articoli cambiati fuori dalla madre; riesportati Watts, Caleffi, Tecnogas, DAB Pumps,
   Tecnosystemi.
+* Fatto: **«Termometro» divisa in tipi** (2026-12-06, applicata senza chiedere): 159 termometri di 5 cataloghi (Watts
+  121) + la famiglia «Termoigrometro» (5, diventa un tipo con il suo nome) = 164 articoli in 7 tipi (+13 termomanometri
+  ANCHE). ETIM non ha una classe trovata per i termometri a quadrante (norma EN 13190, classe = caratteristica); Watts
+  divide per costruzione / uso: per impianti termici a quadrante 125 (Watts TB/TBX/TBR/TBC/TB ABS, Caleffi 687/688 e
+  ricambi dei gruppi, TECEfloor; i 2 TB-ABS 51 scritti «Manometro» e il Caleffi 693 «a bulbo» in giallo), a contatto 4
+  (TCF/TCM), per fumi 4 (TB 63/FUMI; i 0÷500 °C senza «FUMI» restano per impianti), industriale a immersione / in vetro 8
+  (TID, TIS, TV; Caleffi 692 «in custodia» in giallo), digitale / portatile 15 (Tecnogas, Tecnosystemi), Termoigrometro 5,
+  accessori 3 (molle clips Watts, accessorio Caleffi 116: tolto il giallo in `famiglie_comuni.py`). I termomanometri restano
+  nel tipo «Termomanometro» della madre «Manometro» e stanno ANCHE nei termometri per impianti (`dividi()` li riconosce
+  quando arrivano dalla madre Manometro). `web/categorie.py`: tipi per impianti anche in Riscaldamento, digitali e
+  termoigrometro anche in Climatizzazione. Modulo `arricchimento/tipi/termometro.py`, scelte in
+  `proposte_tipi/termometro.md`; 0 articoli cambiati fuori dalla madre; riesportati Watts, Caleffi, Tece, Tecnogas,
+  Tecnosystemi.
+* Fatto: **cassetta WC e telaio, quattro famiglie divise in tipi** (2026-12-07, applicata senza chiedere): «Pulsante di
+  scarico WC» (204), «Valvola di scarico WC» (168), «Galleggiante per cassetta WC» (132), «Telaio per sanitari sospesi»
+  (128), insieme perche' i pezzi passano dall'una all'altra (palle otturatrici scritte «galleggiante in para», batteria
+  pneumatica con galleggiante, flessibili dei galleggianti). ETIM non ha classi per questi pezzi (EC010864 tiene il
+  rubinetto di riempimento come caratteristica della cassetta); Geberit e TECE dividono comandi pneumatici, batterie /
+  valvole, rubinetti a galleggiante e moduli per apparecchio. Pulsante per AZIONAMENTO: comando a distanza pneumatico 79
+  (pneumatic / Tipo01-10-70 / TECEflushpoint o compatibilita' «pneumatico» del sito Geberit), a pedale 11, pulsante per
+  cassetta / batteria 35 (meccanismo non scritto: Bampi Push in giallo, anche pneumatico), tasti di ricambio per placca 9
+  (compatibilita' «Placche di comando» o Sigma / Omega), ricambi 65; il tasto Geberit del sifone PushControl in «Colonna di
+  scarico per vasca» (giallo). Valvola: completa 65, pneumatica 11, per orinatoio 2, otturatore / membrana 100 (anche le
+  32 palle otturatrici «galleggiante in para» Tirinnanzi, gialle e anche «Galleggiante (boa)»), ricambi 54. Galleggiante:
+  rubinetto a galleggiante / valvola di riempimento 69, galleggiante (boa) 7, ricambi 25. Telaio per APPARECCHIO: WC 38,
+  bidet 11, lavabo 20, orinatoio 7, accessori sanitari / nicchie / docce 5, accessori e componenti 47. Tolto `INCERTO` da 17
+  regole di `famiglie_comuni.py` (pezzi gialli solo perche' non avevano un tipo). Modulo `arricchimento/tipi/cassetta_wc.py`
+  (quattro oggetti in `MADRI`), scelte in `proposte_tipi/cassetta_wc.md`; 0 articoli cambiati fuori dalle quattro madri;
+  riesportati Geberit, Tirinnanzi, Bampi, Tece, Raccorderie Metalliche, Fischer. Trabocchetto: `prova_tipi.py --confronta`
+  con una madre sola conta come «fuori» gli articoli delle altre madri cambiate nello stesso giro: confrontare le madri
+  insieme (codice cambiato e nessuna delle famiglie prima / dopo tra madri e tipi).
+* Fatto: **fissaggi, tre famiglie divise in tipi** (2026-12-07, applicata senza chiedere): «Tassello» (196), «Vite» (141),
+  «Connettore per profilati» (133), con le famiglie Fischer che c'erano come TIPI (nome invariato): Ancorante metallico,
+  Ancorante chimico, Tassello a rete / per cartongesso / prolungato / a chiodo, Vite per calcestruzzo. Criterio = capitoli
+  Fischer (Linee del CSV) ed ETIM: Tassello per USO / costruzione (per murature (universale) 101, ancorante metallico 164,
+  chimico 9, a rete 14, per cartongesso 28, prolungato 22, a chiodo 5, isolante per cappotto 2; il materiale e' scritto solo
+  in parte: «universale» non vuol dire «in plastica»); Vite per USO (per profilati di montaggio 85, doppia filettatura /
+  ferro-legno 12, per calcestruzzo 33, per cartongesso / lamiera 10, bullone per flange 12, di ricambio 14); Connettore per
+  FORMA con i nomi di fischer.it delle sigle (angolare 50, giunzione / collegamento 29, mensola / base 26, elemento sismico
+  12; FAF / FFF / PUWS / PSF / PFUF senza nome e la griffa Oter «da precisare» 16, gialli). Falsi amici: RM «Vite di
+  allungamento» 532 in «Vite prolungata / tronchetto», Fischer WDS con cancano in «Fissaggio per sanitari» (giallo). Tolto
+  `INCERTO` da 5 regole. Modulo `arricchimento/tipi/fissaggi.py` (tre oggetti in `MADRI`), scelte in
+  `proposte_tipi/fissaggi.md`; 470 articoli cambiati, tutti delle tre madri; riesportati 11 cataloghi. Trabocchetto: nel
+  controllo «fuori dalle madri» confrontare i NOMI esatti delle famiglie (il nome «Vite» e' dentro «Vite prolungata …»).
+* Fatto: **«Prolunga» divisa in tipi** (2026-12-07, applicata senza chiedere): 244 prolunghe di 10 cataloghi (Effebi 128)
+  in 5 tipi. ETIM tiene le prolunghe filettate tra i raccordi a 2 attacchi (EC003024, forma come caratteristica); i
+  cataloghi le hanno nei capitoli dei raccordi o con l'apparecchio a cui vanno. Per USO: filettata (maschio / femmina) 218
+  (Tof Link, Piana, Tirinnanzi, RM inox 529, Safety-Plus; distanziatori Tirinnanzi in giallo), per retrogruppo / gruppo da
+  incasso 10, per valvole e raccordi di radiatori 5 (Giacomini R176P, Caleffi 936), per impianti frigoriferi SAE 6
+  (Tecnogas), da precisare 1 (TECElogo «espansione prolunga sotto traccia»); «ridotta», «pesante», materiale, finitura
+  restano filtri. In famiglie che c'erano: 3 in «Prolunga per scarico» (Geberit 1" dei sifoni a incasso, Tirinnanzi 32 x 250
+  dei canotti e quella «per scarico lavatrice», anche in «Raccordo per lavatrice e lavastoviglie»), 1 in «Accessorio per
+  idropulitrice» (Jet Pack). Le altre prolunghe (per scarico, vitone, stelo / leva, miscelatore, galleggiante) erano gia'
+  nelle loro famiglie. Tolto `INCERTO` da 4 regole di `famiglie_comuni.py`. `web/categorie.py`: il tipo dei radiatori anche
+  in Riscaldamento. Modulo `arricchimento/tipi/prolunga.py`, scelte in `proposte_tipi/prolunga.md`; 0 articoli cambiati
+  fuori dalla madre, secondo giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati i 10 cataloghi.
+* Fatto: **«Canotto per scarico» divisa in tipi** (2026-12-07, applicata senza chiedere): 231 canotti di 5 cataloghi
+  (Tirinnanzi 103, Piana 63, Ghidini 60) in 6 tipi. Nessuna classe ETIM trovata; i cataloghi dividono per FORMA (Piana
+  «Canotti», Tirinnanzi «Canotti e curve in ottone cromato» / «Easyflex», tubi Ghidini): diritto (liscio, battente,
+  cartella, ghiera) 123, curvo / a squadra / eccentrico 45 (anche il tubo di cacciata Ghidini «55°» ANCHE), telescopico 17,
+  flessibile / pieghevole 15, per scarico lavatrice / lavastoviglie 13 (anche «Raccordo per lavatrice»), giunzione /
+  raccordo per canotti 18 (ANCHE «Manicotto / Riduzione / Tee per scarico»). Tolti i gialli di `tubo.py` (Geberit, Ghidini)
+  e di due regole di `famiglie_comuni.py`; restano gialli Lira «Tubo in ottone 40 x 90» e il canotto Tirinnanzi con
+  morsetto WC (anche «Canotto per WC»). Modulo `arricchimento/tipi/canotto.py`, scelte in `proposte_tipi/canotto.md`;
+  0 articoli cambiati fuori dalla madre, secondo giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati
+  Tirinnanzi, Piana, Ghidini, Geberit, Lira.
+* Fatto: **«Piletta» divisa in tipi** (2026-12-07, applicata senza chiedere): 230 pilette di 7 cataloghi + la famiglia
+  «Piletta passaparete» (23, diventa un tipo con il suo nome) = 253 articoli in 9 tipi. ETIM non ha una classe per la
+  piletta sola (meccanismo e troppopieno sono caratteristiche); Ghidini, Lira e Geberit dividono per APPARECCHIO: lavabo /
+  bidet 85 (meccanismi da lavabo: click clack, saltarello, scarico libero, In & Out; 1" / 1.1/4" senza apparecchio e
+  Simplex Ø65 in giallo), lavello 89 (Lira Basket / Salterello: «Salterello» Lira è una gamma da lavello; «Pilette
+  universali» senza apparecchio in giallo), vasca 8, doccia / piatto doccia 24, lavatoio (pilettone) 4, orinatoio 1,
+  scarico condensa 3, passaparete 33 (anche «per cassoni» Tirinnanzi), da precisare 3 (Geberit). 3 ricambi Tirinnanzi
+  Monolith / OLI74 in «Piletta per valvola di scarico WC» (gialli). Tolto `INCERTO` da 3 regole di `famiglie_comuni.py`.
+  Modulo `arricchimento/tipi/piletta.py`, scelte in `proposte_tipi/piletta.md`; 0 articoli cambiati fuori dalla madre,
+  secondo giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati Ghidini, Lira, Tirinnanzi, Ercos,
+  Geberit, Piana, Tecnosystemi, Effebi.
+* Fatto: **«Vitone» divisa in tipi** (2026-12-07, applicata senza chiedere): 181 vitoni di 6 cataloghi (Tirinnanzi 136)
+  in 6 tipi, per il PRODOTTO a cui vanno (come i capitoli Tirinnanzi / Caleffi / Giacomini; ETIM non ha classi per uso):
+  ceramico per rubinetteria 45 (solo se «ceramico» è scritto), per rubinetteria a guarnizione / non scritto 61, per
+  rubinetto da incasso / di arresto 23 (Safety-Plus, Fusio-Technik, Incas, H173), per passo rapido (flussometro WC) 24,
+  per valvole di radiatori e d'impianto 15 (anche valvole di zona 676-678, bilanciamento 7008), per collettori 13. Tolto
+  `INCERTO` da 2 regole di `famiglie_comuni.py`; `web/categorie.py`: radiatori e collettori anche in Riscaldamento. Modulo
+  `arricchimento/tipi/vitone.py`, scelte in `proposte_tipi/vitone.md`; 0 articoli cambiati fuori dalla madre, secondo
+  giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati Tirinnanzi, Caleffi, Aquatechnik, Giacomini,
+  Effebi, Ercos.
+* Fatto: **«Giunto» divisa in tipi** (2026-12-07, applicata senza chiedere): 180 «giunti» di 11 cataloghi + le famiglie
+  «Giunto estensibile» (50 con il Teco Extender), «Giunto antivibrante» (37) e «Giunto per canalina» (77), che diventano
+  tipi con il loro nome. ETIM separa i giunti universali / di riparazione (antisfilamento e flangia come caratteristiche),
+  compensatori e antivibranti; i raccordi chiamati «giunto» sono manicotti e adattatori (EC003024). La madre tiene solo i
+  GIUNTI: universale / antisfilamento 48 (Plasson; dentini gialli, anche flangiato), universale flangiato 30, estensibile
+  50, antivibrante 37 (ZKT / ZKB gialli), di dilatazione / frazionamento 1 (Giacomini R872U), per canalina 77, da precisare
+  2 (Teco K4CC). I RACCORDI chiamati «giunto» vanno nelle madri dei raccordi, che scelgono la giunzione: Aquatechnik
+  Fusio-Technik in «Raccordo adattatore in PP-R» (45), Geberit FlowFit in «Manicotto a pressare» (14), Tecnosystemi doppie
+  cartelle in «Raccordo diritto per impianti frigoriferi» (10), VMC in «Manicotto per canali dell'aria» (8), Steelpres 375
+  in «Raccordo adattatore a pressare» (7), condensa (5), Safety-Plus (3, giunzione da precisare), giunti per canotti
+  Tirinnanzi (2), Lira giunto doppio (1); Giacomini giunti dei profili del cartongesso in «Connettore per profilati»
+  (gialli). `web/categorie.py`: tutti i giunti tranne quelli per canalina in «Raccordi». Modulo
+  `arricchimento/tipi/giunto.py`, scelte in `proposte_tipi/giunto.md`; 0 articoli cambiati fuori dalla madre, secondo
+  giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati Plasson, Aquatechnik, Geberit, Tecnosystemi, RM,
+  Tecnogas, Air Control, Teco, Giacomini, Tirinnanzi, Lira, Neoperl, Caleffi, Watts.
+* Fatto: **«Aeratore» divisa in tipi** (2026-12-07, applicata senza chiedere): 165 aeratori di 5 cataloghi (Neoperl 90,
+  Tirinnanzi 59) + le famiglie «Cartuccia per aeratore» (18) e «Snodo per aeratore» (6), che diventano tipi con il loro
+  nome = 189 articoli. ETIM non ha una classe (caratteristica «With aerator» del rubinetto EC011375); Neoperl divide
+  CACHÉ (nascosti, anche Coin Slot), «with housings» (Perlator / Honeycomb / Clinic), «special designs» (rettangolari).
+  Prima la FUNZIONE scritta, poi la FORMA: risparmio d'acqua / portata limitata 43 (PCA, Econom, «portata limitata /
+  costante», ECO 6 litri, «max … l/min», Serie Piana «Risparmio acqua»; ANCHE nascosto o a snodo), strutture sanitarie
+  (Clinic) 17, a vite (standard, M16-M28) 62, nascosto 12, orientabile / a snodo 16, rettangolare 6, rompigetto
+  universale a fascetta 2, assortimenti 3, da precisare 1; aeratori spiralati / con flessibile in «Cannuccia flessibile».
+  Laminar, Spray, Safety, filetto, finitura restano filtri. Tolto `INCERTO` da 6 regole di `famiglie_comuni.py`;
+  `web/categorie.py`: assortimenti e rompigetto universali in Bagno. Modulo `arricchimento/tipi/aeratore.py`, scelte in
+  `proposte_tipi/aeratore.md`; 0 articoli cambiati fuori dalla madre, secondo giro «Nessuno spostamento»,
+  `prova_ricerca.py` 60 su 60; riesportati Neoperl, Tirinnanzi, Piana, Ercos, Effebi.
+* Fatto: **«Portagomma» divisa in tipi** (2026-12-07, applicata senza chiedere): 145 portagomma di 7 cataloghi (Effebi 70,
+  Tirinnanzi 40, RM 18) + 21 ANCHE (bocchettoni portagomma e raccordi curvi per pompa Tirinnanzi) in 6 tipi. ETIM tiene i
+  portagomma nel gruppo «Hose couplings» (EG015520, diviso per sistema: DSP, Storz, a punta), che non sono i nostri; i
+  cataloghi li mettono con l'IMPIANTO. Prima l'uso scritto: per gas UNI 7141 / GPL / metano 8, per pompe / tipo Excelsior 13
+  (+4 anche), per scarico e lavatrice 15 (Lira, Geberit; doppi portagomma ABS Tirinnanzi e dado Ghidini gialli), per
+  rubinetti con girello / dado girevole 10 (Effebi K002 Sky / Viva, kit Star, Piana con ghiera); poi filettato maschio /
+  femmina 99 (+17 bocchettoni anche); da precisare 0. Forma, filetto, materiale restano filtri. Modulo
+  `arricchimento/tipi/portagomma.py`, scelte in `proposte_tipi/portagomma.md`; 0 articoli cambiati fuori dalla madre,
+  secondo giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati Effebi, Tirinnanzi, RM, Lira, Piana,
+  Geberit, Ghidini.
+* Fatto: **«Rubinetto di arresto» divisa in tipi** (2026-12-07, applicata senza chiedere): 142 rubinetti di 9 cataloghi
+  (Piana 84, Aquatechnik 31) + le famiglie «Rubinetto per lavatrice» (22) e «Valvola da incasso» (56), che diventano tipi con
+  il loro nome = 212 articoli in 7 tipi (+9 valvole a sfera FlowFit ANCHE da incasso). ETIM ha una classe sola (EC010058
+  «Shut down valve (tap water)», l'angolo e' una caratteristica); Piana e Tirinnanzi dividono per USO. Per USO / posa scritta:
+  sottolavabo / squadretta 68 (TECEone «valvole angolari» in giallo), combinato sottolavabo e lavatrice 14 (anche «Rubinetto
+  per lavatrice»), per lavatrice 22, per cassetta WC / orinatoio 23, da incasso 70 (Fusio-Technik «incasso» portati dentro),
+  per tubazioni 20 (Safety-Plus senza «incasso» scritto, Giacomini H173B, Neoperl gas, Tirinnanzi per contatori), da
+  precisare 3 (ricambi Geberit, anche cassetta WC). Tolto `INCERTO` dalla regola Effebi Star 1722..C3; `web/categorie.py`:
+  sottolavabo, combinato e cassetta WC anche in Bagno. «Rubinetto di intercettazione» (24, mescolata) resta fuori, da
+  guardare. Modulo `arricchimento/tipi/rubinetto_arresto.py`, scelte in `proposte_tipi/rubinetto_arresto.md`; 0 articoli
+  cambiati fuori dalla madre, secondo giro «Nessuno spostamento», `prova_ricerca.py` 60 su 60; riesportati Piana,
+  Aquatechnik, Tirinnanzi, Geberit, Bampi, Tece, Effebi, Giacomini, Neoperl, Teco.
+* Fatto: **«Defangatore» divisa in tipi** (2026-12-07, applicata senza chiedere): 127 defangatori di 5 cataloghi (Caleffi
+  61, Euroacque 40) + i combinati che stavano fuori (Caleffi 5461 «Degasatore-defangatore con magneti», famiglia tolta; 546
+  Discaldirt da «Disaeratore», ora ANCHE lì; Tee Dirtmag per lavaggio, senza famiglia; nuova regola in
+  `famiglie_comuni.py`) = 145 articoli in 6 tipi. ETIM EC010260 «Air-/dirt separator» (tipo aria / impurita' / combinato
+  come caratteristica); Caleffi, Euroacque, Watts dividono per posa e grandezza. Tipi: sottocaldaia / salvaspazio 16
+  («compatto» Watts da solo NON e' sottocaldaia; Caleffi XS in giallo, anche filettato), filettato per impianti 65, per
+  centrale termica (DN50 e oltre) 37 (anche Fusio-Technik Ø90 / Ø125 in PP-R della Serie «centrale termica»),
+  defangatore-degasatore 21, accessori e ricambi 4, da precisare 2 (Euroacque T3 / T4 By-pass). Caleffi 577 «Filtro
+  magnetico XF» lasciato fuori (non si chiama defangatore). Modulo `arricchimento/tipi/defangatore.py`, scelte in
+  `proposte_tipi/defangatore.md`; 0 articoli cambiati fuori dalla madre, secondo giro «Nessuno spostamento»,
+  `prova_ricerca.py` 60 su 60; riesportati Caleffi, Euroacque, Watts, Sentinel, Aquatechnik.
 * **Famiglie fatte e da fare** (divisione in tipi): elenco sempre aggiornato in `proposte_tipi/STATO.md`
-  (`py -3.15 stato_tipi.py`). Al 2026-11-30: 22 fatte (19.284 articoli), 20 da dividere (3.252 articoli: Prolunga,
-  Canotto per scarico, Piletta, Pulsante di scarico WC…), 34 grandi di 1-3 cataloghi da guardare, piccolissime da unire
-  alla fine.
+  (`py -3.15 stato_tipi.py`). Al 2026-12-07: 39 fatte (22.782 articoli), 3 da dividere (
+  Staffa per unità esterna, Pinza / inserto per pressatrice, Chiave), 34 grandi di 1-3 cataloghi da guardare, piccolissime da unire alla fine.
 * Gli altri cataloghi si lavorano uno per volta con la procedura sotto; la lista delle famiglie è condivisa tra cataloghi.
 * Chi consegna un catalogo aggiorna questa lista (nome, data, n. articoli, copertura) nel messaggio di consegna.
 
@@ -602,6 +747,16 @@ invece unite in una famiglia più grande.
   prodotto trovati (un clic restringe) e i filtri. `RICERCA_SEMPLICE=1` torna alla ricerca di prima (`web/ricerca.py`).
 * **Sfoglia per categoria** (`#/famiglie`): macro-categoria (`web/categorie.py`, regole sul NOME della famiglia; una famiglia
   può stare in più macro) → categoria (madre o prima parola) → tipo → articoli con i filtri.
+* **Ricerca nella pagina delle categorie** (2026-12-07): a ogni lettera un menu dei tipi piu' vicini (in `web/index.html`,
+  `vicinanza`/`menuTipi`, senza server: «gom» -> gomiti, «valvola a sfe» -> valvole a sfera). Le parole DOPO il nome del
+  tipo («canotto da 90 geberit»: il nome si ferma alla prima parola con una cifra, `dividiFrase`) le legge
+  `/api/filtri_tipo` (`filtri_tipo` in `web/server.py`): per ogni tipo, negli articoli del tipo, la marca (nome del
+  catalogo) poi misure (come `motore.misure`), numeri da soli (valore scritto o campo «25-30 mm», mai temperatura /
+  compatibilita'), parole (inizio di una parola del valore); ogni parola restringe gli articoli rimasti; se piu' attributi
+  hanno il valore vince quello con piu' articoli (pesi `_PESO_NUMERO`, `_PESO_PAROLA`). Il tipo si apre con i filtri
+  (`f=chiave::valore`, catalogo = la marca); menu e schede dicono quanti articoli restano o «nessuno con «90»». Prima di scegliere il tipo, in cima al
+  menu e sopra le schede, «Ho capito: Attacco 1/2" · Marca Geberit» (le misure scritte come i cataloghi:
+  `motore._etichetta_misura`); la categoria scelta dal menu porta con se' la frase, quindi anche i suoi tipi si aprono filtrati.
 * **Dopo un catalogo nuovo**: `py -3.15 web/categorie.py` (le famiglie rimaste in «Altro»: aggiungere una regola) e
   `py -3.15 prova_raggiungibili.py --catalogo "Nome" --elenco persi.txt` (per ogni articolo: lo trova il codice, il nome, la
   frase «parlata» con le misure scritte in un altro modo, il nomeV1?). Al 2026-11-29 su 44.372 articoli: codice 100%,
@@ -635,7 +790,10 @@ invece unite in una famiglia più grande.
   «Ø5/4"»), «cinque / sei quarti» · pollici misti («pollice e mezzo», «1" e 1/2», «2 pollici e mezzo»; «un metro e mezzo» =
   1500 mm) · due misure con la «x» (3/4x1/2; «1x3/4» = 1" x 3/4"; anche negli ARTICOLI «M10x1/2"F», «Ø3/4"Mx1/2"F»,
   «Ø1/2"mx3/8"f»: prima il pollice dopo la «x» si perdeva, `_PRIMA_POLL`) · maschio/femmina fxf, f-f, f.f., mxf, m-f,
-  m x f, mxm, bimaschio, bifemmina, fem/femm, masc/masch, «1/2 mm» = maschio/maschio · Ø: «fi 20», φ20, «diametro esterno
+  m x f, mxm, bimaschio, bifemmina, fem/femm, masc/masch, «1/2 mm» = maschio/maschio; dal 2026-12-07 (registro) anche
+  staccate e con una lettera sola: «m f», «f f», «m m», «maschio f», «m femmina», «f maschio», «maschio x femmina» = la
+  coppia (`_m_mf`, `_m_mf_staccate` solo nella domanda: negli articoli «m» può essere metri; negli articoli cambiano solo 3
+  testi «femmina x maschio», ora letti come coppia) · Ø: «fi 20», φ20, «diametro esterno
   20», «Ø est. 20» · «16 atm» = bar · numeri a parole da 2 a 999 («curva a novanta gradi», «sedici per due»; non
   un/uno/una, `_numeri_a_parole`) · «mi serve», «cerco», «avete», «c'è» non si cercano (STOP; prima «serve» diventava
   «serie» e «cerco» «cercafughe») · «codice 549922», «cod.», «rif.», «ean» davanti al codice.
@@ -658,7 +816,7 @@ invece unite in una famiglia più grande.
   trequarti, doppia/doppio, masc; le abbreviazioni di 3 lettere rare nei nomi si completano («rac», «rid», «gom», «man»,
   «nip», «rub», «val» = raccordo, riduzione, gomito, manicotto…; prima «rac» diventava «rav»); «cr», «ott», «nich» =
   cromato/cromo, ottone, nichelato.
-  Prove: `py -3.15 prova_lettura.py` (173 modi di scrivere misure e sigle con il risultato atteso, senza database, un
+  Prove: `py -3.15 prova_lettura.py` (183 modi di scrivere misure e sigle con il risultato atteso, senza database, un
   secondo; col motore di prima 61 non andavano) e `prova_ricerca.py` (60 frasi, tutte col tipo giusto; la ricerca semplice
   ne trova 15). La frase «parlata» di `prova_raggiungibili.py` usa anche le grafie nuove (1/2 pp, 5/4, sei quarti, fxf,
   bimaschio, fi 20). Confronto sullo stesso campione (`--campione 6000`, frasi nuove), motore di prima → nuovo: parlato
@@ -668,14 +826,60 @@ invece unite in una famiglia più grande.
   del file JSON (`_da_file`). Prima `alias()` rileggeva tutte le frasi del file (con `misure()`) a ogni parola cercata: con
   la lettura più ricca una ricerca era passata da ~7 a ~47 ms. Dopo una modifica al motore misurare anche il tempo (mediana
   di una ricerca ~6 ms, indice ~20 s all'avvio): `prova_raggiungibili.py` che dura molto più del solito è il segnale.
-* **Registro delle ricerche** (2026-11-30): `web/server.py` scrive ogni ricerca per nome (prima pagina, senza filtri) in
+* **Registro delle ricerche** (2026-11-30, rifatto il 2026-12-07): la PAGINA manda gli eventi a `POST /api/registra`
+  (`registra_evento` in `web/server.py`: solo campi noti, testi corti, al massimo 8 KB) e il server li scrive in
   `log/ricerche.jsonl` (non va su git; niente indirizzi né dati di chi cerca; `RICERCA_REGISTRO=0` lo spegne; oltre 5 MB
-  diventa `.1`). `py -3.15 rivedi_ricerche.py [--da AAAA-MM-GG]` elenca le frasi senza risultati, le parole tolte, quelle
-  corrette e i «forse cercavi»: sono le frasi VERE degli idraulici, da cui prendere sinonimi, nomi alternativi e
-  «conosciute» (e frasi per `prove_ricerca.json`). Sulla VPS il registro è nella cartella del progetto.
+  diventa `.1`; un'istanza di prova scrive in un altro file con `--registro log/ricerche_prova.jsonl`, come fa
+  «db-serio-web-prova» in `.claude/launch.json`: le prove non sporcano il registro vero). Eventi (`REG`, `regRicerca`,
+  `regScelta` in `web/index.html`): «cerca» = una ricerca FINITA (il risultato o il menu resta 2 secondi sullo schermo, o si
+  sceglie qualcosa, o si lascia la pagina; «dove» = menu, cerca, categorie, famiglia; n, np, parole tolte e corrette, «forse
+  cercavi», i primi 3 tipi come sono SULLO SCHERMO; la stessa frase scritta nel menu e poi cercata con Invio si scrive una
+  volta), poi le scelte: «tipo» (con il posto del tipo scelto), «filtro», «apre» (con il posto del prodotto), «tendina»,
+  «sugg» (voce del menu), «forse»; «s» = un numero a caso della scheda del browser (sessionStorage) che lega ricerche e
+  scelte. Fino al 2026-12-07 si scriveva una riga per richiesta, anche a metà parola (righe senza «ev»: valgono come
+  ricerche). `py -3.15 rivedi_ricerche.py [--da AAAA-MM-GG] [--file …]` elenca: frasi senza risultati, parole tolte e
+  corrette, «forse cercavi», frasi che trovano qualcosa ma dopo NESSUNA scelta, frasi RISCRITTE subito dopo (frase -> frase
+  nuova: che parola mancava?), tipo scelto per frase e in che posto era (oltre il 3° = ordine dei tipi da guardare), filtri e
+  tendine usati per tipo, posto degli articoli aperti; le pause mentre si scrive («valvola a» e poi «valvola a sfera») non
+  si contano. Sono le frasi VERE degli idraulici: da qui sinonimi, nomi alternativi, «conosciute», frasi per
+  `prove_ricerca.json`. Sulla VPS il registro è nella cartella del progetto. Il primo giorno ha già mostrato un difetto:
+  «maschio f» / «m f» si leggevano come maschio E femmina (60 valvole invece delle 221 di «mf»): corretto.
+* **Ordine dei tipi trovati** (2026-12-07, `motore.ordina_tipi`: schede «Tipi di prodotto» dei risultati e menu mentre si
+  scrive): prima i tipi la cui TESTA del nome (le parole prima di «per / di / a / con / ( / ,», `parole_testa`) ha la PRIMA
+  parola della frase, in ordine di scrittura (solo parole e nomi alternativi, non misure né numeri); poi quante parole della
+  frase ci sono nel nome del tipo o della madre; poi la famiglia di un nome alternativo, la testa del nome proprio, la testa
+  della madre; in fondo «da precisare», ricambi, accessori, assortimenti; poi quanti articoli FORTI (punteggio vicino al
+  migliore senza il premio del nome corto, `FORTE`), il punteggio migliore, il posto del primo articolo. Prima l'ordine era
+  quello del primo articolo trovato: «bocchettone 3/4» metteva prima la guarnizione per bocchettoni, «piletta» griglie e
+  coperchi, «tee 16» il tee «da precisare». Prova su 5.000 frasi «parlate» di articoli a caso: tipo giusto per primo 65,3% →
+  73,2%, nei primi 3 82,1% → 88,6%, nei primi 8 94,9% → 97,1%; frasi di `prove_ricerca.json` col tipo giusto per primo 58 →
+  60 su 63; ~0,02 ms. L'ordine degli ARTICOLI non è cambiato (nei risultati di «bocchettone 3/4» le guarnizioni vengono
+  ancora prima dei bocchettoni: da guardare con il registro).
+* **Prodotti con le tendine** (richiesta dell'utente, 2026-12-07): gli articoli dello STESSO CATALOGO con lo STESSO nomeV2
+  (senza badare alle maiuscole) sono un prodotto solo; la pagina ne mostra uno per riga/scheda con una tendina per ogni
+  attributo che cambia, e scegliendo un valore passa al codice giusto (le scelte che non esistono con le altre stanno in
+  «Con altre scelte»). Regole in `web/prodotti.py` (`CHIAVE_SQL`/`chiave`, `assi`): le tendine si provano nell'ordine
+  `PRIMA` (gamma, misure, attacco, finitura, colore, materiale…) ed entra solo un attributo che separa ancora varianti
+  (cosi' peso, temperatura del modello e simili restano valori della variante); EAN e peso mai; «Codice» solo se due
+  articoli hanno nome e attributi uguali. La famiglia NON e' nella chiave (dentro una famiglia/ricerca contano solo gli
+  articoli filtrati; tra i tipi di una madre lo stesso nome e' lo stesso prodotto). Al 2026-12-07: 44.372 articoli =
+  13.365 prodotti (9.263 senza varianti, 110 con la tendina «Codice»). `/api/articoli?unisci=1` pagina per prodotti
+  (`totale_p`, `prodotti` = {righe, assi, n, nome}); la pagina li usa sempre, «Articoli» nella barra (`art=1` nell'indirizzo)
+  torna a un codice per riga. Ovunque c'era un numero di articoli c'e' anche quello dei prodotti (`np` in /api/famiglie,
+  macro, madri_p, proposte, faccette «articoli / prodotti», tipi trovati, suggerimenti con `motore.Indice.prodotti`). Se un
+  prodotto mescola cose diverse, il problema e' il nomeV2 (manca un attributo o resta qualcosa nel nome), non la pagina.
+  Lo stesso giorno l'utente ha fatto TOGLIERE dalla pagina del tipo il riquadro «Famiglie raggruppate in questo tipo»
+  (famiglie confluite e gialli): non gli serve. `/api/varianti` resta sul server ma la pagina non lo chiama piu'; i gialli
+  si vedono ancora con `unisci_famiglie.py --prova --dubbi`.
 * Una parola nuova di chi cerca (sinonimo) va in `sinonimi_ricerca.json`; un nome alternativo di una famiglia in
   `alias_famiglie.json`; una parola giusta che i cataloghi non hanno (da non correggere) in «conosciute». Non sono attributi
   (regola 1). Dopo ogni modifica a `web/motore.py`: `prova_lettura.py`, poi `prova_ricerca.py` e `prova_raggiungibili.py`.
+* **Copertine** (richiesta dell'utente, 2026-12-07): ogni tipo, categoria e macro-categoria ha UNA foto, la piu' generale e
+  che rende meglio l'idea, scelta GUARDANDO le foto degli articoli: `copertine.json` (`famiglie`, `categorie`, `macro`;
+  percorsi dentro `foto/`, si corregge a mano). `scegli_copertine.py --fogli CARTELLA` prepara i fogli con le candidate,
+  `--scrivi CARTELLA` scrive le scelte, `--mancanti` elenca i tipi senza. Al 2026-12-07: 919 tipi su 1.057, 18 macro,
+  88 categorie. Dopo un catalogo, una famiglia divisa in tipi o un nome di famiglia cambiato: `--mancanti` e scegliere le
+  nuove (le copertine sono legate al NOME della famiglia). Un tipo senza foto adatta resta con le iniziali.
 
 ## File principali
 

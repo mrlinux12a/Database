@@ -10,13 +10,14 @@ Su un server (VPS) le impostazioni stanno nel file .env (vedi .env.example e REA
   WEB_PORTA=8001
   WEB_UTENTE / WEB_PASSWORD   accesso con nome e password (autenticazione HTTP Basic). Se il sito ascolta fuori da
                               127.0.0.1 la password e' OBBLIGATORIA: senza, il server non parte.
-La pagina e' in sola lettura (solo GET) e non mostra prezzi. /salute risponde "ok" senza password (per i controlli).
+La pagina e' in sola lettura (GET; l'unico POST e' /api/registra, che scrive solo nel registro delle ricerche) e non mostra
+prezzi. /salute risponde "ok" senza password (per i controlli).
 
 Indirizzi
   /                 la pagina
   /api/cataloghi    i cataloghi presenti, ognuno con i suoi numeri (articoli, attributi, famiglie, fonti)
   /api/articoli     ?catalogo=Nome &q=parole &attr=chiave|__nessuno &origine=descrizione|codice|sito|web &famiglia=id
-                    &ordine=codice|nome &pagina=N
+                    &ordine=codice|nome &pagina=N &unisci=1 (un prodotto per riga: articoli con lo stesso nome, web/prodotti.py)
                     &f=chiave::valore   (ripetibile: l'articolo deve avere tutti quei valori di attributo)
   /api/faccette     stessi filtri di /api/articoli + &chiave=attributo: gli attributi che hanno piu' di un valore tra gli articoli
                     filtrati e, per `chiave`, i suoi valori con il numero di articoli
@@ -25,8 +26,10 @@ Indirizzi
   /api/famiglie     ?catalogo=Nome   le famiglie (per le schede della pagina): articoli, cataloghi, attributi che servono a filtrare
   /api/candidati    ?catalogo=Nome   tutti gli attributi candidati, con il nome dell'articolo di esempio
   /api/suggerisci   ?q=parole &catalogo=Nome   per il menu che si apre mentre si scrive: famiglie e articoli piu' pertinenti
+  /api/filtri_tipo ?famiglie=id,id &testo=parole &catalogo=Nome   le parole dopo il nome del tipo come filtri (filtri_tipo)
                     (l'ultima parola puo' essere a meta'), e come e' stata capita la frase
   /foto/<file>      le foto degli articoli (cartella `foto` del progetto o CARTELLA_FOTO; vedi indice_foto)
+  /api/registra     POST, corpo JSON: un evento della pagina per il registro delle ricerche (registra_evento)
 
 Filtri comuni: famiglia=-1 = articoli senza famiglia (con &proposta=Nome: solo quelli della famiglia da approvare «Nome»,
 tabella famiglia_proposta; /api/famiglie le elenca in «proposte»); f=chiave::valore ripetuto con la STESSA chiave = uno qualsiasi di quei valori
@@ -62,6 +65,7 @@ import arricchimento  # noqa: E402,F401  (legge il file .env)
 import ricerca  # noqa: E402  (come si legge la frase di ricerca: alias delle famiglie, misure, plurali)
 import motore  # noqa: E402  (ricerca per nome: indice in memoria, misure in tutte le grafie, ordine per pertinenza)
 import categorie  # noqa: E402  (macro-categorie della ricerca per categorie)
+import prodotti  # noqa: E402  (articoli con lo stesso nome = un prodotto con le tendine degli attributi)
 from arricchimento import ambiguita  # noqa: E402  (ambiguita' tra nome e attributi, famiglia «Ambiguità»)
 INDEX = os.path.join(BASE, "index.html")
 
@@ -223,6 +227,9 @@ def miniatura(percorso, rel, larghezza):
             return dest
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         with Image.open(percorso) as im:
+            if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:      # il trasparente diventa bianco, non nero
+                im = im.convert("RGBA")
+                im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im)
             im = im.convert("RGB")
             im.thumbnail((larghezza, larghezza))
             tmp = dest + ".%d.tmp" % threading.get_ident()
@@ -265,14 +272,24 @@ POOL = None
 CREDENZIALI = None                 # b"utente:password" se l'accesso e' protetto
 
 
+POOL_MAX = 8
+# piu' richieste insieme delle connessioni (si scrive in fretta, la pagina si ricarica): si aspetta una connessione libera
+# invece di fallire con «connection pool exhausted» (2026-12-07: la pagina diceva «Impossibile leggere il database»)
+_POSTI = threading.BoundedSemaphore(POOL_MAX)
+
+
 def con_cursore(funzione):
-    conn = POOL.getconn()
+    _POSTI.acquire()
     try:
-        conn.autocommit = True
-        with conn.cursor() as cur:
-            return funzione(cur)
+        conn = POOL.getconn()
+        try:
+            conn.autocommit = True
+            with conn.cursor() as cur:
+                return funzione(cur)
+        finally:
+            POOL.putconn(conn)
     finally:
-        POOL.putconn(conn)
+        _POSTI.release()
 
 
 _RICHIESTA = threading.local()     # parametri della richiesta in corso che non passano da tutte le funzioni (filtro foto)
@@ -313,34 +330,66 @@ def motore_attivo():
     return ricerca.ATTIVA and motore.INDICE.pronto
 
 
-# ---- registro delle ricerche (2026-11-30) ------------------------------------------------------------------------------
-# Una riga per ogni ricerca per nome (la prima pagina, senza filtri) in log/ricerche.jsonl: la frase, quanti articoli, le
-# parole tolte o corrette, le prime famiglie. Niente indirizzi ne' altri dati di chi cerca. Serve a rivedi_ricerche.py per
-# vedere che cosa scrivono davvero gli idraulici e che cosa non trovano (sinonimi e nomi alternativi da aggiungere).
-# RICERCA_REGISTRO=0 lo spegne; oltre 5 MB il file diventa ricerche.jsonl.1 (si tiene solo il precedente).
-FILE_REGISTRO = os.path.join(os.path.dirname(BASE), "log", "ricerche.jsonl")
+# ---- registro delle ricerche (2026-11-30; dal 2026-12-07 le ricerche FINITE e le scelte) -------------------------------
+# Una riga per evento in log/ricerche.jsonl, mandata dalla pagina (web/index.html, «registro») con POST /api/registra:
+#   cerca    una ricerca FINITA: il risultato e' rimasto sullo schermo 2 secondi, oppure chi cerca ha scelto qualcosa o ha
+#            lasciato la pagina (prima si scriveva ogni richiesta: anche «valv», «valvola a» mentre si scriveva, e ogni
+#            tasto nella pagina delle categorie). Con la frase (q), dove (cerca = pagina dei risultati, categorie = pagina
+#            delle categorie, famiglia = «Cerca in questa famiglia», con tipo), quanti articoli (n) e prodotti (np), le
+#            parole tolte / corrette, il «forse cercavi» (forse), i primi tipi mostrati (fam), il catalogo scelto;
+#   tipo     ha scelto un tipo di prodotto tra quelli trovati (tipo; posto = posizione nella fila, da 1);
+#   filtro   ha scelto un filtro (chiave, valore; tipo = il tipo in cui era, se c'e');
+#   apre     ha aperto un articolo (cod = codice fornitore, catalogo, tipo; posto = posizione del prodotto, da 1);
+#   tendina  ha scelto un valore nella tendina di un prodotto (chiave, valore);
+#   sugg     ha scelto dal menu che si apre mentre si scrive (tipo e posto, oppure cod e catalogo);
+#   forse    ha cliccato «Forse cercavi …» (nuova = la frase proposta).
+# «s» = un numero a caso della scheda del browser (sessionStorage): lega le ricerche e le scelte di una stessa visita.
+# Niente indirizzi, nomi o altri dati di chi cerca. Serve a rivedi_ricerche.py: che cosa scrivono davvero gli idraulici,
+# che cosa non trovano, che cosa scelgono dopo. RICERCA_REGISTRO=0 lo spegne; --registro PERCORSO (o
+# RICERCA_FILE_REGISTRO) scrive altrove (istanza di prova); oltre 5 MB il file diventa ricerche.jsonl.1 (si tiene solo il
+# precedente). Le righe di prima (senza «ev») erano una per richiesta: rivedi_ricerche.py le legge ancora.
+FILE_REGISTRO = os.environ.get("RICERCA_FILE_REGISTRO") or os.path.join(os.path.dirname(BASE), "log", "ricerche.jsonl")
 REGISTRO_ATTIVO = os.environ.get("RICERCA_REGISTRO", "1").strip().lower() not in ("0", "no", "false", "falso")
 _LOCK_REGISTRO = threading.Lock()
+EVENTI = {"cerca", "tipo", "filtro", "apre", "tendina", "sugg", "forse"}
+_CAMPI_TESTO = ("q", "dove", "tipo", "chiave", "valore", "cod", "catalogo", "nuova", "forse")
+_CAMPI_NUMERO = ("n", "np", "posto")
+_CAMPI_ELENCO = ("tolte", "corrette", "fam")
 
 
-def registra_ricerca(q, risposta, famiglia=0):
-    if not REGISTRO_ATTIVO or not (q or "").strip() or not isinstance(risposta, dict):
-        return
+def registra_evento(dati):
+    """Scrive una riga del registro per un evento della pagina (dict): solo i campi noti, accorciati. -> True se scritta."""
+    if not REGISTRO_ATTIVO or not isinstance(dati, dict) or dati.get("ev") not in EVENTI:
+        return False
+    riga = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "ev": dati["ev"]}
+    s = dati.get("s")
+    if isinstance(s, str) and re.fullmatch(r"[a-z0-9]{6,24}", s):
+        riga["s"] = s
+    for k in _CAMPI_TESTO:
+        v = dati.get(k)
+        if isinstance(v, str) and v.strip():
+            riga[k] = v.strip()[:200]
+    for k in _CAMPI_NUMERO:
+        v = dati.get(k)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v < 1e9:
+            riga[k] = int(v)
+    for k in _CAMPI_ELENCO:
+        v = dati.get(k)
+        if isinstance(v, list):
+            riga[k] = [str(x).strip()[:120] for x in v[:5] if isinstance(x, (str, int, float)) and str(x).strip()]
+    if riga["ev"] == "cerca" and "q" not in riga:
+        return False
     try:
-        riga = {"t": time.strftime("%Y-%m-%d %H:%M"), "q": q.strip()[:200], "n": risposta.get("totale", 0),
-                "tolte": risposta.get("tolte", []), "forse": risposta.get("forse", ""),
-                "corrette": [c.get("etichetta", "") for c in risposta.get("capito", []) if c.get("tipo") == "corretta"],
-                "fam": [f.get("nome", "") for f in risposta.get("famiglie_trovate", [])[:3]]}
-        if famiglia:
-            riga["in_famiglia"] = famiglia
         with _LOCK_REGISTRO:
-            os.makedirs(os.path.dirname(FILE_REGISTRO), exist_ok=True)
+            os.makedirs(os.path.dirname(FILE_REGISTRO) or ".", exist_ok=True)
             if os.path.exists(FILE_REGISTRO) and os.path.getsize(FILE_REGISTRO) > 5_000_000:
                 os.replace(FILE_REGISTRO, FILE_REGISTRO + ".1")
             with open(FILE_REGISTRO, "a", encoding="utf-8") as f:
                 f.write(json.dumps(riga, ensure_ascii=False) + "\n")
-    except Exception as e:                       # il registro non deve mai fermare la ricerca
+        return True
+    except Exception as e:                       # il registro non deve mai fermare la pagina
         print("Registro delle ricerche:", repr(e), file=sys.stderr)
+        return False
 
 
 def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="", foto=None):
@@ -438,10 +487,12 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
     return " AND ".join(where) or "TRUE", params
 
 
-def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), verso="asc"):
+def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), verso="asc", unisci=False):
     """Articoli che contengono TUTTE le parole di `q` nel codice fornitore, nel nomeV1, nella descrizione o in un valore
     di attributo (senza badare alle maiuscole); opzionalmente solo quelli che hanno l'attributo `attr` (con quell'origine)
-    e quelli che hanno certi valori di attributo (`filtri`). ordine = codice | nome | a:<chiave attributo>."""
+    e quelli che hanno certi valori di attributo (`filtri`). ordine = codice | nome | a:<chiave attributo>.
+    unisci=True: la pagina conta PRODOTTI (web/prodotti.py) e porta tutte le loro varianti che passano i filtri; `prodotti`
+    = [{chiave, righe (indici in `righe`), n, nome, assi (le tendine)}]. `totale` = articoli, `totale_p` = prodotti."""
     cond, params = condizioni(q, attr, origine, catalogo, famiglia, filtri)
     desc = " DESC" if verso == "desc" else ""
     p_ordine, unione, p_unione = [], "", []
@@ -463,15 +514,30 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
         ordina = "lower(m.cod_fornitore)" + desc + ", m.codice"
 
     def esegui(cur):
-        cur.execute("SELECT count(*) FROM materiale m WHERE " + cond, params)
-        totale = cur.fetchone()[0]
-        pagine = max(1, -(-totale // PER_PAGINA))
-        pag = min(max(1, pagina), pagine)
-        cur.execute("SELECT m.codice, m.cod_fornitore, m.nomev1, m.descrizione, m.nomev2, m.catalogo, f.nome "
-                    "FROM materiale m" + unione + " LEFT JOIN famiglia f ON f.id = m.famiglia_id WHERE " + cond +
-                    " ORDER BY " + ordina + " LIMIT %s OFFSET %s",
-                    p_unione + params + p_ordine + [PER_PAGINA, (pag - 1) * PER_PAGINA])
-        righe = cur.fetchall()
+        cur.execute("SELECT count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m WHERE " + cond, params)
+        totale, totale_p = cur.fetchone()
+        colonne = ("SELECT m.codice, m.cod_fornitore, m.nomev1, m.descrizione, m.nomev2, m.catalogo, f.nome, "
+                   + prodotti.CHIAVE_SQL + " FROM materiale m" + unione + " LEFT JOIN famiglia f ON f.id = m.famiglia_id WHERE ")
+        if unisci:                                      # una riga per PRODOTTO (articoli con lo stesso nome, web/prodotti.py)
+            pagine = max(1, -(-totale_p // PER_PAGINA))
+            pag = min(max(1, pagina), pagine)
+            # i prodotti della pagina, nell'ordine del loro primo articolo, e i loro articoli nell'ordine scelto (una lettura)
+            cur.execute("WITH s AS (SELECT m.codice, " + prodotti.CHIAVE_SQL + " AS pk, row_number() OVER (ORDER BY " + ordina
+                        + ") AS rn FROM materiale m" + unione + " WHERE " + cond + "), p AS (SELECT pk, min(rn) AS mr FROM s "
+                        "GROUP BY pk ORDER BY mr LIMIT %s OFFSET %s) SELECT s.codice FROM s JOIN p USING (pk) ORDER BY p.mr, s.rn",
+                        p_ordine + p_unione + params + [PER_PAGINA, (pag - 1) * PER_PAGINA])
+            codici = [r[0] for r in cur.fetchall()]
+            cur.execute("SELECT m.codice, m.cod_fornitore, m.nomev1, m.descrizione, m.nomev2, m.catalogo, f.nome, "
+                        + prodotti.CHIAVE_SQL + " FROM materiale m LEFT JOIN famiglia f ON f.id = m.famiglia_id "
+                        "WHERE m.codice = ANY(%s)", [codici])
+            per_codice = {r[0]: r for r in cur.fetchall()}
+            righe = [per_codice[c] for c in codici if c in per_codice]
+        else:
+            pagine = max(1, -(-totale // PER_PAGINA))
+            pag = min(max(1, pagina), pagine)
+            cur.execute(colonne + cond + " ORDER BY " + ordina + " LIMIT %s OFFSET %s",
+                        p_unione + params + p_ordine + [PER_PAGINA, (pag - 1) * PER_PAGINA])
+            righe = cur.fetchall()
         attributi = {r[0]: [] for r in righe}
         if righe:
             cur.execute("SELECT x.codice, x.chiave, x.valore, x.origine, x.fonte "
@@ -497,21 +563,49 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
         capito = {}
         if con_motore:                                   # come e' stata capita la frase e in quali famiglie sono i risultati
             cond_t, params_t = condizioni(q, "", "", catalogo, 0, (), foto="")
-            cur.execute("SELECT f.id, f.nome, f.madre, count(*), min(rr.pos) FROM materiale m JOIN unnest(%s::text[]) "
+            cur.execute("SELECT f.id, f.nome, f.madre, count(*), min(rr.pos), count(DISTINCT " + prodotti.CHIAVE_SQL + ") "
+                        "FROM materiale m JOIN unnest(%s::text[]) "
                         "WITH ORDINALITY AS rr(c, pos) ON rr.c = m.codice JOIN famiglia f ON f.id = m.famiglia_id WHERE "
-                        + cond_t + " GROUP BY 1, 2, 3 ORDER BY min(rr.pos) LIMIT 14",
-                        [motore.codici_di(risultato)] + params_t)
+                        + cond_t + " GROUP BY 1, 2, 3", [motore.codici_di(risultato)] + params_t)
+            # i tipi nell'ordine del motore (motore.ordina_tipi: prima chi ha in testa al nome la prima parola scritta...)
+            posto = {t["id"]: k for k, t in enumerate(motore.ordina_tipi(risultato, catalogo))}
+            tipi = sorted(cur.fetchall(), key=lambda r: (posto.get(r[0], len(posto)), r[4]))[:14]
             capito = {"capito": [c for c in risultato["condizioni"]], "tolte": risultato["tolte"],
                       "codice": risultato["codice"], "forse": risultato.get("forse", ""),
-                      "famiglie_trovate": [{"id": i, "nome": n, "madre": m, "n": c} for i, n, m, c, _ in cur.fetchall()]}
-        return {"totale": totale, "pagina": pag, "pagine": pagine, "per_pagina": PER_PAGINA, "cartella_foto": nome_cartella_foto(),
-                "n_foto": n_foto, **capito,
-                "righe": [{"codice": codice, "cod": forn, "nome": nome, "nome2": nome2, "descr": descr,
-                           "attr": attributi[codice], "catalogo": cat, "famiglia": fam, "amb": amb.get(codice, []),
-                           "foto": foto_di(cat, forn, codice), "foto_stato": stato_foto(cat, forn, codice)}
-                          for codice, forn, nome, descr, nome2, cat, fam in righe]}
+                      "famiglie_trovate": [{"id": i, "nome": n, "madre": m, "n": c, "np": npr}
+                                           for i, n, m, c, _, npr in tipi]}
+        uscita = [{"codice": codice, "cod": forn, "nome": nome, "nome2": nome2, "descr": descr,
+                   "attr": attributi[codice], "catalogo": cat, "famiglia": fam, "amb": amb.get(codice, []),
+                   "foto": foto_di(cat, forn, codice), "foto_stato": stato_foto(cat, forn, codice)}
+                  for codice, forn, nome, descr, nome2, cat, fam, _ in righe]
+        gruppi = []
+        if unisci:                                       # le varianti di ogni prodotto e le sue tendine
+            ordine_attr = ordine_attributi(cur)
+            per = {}
+            for i, r in enumerate(righe):
+                per.setdefault(r[7], []).append(i)
+            for pk, indici in per.items():
+                varianti = [(uscita[i]["codice"], uscita[i]["cod"], {k: v for k, v, _, _ in uscita[i]["attr"]}) for i in indici]
+                nomi = {(uscita[i]["nome2"] or "") for i in indici}
+                gruppi.append({"chiave": pk, "righe": indici, "n": len(indici),
+                               "nome": uscita[indici[0]]["nome2"] if len(nomi) == 1 else "",
+                               "assi": prodotti.assi(varianti, ordine_attr)})
+        return {"totale": totale, "totale_p": totale_p, "pagina": pag, "pagine": pagine, "per_pagina": PER_PAGINA,
+                "unisci": unisci, "cartella_foto": nome_cartella_foto(), "n_foto": n_foto, **capito,
+                "righe": uscita, "prodotti": gruppi}
 
     return con_cursore(esegui)
+
+
+_ORDINE_ATTR = {}
+
+
+def ordine_attributi(cur):
+    """{chiave: ordine} della tabella attributo (una volta sola)."""
+    if not _ORDINE_ATTR:
+        cur.execute("SELECT chiave, ordine FROM attributo")
+        _ORDINE_ATTR.update(cur.fetchall())
+    return _ORDINE_ATTR
 
 
 def varianti(famiglia, catalogo=""):
@@ -641,33 +735,33 @@ def faccette_tutte(q, attr, origine, catalogo="", famiglia=0, filtri=()):
         cur.execute("SELECT chiave FROM attributo ORDER BY ordine")
         ordine = {c: i for i, (c,) in enumerate(cur.fetchall())}
         cond, params = condizioni(q, attr, origine, catalogo, famiglia, filtri)
-        cur.execute("SELECT count(*) FROM materiale m WHERE " + cond, params)
-        totale = cur.fetchone()[0]
-        cur.execute("SELECT x.chiave, x.valore, min(x.valore_num), count(*) FROM materiale m "
+        cur.execute("SELECT count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m WHERE " + cond, params)
+        totale, totale_p = cur.fetchone()
+        cur.execute("SELECT x.chiave, x.valore, min(x.valore_num), count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m "
                     "JOIN materiale_attributo x ON x.codice = m.codice WHERE " + cond + " GROUP BY 1, 2", params)
         gruppi = {}
-        for chiave, valore, num, n in cur.fetchall():
+        for chiave, valore, num, n, np_ in cur.fetchall():
             if chiave not in filtrate:
-                gruppi.setdefault(chiave, []).append((valore, num, n))
+                gruppi.setdefault(chiave, []).append((valore, num, n, np_))
         for chiave in filtrate:
             cond_k, params_k = condizioni(q, attr, origine, catalogo, famiglia, filtri, escludi=chiave)
-            cur.execute("SELECT x.valore, min(x.valore_num), count(*) FROM materiale m "
+            cur.execute("SELECT x.valore, min(x.valore_num), count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m "
                         "JOIN materiale_attributo x ON x.codice = m.codice WHERE " + cond_k + " AND x.chiave = %s "
                         "GROUP BY 1", params_k + [chiave])
             gruppi[chiave] = cur.fetchall()
         attributi, costanti = [], []
         for chiave, valori in gruppi.items():
             if len(valori) < 2 and chiave not in filtrate:      # un solo valore non distingue niente: e' una
-                costanti.append({"chiave": chiave, "valore": valori[0][0], "n": valori[0][2]})  # caratteristica comune
+                costanti.append({"chiave": chiave, "valore": valori[0][0], "n": valori[0][2], "np": valori[0][3]})  # comune
                 continue
             valori.sort(key=lambda v: (-v[2], v[0]))
             attributi.append({"chiave": chiave, "n_valori": len(valori), "articoli": sum(v[2] for v in valori),
                               "filtrato": chiave in filtrate,
-                              "valori": [{"valore": v, "num": float(num) if num is not None else None, "n": n}
-                                         for v, num, n in valori[:MAX_VALORI_TUTTE]]})
+                              "valori": [{"valore": v, "num": float(num) if num is not None else None, "n": n, "np": np_}
+                                         for v, num, n, np_ in valori[:MAX_VALORI_TUTTE]]})
         attributi.sort(key=lambda a: ordine.get(a["chiave"], 999))
         costanti.sort(key=lambda a: ordine.get(a["chiave"], 999))
-        return {"totale": totale, "attributi": attributi, "costanti": costanti}
+        return {"totale": totale, "totale_p": totale_p, "attributi": attributi, "costanti": costanti}
 
     return con_cursore(esegui)
 
@@ -724,6 +818,30 @@ def nuove_per_famiglia():
     return _NUOVE["per_famiglia"]
 
 
+FILE_COPERTINE = os.path.join(os.path.dirname(BASE), "copertine.json")
+_COPERTINE = {"mt": None, "dati": {}}
+
+
+def copertine():
+    """copertine.json (scegli_copertine.py): la foto che rappresenta ogni famiglia/tipo, e quelle messe a mano per categorie e
+    macro-categorie, come indirizzi /foto/...; un file che manca non si mostra. Si rilegge quando il file cambia."""
+    try:
+        mt = os.path.getmtime(FILE_COPERTINE)
+    except OSError:
+        return {"famiglie": {}, "categorie": {}, "macro": {}}
+    if mt != _COPERTINE["mt"]:
+        try:
+            with open(FILE_COPERTINE, encoding="utf-8") as f:
+                letti = json.load(f)
+        except (OSError, ValueError):
+            letti = {}
+        _COPERTINE.update(mt=mt, dati={
+            parte: {nome: "/foto/" + quote(rel) for nome, rel in (letti.get(parte) or {}).items()
+                    if os.path.exists(os.path.join(CARTELLA_FOTO, rel))}
+            for parte in ("famiglie", "categorie", "macro")})
+    return _COPERTINE["dati"]
+
+
 def elenco_famiglie(catalogo=""):
     """Le famiglie per le schede della pagina: articoli (nel catalogo scelto o in tutti), cataloghi in cui c'e', e gli
     attributi che distinguono i suoi articoli (piu' di un valore), dal piu' diffuso."""
@@ -767,45 +885,58 @@ def elenco_famiglie(catalogo=""):
                                      gialli=gialli.get(f["id"], 0), nuova=nuove.get(f["nome"]),
                                      macro=categorie.macro_di(f["nome"], madre_tutte.get(f["id"]))))
         famiglie.sort(key=lambda f: (-f["n"], f["nome"].lower()))
-        madri, madre_di = {}, {}                # famiglie madre divise in tipi: madre -> articoli DIVERSI (gli «anche» una volta)
+        cop = copertine()
+        for f in famiglie:
+            f["copertina"] = cop["famiglie"].get(f["nome"])
+        madri, madri_p, madre_di = {}, {}, {}   # famiglie madre divise in tipi: madre -> articoli DIVERSI (gli «anche» una volta)
         if ha_madre():
             cur.execute("SELECT id, madre FROM famiglia WHERE madre IS NOT NULL")
             madre_di = dict(cur.fetchall())
             for f in famiglie:
                 f["madre"] = madre_di.get(f["id"])
-        cur.execute("SELECT count(*) FROM materiale m WHERE m.famiglia_id IS NULL" + filtro, p)
-        senza = cur.fetchone()[0]
-        cur.execute("SELECT count(*) FROM materiale m WHERE TRUE" + filtro, p)
-        totale = cur.fetchone()[0]
+        cur.execute("SELECT count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m WHERE m.famiglia_id IS NULL" + filtro, p)
+        senza, senza_p = cur.fetchone()
+        cur.execute("SELECT count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m WHERE TRUE" + filtro, p)
+        totale, totale_p = cur.fetchone()
         proposte = []                           # famiglie da approvare: gli articoli restano senza famiglia
         if ha_proposte():
-            cur.execute("SELECT p.nome, m.catalogo, count(*), min(p.nota), min(p.data) FROM famiglia_proposta p "
+            cur.execute("SELECT p.nome, m.catalogo, count(*), min(p.nota), min(p.data), count(DISTINCT " + prodotti.CHIAVE_SQL + ") "
+                        "FROM famiglia_proposta p "
                         "JOIN materiale m ON m.codice = p.codice WHERE m.famiglia_id IS NULL" + filtro +
                         " GROUP BY 1, 2", p)
             per = {}
-            for nome, cat, n, nota, data in cur.fetchall():
-                x = per.setdefault(nome, {"nome": nome, "n": 0, "cataloghi": {}, "note": [], "data": str(data)})
+            for nome, cat, n, nota, data, np_ in cur.fetchall():
+                x = per.setdefault(nome, {"nome": nome, "n": 0, "np": 0, "cataloghi": {}, "note": [], "data": str(data)})
                 x["n"] += n
+                x["np"] += np_                      # la chiave del prodotto contiene il catalogo: si sommano
                 x["cataloghi"][cat] = n
                 if nota and nota not in x["note"]:
                     x["note"].append(nota)
             proposte = sorted(per.values(), key=lambda x: (-x["n"], x["nome"].lower()))
         # articoli di ogni famiglia (anche quelli che ci stanno ANCHE): servono per contare gli articoli DIVERSI delle madri e
         # delle macro-categorie (in Python: la query unica con OR EXISTS su tipo_incerto impiegava ~5 s)
-        cur.execute("SELECT m.codice, m.famiglia_id FROM materiale m WHERE m.famiglia_id IS NOT NULL" + filtro, p)
-        per_fam = {}
-        for codice, fid in cur.fetchall():
+        cur.execute("SELECT m.codice, m.famiglia_id, " + prodotti.CHIAVE_SQL + " FROM materiale m WHERE m.famiglia_id IS NOT NULL" + filtro, p)
+        per_fam, pk = {}, {}                    # pk: codice -> chiave del prodotto (web/prodotti.py)
+        for codice, fid, chiave in cur.fetchall():
             per_fam.setdefault(fid, []).append(codice)
+            pk[codice] = chiave
         if ha_tipo_incerto():
-            cur.execute("SELECT t.codice, t.famiglia_id FROM tipo_incerto t JOIN materiale m ON m.codice = t.codice "
+            cur.execute("SELECT t.codice, t.famiglia_id, " + prodotti.CHIAVE_SQL + " FROM tipo_incerto t JOIN materiale m ON m.codice = t.codice "
                         "WHERE NOT t.principale" + filtro, p)
-            for codice, fid in cur.fetchall():
+            for codice, fid, chiave in cur.fetchall():
                 per_fam.setdefault(fid, []).append(codice)
+                pk[codice] = chiave
+
+        def n_prodotti(codici):
+            return len({pk[c] for c in codici})
+        for f in famiglie:
+            f["np"] = n_prodotti(per_fam.get(f["id"], ()))
         if madri_di_id := (madre_di if ha_madre() else {}):
             insiemi = {}
             for fid, madre in madri_di_id.items():
                 insiemi.setdefault(madre, set()).update(per_fam.get(fid, ()))
             madri = {m: len(c) for m, c in insiemi.items() if c}
+            madri_p = {m: n_prodotti(c) for m, c in insiemi.items() if c}
         # macro-categorie (web/categorie.py): quante famiglie e articoli in ognuna, nell'ordine della pagina
         conta = {}
         for f in famiglie:
@@ -814,10 +945,13 @@ def elenco_famiglie(catalogo=""):
                 x[0].update(per_fam.get(f["id"], ()))
                 x[1] += 1
         macro = [{"nome": nome, "icona": categorie.ICONE.get(nome, "punto"), "n": len(conta[nome][0]),
-                  "famiglie": conta[nome][1]}
+                  "np": n_prodotti(conta[nome][0]), "famiglie": conta[nome][1]}
                  for nome in [m[0] for m in categorie.MACRO] + [categorie.ALTRO] if nome in conta]
-        return {"catalogo": catalogo, "totale": totale, "senza_famiglia": senza, "famiglie": famiglie, "proposte": proposte,
-                "madri": madri, "macro": macro}
+        for x in macro:                          # copertina: quella scritta, o del suo tipo piu' numeroso che ne ha una
+            x["copertina"] = cop["macro"].get(x["nome"]) or next(
+                (f["copertina"] for f in famiglie if x["nome"] in f["macro"] and f["copertina"]), None)
+        return {"copertine_categorie": cop["categorie"], "catalogo": catalogo, "totale": totale, "totale_p": totale_p, "senza_famiglia": senza, "senza_famiglia_p": senza_p,
+                "famiglie": famiglie, "proposte": proposte, "madri": madri, "madri_p": madri_p, "macro": macro}
 
     return con_cursore(esegui)
 
@@ -830,7 +964,7 @@ def suggerisci(q, catalogo=""):
     r = motore.cerca(q, finale=True)
     ix = r["ix"]
     docs = [(d, s) for d, s in r["docs"] if not catalogo or ix.docs[d][3] == catalogo]
-    fam = motore.famiglie_di({"docs": docs, "ix": ix}, 6)
+    fam = motore.famiglie_di(r, 6, catalogo)
     primi = [ix.docs[d][0] for d, _ in docs[:6]]
 
     def esegui(cur):
@@ -840,6 +974,156 @@ def suggerisci(q, catalogo=""):
         return [per[c] for c in primi if c in per]
     return {"pronto": True, "famiglie": fam, "articoli": con_cursore(esegui), "capito": r["condizioni"], "tolte": r["tolte"],
             "totale": len(docs), "codice": r["codice"], "forse": r.get("forse", "")}
+
+
+# un numero scritto da solo («canotto 90») non e' una temperatura, un peso, una confezione...; con piu' attributi che lo
+# hanno vince quello con piu' articoli, con questi pesi (le misure prima; per le parole colore, finitura, materiale)
+_NUMERO_NO = {"temperatura", "peso", "confezione", "validita_ricambio", "ean", "fluidi", "normativa", "compatibilita"}
+_PESO_NUMERO = {"diametro": 3, "dn": 3, "attacco": 2, "dimensioni": 1.5, "lunghezza": 1.5, "altezza": 1.2, "tipo_base": 0.5}
+_PESO_PAROLA = {"colore": 3, "finitura": 3, "materiale": 3, "tipo_base": 2, "compatibilita": 0.7, "guarnizione": 0.5,
+                "validita_ricambio": 0.3}
+_RX_NUM_SOLO = re.compile(r"(?<![\w.,/])(\d+(?:[.,]\d+)?)(?![\d/]|[.,]\d)")
+
+
+def filtri_tipo(famiglie, testo, catalogo=""):
+    """Ricerca per categoria (2026-12-07, richiesta dell'utente): le parole scritte DOPO il nome del tipo («canotto da 90
+    geberit») diventano filtri della pagina del tipo. Per ogni tipo in `famiglie` (id) si guarda negli articoli del tipo
+    quale attributo ha quel valore: un numero da solo («90») vale per ogni attributo che lo scrive come numero intero o lo
+    comprende in un campo («25-30 mm»), una misura («1/2», «dn 50», «ff») per gli attributi con la stessa misura (come la
+    legge web/motore.py), una parola («cromato», «ottone») per i valori che hanno una parola che comincia cosi'; il nome di
+    un catalogo («geberit») restringe al catalogo. Se piu' attributi hanno il valore vince quello con piu' articoli.
+    -> {"per": {id: {"filtri": [{chiave, valori, testo}], "catalogo", "n", "totale"}}, "parole": [{testo, capita}]}"""
+    ids = [int(x) for x in famiglie if str(x).lstrip("-").isdigit()][:40]
+    if not ids or not (testo or "").strip():
+        return {"per": {}, "parole": []}
+
+    def esegui(cur):
+        incerto = (" OR EXISTS (SELECT 1 FROM tipo_incerto t WHERE t.codice = m.codice AND t.famiglia_id = ANY(%s) "
+                   "AND NOT t.principale)") if ha_tipo_incerto() else ""
+        p = [ids] + ([ids] if incerto else [])
+        cur.execute("SELECT m.codice, m.catalogo, coalesce(m.marca, ''), m.famiglia_id FROM materiale m WHERE (m.famiglia_id = ANY(%s)"
+                    + incerto + ")" + (" AND m.catalogo = %s" if catalogo else ""), p + ([catalogo] if catalogo else []))
+        art = {c: (cat, marca, fid) for c, cat, marca, fid in cur.fetchall()}
+        fam_di = {c: {v[2]} for c, v in art.items()}
+        if incerto:
+            cur.execute("SELECT codice, famiglia_id FROM tipo_incerto WHERE famiglia_id = ANY(%s) AND NOT principale", (ids,))
+            for c, fid in cur.fetchall():
+                if c in fam_di:
+                    fam_di[c].add(fid)
+        cur.execute("SELECT codice, chiave, valore, valore_num FROM materiale_attributo WHERE codice = ANY(%s) AND chiave <> 'ean'",
+                    (list(art),))
+        attr = {}
+        for c, k, v, num in cur.fetchall():
+            attr.setdefault(c, []).append((k, v, num))
+        return art, fam_di, attr
+
+    art, fam_di, attr = con_cursore(esegui)
+
+    # le parole della frase: prima le misure (come le legge il motore, una per genere: «1/2 ff» = 1/2" e femmina/femmina),
+    # poi i numeri da soli e le parole
+    resto, trovate = motore.misure(testo, domanda=True)
+    pezzi = []
+    for scritta, alt in trovate:
+        gruppi = {}
+        for g in alt:
+            gruppi.setdefault(g.partition(":")[0], set()).add(g)
+        for pref, gs in gruppi.items():
+            # scritta come la scrivono i cataloghi («mezzo pollice» -> 1/2", «ff» -> femmina/femmina)
+            t = motore._etichetta_misura(max(gs, key=lambda g: len(g.partition(":")[2])))
+            pezzi.append(("misura", t, gs))
+    for w in re.findall(r"[\w./,\"'-]+", resto):
+        w = w.strip(".,-'")
+        if not w or w == "§" or w in motore.STOP:
+            continue
+        if _RX_NUM_SOLO.fullmatch(w):
+            pezzi.append(("numero", w, float(w.replace(",", "."))))
+        elif len(w) >= 2:
+            pezzi.append(("parola", w, motore.radice(w)))
+
+    cache_g = {}
+
+    def gettoni(k, v, num):
+        g = cache_g.get((k, v))
+        if g is None:
+            g = set(motore._gettoni_attributo(k, v, num))
+            for _, alt in motore.misure(v)[1]:
+                g |= alt
+            cache_g[(k, v)] = g
+        return g
+
+    def combacia(pezzo, k, v, num):
+        tipo, scritta, x = pezzo
+        if tipo == "misura":
+            g = gettoni(k, v, num)
+            due = {y for y in x if y.startswith("sx:") and len(y) == 5}
+            if due:                             # «ff»: femmina/femmina (o «femmina» scritta una volta), non femmina/maschio
+                sx = {y for y in g if y.startswith("sx:")}
+                return bool(due & sx) or (len(sx) == 1 and next(iter(sx))[3] in next(iter(due))[3:] and
+                                          len(set(next(iter(due))[3:])) == 1)
+            return bool(x & g)
+        if tipo == "numero":
+            if k in _NUMERO_NO:
+                return False
+            if any(abs(float(n.replace(",", ".")) - x) < 1e-9 for n in _RX_NUM_SOLO.findall(motore.normalizza(v))):
+                return True
+            return any(lo <= x <= hi for pref, lo, hi in motore._intervalli_attributo(k, v) if pref in ("d", "mm"))
+        return any(t.startswith(x) for t in re.findall(r"[a-zø0-9]+", motore.normalizza(v)))
+
+    # nomi dei cataloghi e delle marche (parole di 3+ lettere) -> catalogo
+    nomi_cat = {}
+    for cat, marca, _ in art.values():
+        for nome in {cat, marca}:
+            for t in re.findall(r"[a-z0-9]+", motore.normalizza(nome)):
+                if len(t) >= 3:
+                    nomi_cat.setdefault(t, set()).add(cat)
+
+    def marca_di(pezzo):
+        if pezzo[0] != "parola" or len(pezzo[2]) < 3 or catalogo:
+            return ""
+        cats = set().union(*[v for t, v in nomi_cat.items() if t.startswith(pezzo[2])] or [set()])
+        return next(iter(cats)) if len(cats) == 1 else ""
+
+    marche = {p[1]: marca_di(p) for p in pezzi}
+    per, capite, chiavi = {}, {}, {}        # chiavi: testo -> {chiave scelta: quanti tipi}
+    for fid in ids:
+        cat_scelto = next((m for m in marche.values() if m), "")
+        if cat_scelto:
+            for t, m in marche.items():
+                if m:
+                    capite[t] = True
+                    chiavi.setdefault(t, {})["catalogo"] = 1
+        corr = {c for c, fs in fam_di.items() if fid in fs and (not cat_scelto or art[c][0] == cat_scelto)}
+        totale = sum(1 for fs in fam_di.values() if fid in fs)
+        filtri, mancano = [], []
+        for pezzo in pezzi:                    # ogni parola restringe gli articoli rimasti (la marca prima di tutto)
+            if marche.get(pezzo[1]):
+                continue
+            conta = {}                          # chiave -> {valore: articoli}
+            for c in corr:
+                for k, v, num in attr.get(c, ()):
+                    if combacia(pezzo, k, v, num):
+                        conta.setdefault(k, {}).setdefault(v, set()).add(c)
+            if not conta:
+                capite.setdefault(pezzo[1], False)
+                mancano.append(pezzo[1])
+                continue
+            peso = _PESO_NUMERO if pezzo[0] != "parola" else _PESO_PAROLA
+            k = max(conta, key=lambda k: len(set().union(*conta[k].values())) * peso.get(k, 1))
+            filtri.append({"chiave": k, "valori": sorted(conta[k]), "testo": pezzo[1]})
+            corr &= set().union(*conta[k].values())
+            capite[pezzo[1]] = True
+            chiavi.setdefault(pezzo[1], {})[k] = chiavi.get(pezzo[1], {}).get(k, 0) + len(corr)
+        if corr and not mancano:                # nei filtri solo i valori degli articoli rimasti (meno chip sulla pagina)
+            restano = {(k, v) for c in corr for k, v, _ in attr.get(c, ())}
+            for f in filtri:
+                f["valori"] = [v for v in f["valori"] if (f["chiave"], v) in restano] or f["valori"]
+        per[fid] = {"filtri": filtri, "catalogo": cat_scelto, "n": 0 if mancano else len(corr), "totale": totale,
+                    "mancano": mancano}
+    # per ogni parola capita: l'attributo che le e' stato dato nei tipi con piu' articoli (per dire «Attacco 1/2"»)
+    ordine = {p[1]: i for i, p in enumerate(pezzi)}
+    return {"per": per, "parole": [{"testo": t, "capita": ok, "chiave": max(chiavi[t], key=chiavi[t].get) if chiavi.get(t) else "",
+                                    "marca": marche.get(t, ""), "misura": any(p[1] == t and p[0] == "misura" for p in pezzi)}
+                                   for t, ok in sorted(capite.items(), key=lambda x: ordine.get(x[0], 99))]}
 
 
 def elenco_candidati(catalogo=""):
@@ -1021,6 +1305,29 @@ class Handler(BaseHTTPRequestHandler):
             if time.time() - t0 > 2:                     # richieste lente: una riga nel registro (per capire dove)
                 print("Richiesta lenta (%.1f s): %s" % (time.time() - t0, self.path[:160]), flush=True)
 
+    def do_POST(self):
+        """Solo /api/registra: un evento della pagina per il registro delle ricerche (registra_evento)."""
+        if urlparse(self.path).path != "/api/registra":
+            self.invia(404, b"Pagina non trovata", "text/plain; charset=utf-8")
+            return
+        if not self.autorizzato():
+            return
+        try:
+            n = int(self.headers.get("Content-Length") or "0")
+        except ValueError:
+            n = -1
+        if not 0 < n <= 8192:                            # un evento e' qualche centinaio di byte
+            self.invia(400, b"Evento non valido", "text/plain; charset=utf-8")
+            return
+        try:
+            dati = json.loads(self.rfile.read(n).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            dati = None
+        registra_evento(dati)
+        self.send_response(204)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
     def _get(self):
         url = urlparse(self.path)
         if url.path == "/salute":                       # controllo di funzionamento (systemd, monitor): niente dati
@@ -1038,7 +1345,8 @@ class Handler(BaseHTTPRequestHandler):
                 w = 0
             self.invia_foto(unquote(url.path[len("/foto/"):]), w if 100 <= w <= 1200 else 0)
         elif url.path in ("/api/articoli", "/api/attributi", "/api/cataloghi", "/api/info", "/api/faccette",
-                          "/api/famiglie", "/api/candidati", "/api/foto", "/api/varianti", "/api/suggerisci"):
+                          "/api/famiglie", "/api/candidati", "/api/foto", "/api/varianti", "/api/suggerisci",
+                          "/api/filtri_tipo"):
             motore.aggiorna(con_cursore)                 # l'indice della ricerca si rifa' se il database e' cambiato
             args = parse_qs(url.query)
             _RICHIESTA.foto = (args.get("foto") or [""])[0]
@@ -1053,6 +1361,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if url.path == "/api/attributi":
                     self.json(elenco_attributi(arg("catalogo")[:120]))
+                elif url.path == "/api/filtri_tipo":
+                    self.json(filtri_tipo(arg("famiglie").split(","), arg("testo")[:200], arg("catalogo")[:120]))
                 elif url.path == "/api/suggerisci":
                     self.json(suggerisci(arg("q")[:200], arg("catalogo")[:120]))
                 elif url.path == "/api/varianti":
@@ -1092,10 +1402,8 @@ class Handler(BaseHTTPRequestHandler):
                     else:
                         valido = ordine in ("codice", "nome", "rilevanza") or re.fullmatch(r"a:[a-z0-9_]{1,40}", ordine)
                         risposta = cerca(arg("q"), pagina, arg("attr")[:60], origine, ordine if valido else "codice",
-                                         arg("catalogo")[:120], famiglia, filtri, arg("verso"))
-                        if pagina == 1 and not filtri and motore_attivo():
-                            registra_ricerca(arg("q")[:200], risposta, famiglia)
-                        self.json(risposta)
+                                         arg("catalogo")[:120], famiglia, filtri, arg("verso"), arg("unisci") == "1")
+                        self.json(risposta)          # il registro lo scrive la pagina, a ricerca finita (/api/registra)
             except Exception as e:
                 print("Errore database:", repr(e), file=sys.stderr)
                 self.invia(500, b'{"errore": "database non raggiungibile"}', "application/json; charset=utf-8")
@@ -1107,13 +1415,17 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global POOL, CREDENZIALI
+    global POOL, CREDENZIALI, FILE_REGISTRO
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default=os.environ.get("WEB_HOST", "127.0.0.1"),
                     help="0.0.0.0 = raggiungibile da altri computer (serve WEB_PASSWORD)")
     ap.add_argument("--porta", type=int, default=int(os.environ.get("WEB_PORTA", "8001")))
     ap.add_argument("--apri", action="store_true", help="apre il browser")
+    ap.add_argument("--registro", default="", help="file del registro delle ricerche (default log/ricerche.jsonl; per "
+                                                   "un'istanza di prova un altro file, es. log/ricerche_prova.jsonl)")
     a = ap.parse_args()
+    if a.registro:
+        FILE_REGISTRO = os.path.abspath(a.registro)
 
     utente, password = os.environ.get("WEB_UTENTE", "flash"), os.environ.get("WEB_PASSWORD", "")
     if password:
@@ -1123,7 +1435,7 @@ def main():
                  "Metti WEB_UTENTE e WEB_PASSWORD nel file .env (vedi .env.example) e riavvia." % a.host)
 
     try:
-        POOL = ThreadedConnectionPool(1, 8, dbname=os.environ.get("PGDATABASE", "db_serio_finale"),
+        POOL = ThreadedConnectionPool(1, POOL_MAX, dbname=os.environ.get("PGDATABASE", "db_serio_finale"),
                                       host=os.environ.get("PGHOST", "localhost"), port=os.environ.get("PGPORT", "5432"),
                                       user=os.environ.get("PGUSER", "postgres"),
                                       password=os.environ.get("PGPASSWORD") or None)

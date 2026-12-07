@@ -45,6 +45,8 @@ import threading
 import time
 import unicodedata
 
+import prodotti  # chiave del prodotto (articoli con lo stesso nome, web/prodotti.py)
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE_ALIAS = os.path.join(BASE, "alias_famiglie.json")
 FILE_SINONIMI = os.path.join(BASE, "sinonimi_ricerca.json")
@@ -267,7 +269,8 @@ def _sesso(*lati):
 
 # maschio / femmina dopo la misura: 1/2F, 1/2 m, 3/4 ff, 3/4 m/f, 3/4 m-f, 3/4 mxf, 3/4 m.f., 1/2 mm (dopo un pollice
 # «mm» e' maschio/maschio, non millimetri)
-SUFF_SESSO = r'(?:\s*(?P<sx>[mf])(?:\s*[/\-.x]?\s*(?P<sx2>[mf]))?\.?(?=$|[^a-z0-9]|x))?'
+# (non la lettera prima di «maschio» / «femmina»: «3/4 m femmina» e' la coppia, la legge _m_mf)
+SUFF_SESSO = r'(?:\s*(?P<sx>[mf])(?:\s*[/\-.x]?\s*(?P<sx2>[mf]))?\.?(?=$|[^a-z0-9]|x)(?!\s*[/\-x]?\s*(?:maschi|femmin)))?'
 # prima di un pollice: niente cifre o lettere attaccate, ma si' la «x» di una misura doppia (3/4x1/2, Ø22x3/4", M10x1/2",
 # 1/2"Mx3/8"). Prima il pollice dopo la «x» non si leggeva: «riduzione 3/4x1/2» cercava «x1» e 2.
 _PRIMA_POLL = r'(?:(?<![\d./,a-z])|(?<=[\d"mf]x))'
@@ -386,7 +389,10 @@ def _m_vie(m, dom):
     return [{"vie:" + m["n"]}]
 
 
-@_misura(r'\bmaschi[oe]?\s*[/\-]?\s*femmin[ae]\b|\bfemmin[ae]\s*[/\-]?\s*maschi[oe]?\b')
+# anche con una lettera sola e la «x» («maschio f», «m femmina», «f maschio», «maschio x femmina»: registro 2026-12-07,
+# «valvola a sfera mezzo pollice mascio f» cercava maschio E femmina, 60 articoli invece dei 221 di «mf»)
+@_misura(r'\bmaschi[oe]?\s*[/\-x]?\s*(?:femmin[ae]|f)\b|\bfemmin[ae]\s*[/\-x]?\s*(?:maschi[oe]?|m)\b'
+         r'|(?<![a-z0-9])m\s*[/\-x]?\s*femmin[ae]\b|(?<![a-z0-9])f\s*[/\-x]?\s*maschi[oe]?\b')
 def _m_mf(m, dom):
     return [_sesso("m", "f")]
 
@@ -413,6 +419,13 @@ def _m_f(m, dom):
 
 @_misura(r'(?<![a-z0-9])(?P<a>[mf])\s*[/\-.x]\s*(?P<b>[mf])\.?(?![a-z0-9])')      # m/f, f-f, fxf, mxf, m.f.
 def _m_mf_sigla(m, dom):
+    return [_sesso(m["a"], m["b"])]
+
+
+# nella domanda anche staccate da uno spazio: «mezzo pollice m f», «f f», «m m» (dopo un pollice in cifre lo legge gia'
+# SUFF_SESSO; negli articoli no: «m» puo' essere metri)
+@_misura(r'(?<![a-z0-9])(?P<a>[mf])\s+(?P<b>[mf])\.?(?![a-z0-9])', solo_domanda=True)
+def _m_mf_staccate(m, dom):
     return [_sesso(m["a"], m["b"])]
 
 
@@ -523,6 +536,46 @@ def codice_norm(c):
     return re.sub(r"[\s.\-_/]", "", (c or "").lower())
 
 
+_PREP_TESTA = re.compile(r"\s(?:per|di|da|a|al|alla|alle|ai|con|in|del|della|delle|dei|degli|e|su|sul|sulla|tra|fra)\s|[(,]")
+
+
+def parole_testa(nome, prime=False):
+    """Le parole (radici) che dicono CHE COSA e' un tipo di prodotto: quelle prima di «per / di / a / con / (»
+    («Guarnizione per raccordi e bocchettoni» -> guarnizion; «Curva / Gomito a pressare» -> curv, gomit).
+    prime=True: solo la PRIMA parola della testa e di ogni sua alternativa con «/» («Curva / gomito» -> curv, gomit;
+    «Supporto curva 90°» -> support: «curva» c'e' ma non e' il prodotto)."""
+    if not nome:
+        return set()
+    t = _PREP_TESTA.split(" " + normalizza(nome) + " ")[0]
+    if prime:
+        out = set()
+        for parte in t.split("/"):
+            ws = [g for g in parole(misure(parte)[0]) if g not in STOP and not g.startswith("n:")]
+            if ws:
+                out.add(ws[0])
+        return out
+    return {g for g in parole(misure(t)[0]) if g not in STOP and not g.startswith("n:")}
+
+
+def gruppi_nome(nome):
+    """I pezzi del nome di un tipo che chi cerca puo' scrivere, fuori dalle parentesi: [insieme di gettoni]. Le due parole
+    ai lati di « / » sono un pezzo solo (vale l'una o l'altra: «Curva / gomito», «a compressione / meccanico»); una misura
+    del nome («90°», «3 vie») e' un pezzo con i suoi gettoni. Servono a dire quanto il nome di un tipo e' piu' lungo di
+    quello che si e' scritto («vite» -> prima i tipi della madre Vite, poi la Vite prolungata / tronchetto)."""
+    if not nome:
+        return []
+    fuori, _ = _parentesi(nome)
+    out, misure_nome = [], []
+    for k, parte in enumerate(re.split(r"\s*/\s*", normalizza(fuori))):
+        resto, trovate = misure(parte)
+        misure_nome += [set(alt) for _, alt in trovate if alt]
+        ws = [{g} for g in parole(resto) if g not in STOP and not g.startswith("n:")]
+        if k and out and ws:                       # «curva / gomito»: l'ultima parola prima e la prima dopo la «/»
+            out[-1] |= ws.pop(0)
+        out += ws
+    return out + misure_nome
+
+
 # ======================================================================================================================
 # indice
 # ======================================================================================================================
@@ -537,7 +590,13 @@ class Indice:
         self.codici = {}        # codice normalizzato -> [doc]
         self.codici_ord = []    # codici normalizzati ordinati (per i codici scritti a meta')
         self.famiglie = {}      # id -> (nome, madre)
+        self.teste_fam = {}     # id -> (parole (radici) della testa del nome del tipo, della testa della madre) (ordina_tipi)
+        self.prime_fam = {}     # id -> (prima parola della testa del tipo e delle sue alternative con «/», idem della madre)
+        self.gruppi_fam = {}    # id -> (pezzi del nome del tipo, pezzi del nome della madre) (gruppi_nome)
+        self.parole_fam = {}    # id -> tutte le parole (radici) del nome del tipo e della madre
+        self.anche_doc = {}     # doc -> (famiglie in cui l'articolo sta ANCHE, tipo_incerto non principale)
         self.doc_di = {}        # codice -> doc
+        self.prodotti = []      # doc -> chiave del prodotto (catalogo + nomeV2, web/prodotti.py)
         self.costruito = 0.0
         self.durata = 0.0
 
@@ -563,7 +622,7 @@ class Indice:
         gettoni = {}            # gettone -> {doc: peso}
         forme = {}              # radice -> parola intera come e' scritta nei nomi (valvol -> valvola): per dire che cosa si e' capito
         vere = {}               # parole intere dei nomi e dei valori -> quante volte: le parole su cui si corregge chi scrive male
-        docs, codici, doc_di = [], {}, {}
+        docs, codici, doc_di, pk = [], {}, {}, []
         intervalli = {}         # prefisso (d, bar, mbar, t, mm) -> [(lo, hi, doc)]
         cache_testo = {}
 
@@ -596,6 +655,7 @@ class Indice:
             nome_fam, madre = famiglie.get(fid, ("", None))
             ms2, pw2 = analizza(v2)
             docs.append((codice, fid, len([p for p in pw2 if not p.startswith("n:") and p not in STOP]), catalogo))
+            pk.append(prodotti.chiave(catalogo, v2, codice))
             for c in (forn, codice):
                 k = codice_norm(c)
                 if k:
@@ -667,9 +727,18 @@ class Indice:
         self.vere, self.vere_rad = vere, vere_rad
         # intervalli dei valori («25-30 mm» di un collare, «1÷6 bar»): [lo], [(lo, hi, doc)] ordinati per lo
         self.intervalli = {pref: ([x[0] for x in sorted(v)], sorted(v)) for pref, v in intervalli.items()}
+        self.teste_fam = {i: (parole_testa(nome), parole_testa(madre)) for i, (nome, madre) in famiglie.items()}
+        self.prime_fam = {i: (parole_testa(nome, True), parole_testa(madre, True)) for i, (nome, madre) in famiglie.items()}
+        self.gruppi_fam = {i: (gruppi_nome(nome), gruppi_nome(madre)) for i, (nome, madre) in famiglie.items()}
+        self.parole_fam = {i: {g for t in (nome, madre) if t for g in parole(misure(normalizza(t))[0])
+                               if g not in STOP and not g.startswith("n:")} for i, (nome, madre) in famiglie.items()}
+        self.anche_doc = {doc_di[c]: tuple(f for f in fids if famiglie.get(f, ("", None))[0] not in NON_TIPI)
+                          for c, fids in anche.items() if c in doc_di}
+        self.anche_doc = {d: t for d, t in self.anche_doc.items() if t}
         self.docs, self.post, self.vocab, self.cancellazioni = docs, post, vocab, canc
         self.codici, self.codici_ord, self.famiglie, self.doc_di = codici, sorted(codici), famiglie, doc_di
         self.forme = forme
+        self.prodotti = pk
         self.pronto, self.costruito, self.durata = True, time.time(), time.time() - t0
         _CACHE.clear()
 
@@ -940,6 +1009,7 @@ class Condizione:
         self.testo, self.tipo, self.alternative, self.etichetta = testo, tipo, alternative, etichetta
         self.famiglie, self.frase = list(famiglie), list(frase)
         self.n = 0
+        self.pos = 99                  # posizione della parola nella frase (per l'ordine dei tipi: la prima e' il tipo)
 
     def punteggi(self, ix):
         """{doc: punteggio} degli articoli che soddisfano la condizione."""
@@ -1235,10 +1305,12 @@ def capisci(q, ix=None, finale=False):
             testo = " ".join(pezzi[i] for i in idx)
             if len(chiave) == 1:                       # una parola: la famiglia, la parola o i suoi sinonimi
                 alt = [(chiave[0], 1.0)] + [(s, 0.9) for s in sinonimi().get(chiave[0], ())]
-                conds.append(Condizione(testo, "alias", alt, "«" + testo + "» = " + " / ".join(nomi), famiglie=nomi))
+                c = Condizione(testo, "alias", alt, "«" + testo + "» = " + " / ".join(nomi), famiglie=nomi)
             else:
-                conds.append(Condizione(testo, "alias", [], "«" + testo + "» = " + " / ".join(nomi), famiglie=nomi,
-                                        frase=list(chiave)))
+                c = Condizione(testo, "alias", [], "«" + testo + "» = " + " / ".join(nomi), famiglie=nomi,
+                               frase=list(chiave))
+            c.pos = idx[0]
+            conds.append(c)
     for i, tok in enumerate(pezzi):
         if i in usati:
             continue
@@ -1278,11 +1350,13 @@ def capisci(q, ix=None, finale=False):
             # vale come due parole: chi le ha staccate prende la somma delle due (come prima), chi ha la parola unita il doppio
             c = Condizione(scritta, "corretta", [(g, 2 * q) for g, q in alt], scritta + " → " + tok,
                            frase=[(parole(a) or [a])[0], (parole(b) or [b])[0]])
-            c.peso_frase, c.parole_n = 2.0, 2
+            c.peso_frase, c.parole_n, c.pos = 2.0, 2, i
             conds.append(c)
             continue
         if L["unite"]:                      # due parole attaccate: tutte e due
-            conds.append(Condizione(tok, tipo, alt, etich, frase=L["unite"]))
+            c = Condizione(tok, tipo, alt, etich, frase=L["unite"])
+            c.pos = i
+            conds.append(c)
             continue
         pezzi_sigla = [g for g in gs[1:] if g not in STOP and g != "x"] if not principale.isalpha() else []
         if len(pezzi_sigla) > 1:            # sigla o parola col trattino: intera, o tutti i suoi pezzi (sigma20 = sigma e 20)
@@ -1291,6 +1365,7 @@ def capisci(q, ix=None, finale=False):
             c = Condizione(tok, tipo, alt, etich)
         c.riserva = L["riserva"]
         c.parola_giusta = L["corr"][0][1] if L["corr"] else ""
+        c.pos = i
         conds.append(c)
     for scritta, giusta in chiavi_corrette:  # le parole delle misure corrette: si dice anche quelle
         conds.append(Condizione(scritta, "nota", [], scritta + " → " + giusta))
@@ -1416,26 +1491,28 @@ def _cerca(ix, q, finale=False):
             if n_alt >= max(20, 5 * len(acc)):
                 forse = re.sub(r"(?<![a-z0-9])" + re.escape(c.testo) + r"(?![a-z0-9])", c.parola_giusta, normalizza(q), count=1)
                 break
-    # 4. ordine: punteggio + quanto del nome dell'articolo e' coperto dalla frase
+    # 4. ordine (ordina_articoli): prima gli articoli dei tipi che rispondono alla frase come tipo di prodotto, poi chi
+    #    risponde bene nell'ordine dei tipi, poi il punteggio + quanto del nome dell'articolo e' coperto dalla frase.
+    #    Le parole della frase nell'ordine in cui sono scritte, ognuna con i suoi gettoni (e le famiglie, per un nome
+    #    alternativo), e tutti i gettoni della frase (parole e misure): servono anche a ordina_tipi.
+    frase = [({g for g, _ in conds[i].alternative}, set(conds[i].famiglie))
+             for i in sorted(attive, key=lambda i: conds[i].pos)
+             if conds[i].tipo in ("parola", "alias", "completata", "corretta", "sigla")]
+    gettoni = set()
+    for i in attive:
+        gettoni.update(g for g, _ in conds[i].alternative)
+        gettoni.update(conds[i].frase)
     n_parole = sum(getattr(conds[i], "parole_n", 1) for i in attive
                    if conds[i].tipo in ("parola", "alias", "completata", "corretta"))
-    out = []
-    for d, s in acc.items():
-        _, fid, lv2, _ = ix.docs[d]
-        copertura = min(1.0, n_parole / lv2) if lv2 else (1.0 if n_parole == 0 else 0.5)
-        out.append((d, s + 3.0 * copertura))
-    for d, s in per_codice.items():
-        if d not in acc:
-            out.append((d, s))
-        else:
-            out.append((d, s + 200.0))
-    out.sort(key=lambda x: -x[1])
+    out, base = ordina_articoli(ix, acc, per_codice, frase, gettoni, n_parole)
     vista = []
     for i, c in enumerate(conds):
         vista.append({"testo": c.testo, "tipo": c.tipo, "etichetta": c.etichetta, "n": c.n, "tolta": i not in attive})
     for c in note:
         vista.append({"testo": c.testo, "tipo": "corretta", "etichetta": c.etichetta, "n": None, "tolta": False})
-    return {"docs": out, "condizioni": vista, "tolte": tolte, "codice": bool(per_codice) and not acc, "ix": ix, "forse": forse}
+    # per l'ordine dei TIPI (ordina_tipi): il punteggio senza il premio del nome corto (allineato a docs)
+    return {"docs": out, "condizioni": vista, "tolte": tolte, "codice": bool(per_codice) and not acc, "ix": ix, "forse": forse,
+            "base": base, "frase": frase, "gettoni": gettoni}
 
 
 def codici_di(risultato):
@@ -1446,20 +1523,193 @@ def codici_di(risultato):
     return risultato["codici"]
 
 
-def famiglie_di(risultato, quante=8):
-    """Le famiglie (tipi) dei risultati, dalla piu' pertinente: [{id, nome, madre, n}]."""
-    ix = risultato.get("ix") or INDICE
-    per = {}
-    for pos, (d, s) in enumerate(risultato["docs"]):
-        fid = ix.docs[d][1]
-        if fid is None:
+_RESIDUO = re.compile(r"da precisare|ricambi|^accessori|^assortiment|^parte di", re.I)
+FORTE = 2.0                       # un articolo «risponde bene» se il suo punteggio e' al massimo FORTE sotto il migliore
+NESSUNA = 6                       # «come» di un tipo che non ha in testa al nome nessuna parola della frase
+
+
+def rango_tipo(ix, fid, frase, gettoni=()):
+    """Quanto il NOME di un tipo risponde alla frase come tipo di prodotto (piu' piccolo = meglio), per l'ordine dei tipi
+    (ordina_tipi) e degli articoli (ordina_articoli): (testa, -coperte, come, residuo, extra).
+      testa    la prima parola scritta (in ordine di scrittura) che c'e' in testa al nome del tipo o della madre (prima di
+               «per / di / a / con / (»), o che e' un nome alternativo della famiglia; len(frase) se nessuna: «guarnizione
+               per bocchettone» -> prima le guarnizioni, poi i bocchettoni; «bocchettone 3/4» non mette in cima
+               «Guarnizione per raccordi e bocchettoni» ne' «Dado per bocchettone»;
+      coperte  quante parole della frase ci sono nel nome del tipo o della madre: «valvola a sfera» -> Valvola a sfera …
+               prima di Valvola di ritegno (che ha «a sfera» solo nel nome degli articoli);
+      come     0 nome alternativo della famiglia («miscelatore» = Valvola miscelatrice); 1 e' la PRIMA parola del nome del
+               tipo (o di una sua alternativa con «/»: «Curva / gomito»); 2 e' in testa al nome ma non per prima («curva»
+               in «Supporto curva 90°»); 3 e 4 lo stesso, ma solo nel nome della madre («pulsante scarico wc»: Pulsante per
+               cassetta… prima di Comando di scarico WC a distanza, tipo della madre Pulsante di scarico WC); NESSUNA;
+      residuo  1 per i tipi «da precisare», i ricambi, gli accessori, gli assortimenti (dopo gli altri);
+      extra    quanti pezzi del nome del tipo, o della madre se ne ha meno (gruppi_nome), la frase NON dice (parole e misure):
+               «vite» -> prima i tipi della madre Vite, poi Vite prolungata / tronchetto e Vite per piletta; «flangia» ->
+               prima Flangia, poi Flangia per piletta; «raccordo meccanico» -> prima Raccordo meccanico."""
+    n = len(frase)
+    nome, madre = ix.famiglie.get(fid, ("", None)) if fid is not None else ("", None)
+    if not nome or nome in NON_TIPI:
+        return (n, 0, NESSUNA, 0, 0)
+    propria, della_madre = getattr(ix, "teste_fam", {}).get(fid, (set(), set()))
+    prima, prima_madre = getattr(ix, "prime_fam", {}).get(fid, (set(), set()))
+    tutte = getattr(ix, "parole_fam", {}).get(fid, set())
+    testa, coperte, come, del_nome = n, 0, NESSUNA, False
+    for r, (gs, fams) in enumerate(frase):
+        in_fam = bool(fams) and (nome in fams or madre in fams)
+        del_nome |= in_fam
+        if in_fam or gs & tutte:
+            coperte += 1
+        if testa == n:
+            c = (0 if in_fam else 1 if gs & prima else 2 if gs & propria else 3 if gs & prima_madre
+                 else 4 if gs & della_madre else NESSUNA)
+            if c < NESSUNA:
+                testa, come = r, c
+    extra = 0
+    if testa < n and not del_nome:
+        gruppi = [gr for gr in getattr(ix, "gruppi_fam", {}).get(fid, ((), ())) if gr]
+        if gruppi:
+            extra = min(sum(1 for g in gr if not g & gettoni) for gr in gruppi)
+    return (testa, -coperte, come, 1 if _RESIDUO.search(nome) else 0, extra)
+
+
+def ordina_articoli(ix, acc, per_codice, frase, gettoni, n_parole):
+    """L'ordine degli ARTICOLI trovati (2026-12-07; prima contava solo il punteggio, e «bocchettone 3/4» metteva in cima le
+    guarnizioni «per raccordi e bocchettoni», «doccetta» i flessibili per doccetta, «vite» le viti prolungate).
+      1. il tipo dell'articolo (o un tipo in cui sta ANCHE) come risponde alla frase: rango_tipo, lo stesso dei tipi in cima
+         alla pagina (prima i tipi con in testa al nome la prima parola scritta, ...);
+      2. tra gli articoli con lo stesso rango, prima quelli che rispondono bene (punteggio senza il premio del nome corto
+         entro FORTE dal migliore), raccolti per tipo nell'ordine dei tipi (prima il tipo con piu' articoli che rispondono
+         bene): «valvola a sfera 1/2» -> le valvole a sfera filettate, poi quelle per gas, ...;
+      3. dentro il tipo il punteggio: dove sono le parole (nome del tipo, nomeV2, nomeV1, attributi, descrizione) + il
+         premio del nome corto (quanto del nomeV2 dice la frase: «Bocchettone» prima di «Bocchettone curvo»);
+      4. chi risponde meno bene: per punteggio, poi per tipo.
+    Un codice scritto a meta' resta in cima. -> ([(doc, valore)] dal primo, array dei punteggi senza premio). Il valore
+    scende di 1 a ogni chiave diversa: due articoli hanno lo stesso valore solo se sono alla pari (prova_raggiungibili.py
+    conta cosi' le posizioni)."""
+    ranghi = {}
+
+    def rango(fid):
+        r = ranghi.get(fid)
+        if r is None:
+            r = ranghi[fid] = rango_tipo(ix, fid, frase, gettoni)
+        return r
+
+    anche = getattr(ix, "anche_doc", {})
+    righe = []                                      # (rango, tipo, doc, punteggio con il premio del nome corto, senza)
+    da_anche = set()                                # articoli messi nel tipo in cui stanno ANCHE: dopo quelli sicuri
+    for d, s in acc.items():
+        if d in per_codice:
             continue
-        e = per.setdefault(fid, [0, 0.0, pos])
+        _, fid, lv2, _ = ix.docs[d]
+        copertura = min(1.0, n_parole / lv2) if lv2 else (1.0 if n_parole == 0 else 0.5)
+        r, t = rango(fid), fid
+        for f2 in anche.get(d, ()):                 # un tipo in cui sta ANCHE puo' rispondere meglio
+            r2 = rango(f2)
+            if r2 < r:
+                r, t = r2, f2
+        if t != fid:
+            da_anche.add(d)
+        righe.append((r, t, d, s + 3.0 * copertura, s))
+    migliore = {}                                   # rango -> miglior punteggio senza premio
+    for r, t, d, p, s in righe:
+        if s > migliore.get(r, -1.0):
+            migliore[r] = s
+    stat = {}                                       # tipo -> [rango, articoli che rispondono bene, miglior s, miglior p]
+    for r, t, d, p, s in righe:
+        e = stat.get(t)
+        if e is None:
+            e = stat[t] = [r, 0, s, p]
+        if s >= migliore[r] - FORTE:
+            e[1] += 1
+        if s > e[2]:
+            e[2] = s
+        if p > e[3]:
+            e[3] = p
+    posto = {t: k for k, t in enumerate(sorted(stat, key=lambda t: (stat[t][0], -stat[t][1], -stat[t][2], -stat[t][3],
+                                                                    -1 if t is None else t)))}
+    chiave = {}
+    for r, t, d, p, s in righe:
+        debole = s < migliore[r] - FORTE
+        k = posto[t]
+        chiave[d] = (r, debole, 0 if debole else k, d in da_anche, -p, k)
+    ordinati = sorted(chiave, key=lambda d: (chiave[d], d))
+    out, base = [], array.array("f")
+    n = float(len(ordinati) + 1)
+    # un codice scritto a meta': in cima (una volta sola: prima l'articolo trovato anche dalle parole compariva due volte)
+    for d in sorted(per_codice, key=lambda d: (-(per_codice[d] + (200.0 if d in acc else 0.0)), d)):
+        v = per_codice[d] + (200.0 if d in acc else 0.0)
+        out.append((d, n + v))
+        base.append(v)
+    valore, prec = n, None
+    for d in ordinati:
+        k = chiave[d]
+        if k != prec:
+            valore -= 1.0
+            prec = k
+        out.append((d, valore))
+        base.append(acc[d])
+    return out, base
+
+
+def ordina_tipi(risultato, catalogo=""):
+    """I tipi (famiglie) dei risultati nell'ordine in cui mostrarli: [{id, n, np}] (2026-12-07; prima l'ordine era quello
+    del primo articolo, e vinceva il tipo con l'articolo dal nome piu' corto, spesso un «… da precisare»).
+      1. come il nome del tipo risponde alla frase (rango_tipo: prima parola scritta in testa al nome, parole della frase nel
+         nome, prima parola del nome o solo in testa, nome alternativo, «da precisare» / ricambi dopo, pezzi del nome
+         che la frase non dice);
+      2. chi ha piu' articoli che rispondono quasi come il migliore dello stesso rango (punteggio senza il premio del nome
+         corto, entro FORTE);
+      3. il miglior articolo del tipo, poi la posizione del primo articolo.
+    Un codice, o un risultato senza la frase letta: come prima (la posizione del primo articolo). `catalogo`: solo gli
+    articoli di quel catalogo (la pagina filtrata per catalogo)."""
+    cache = risultato.setdefault("_tipi", {})
+    if catalogo in cache:
+        return cache[catalogo]
+    ix = risultato.get("ix") or INDICE
+    base, frase = risultato.get("base"), risultato.get("frase")
+    sel = []
+    for pos, (d, s) in enumerate(risultato["docs"]):
+        _, fid, _, cat = ix.docs[d]
+        if fid is None or catalogo and cat != catalogo:
+            continue
+        sel.append((fid, base[pos] if base is not None else s, pos, d))
+    con_frase = frase is not None and not risultato.get("codice")
+    rango = {}
+    if con_frase:
+        gettoni = risultato.get("gettoni", set())
+        rango = {fid: rango_tipo(ix, fid, frase, gettoni) for fid in {x[0] for x in sel}}
+    soglia = {}                                        # rango -> miglior punteggio - FORTE (senza la frase: uno solo)
+    for fid, b, _, _ in sel:
+        r = rango.get(fid)
+        if b - FORTE > soglia.get(r, -1e9):
+            soglia[r] = b - FORTE
+    per = {}                                           # id -> [articoli, miglior punteggio, prima posizione, prodotti, forti]
+    for fid, b, pos, d in sel:
+        e = per.get(fid)
+        if e is None:
+            e = per[fid] = [0, b, pos, set(), 0]
         e[0] += 1
-        e[1] += s
-    elenco = sorted(per.items(), key=lambda x: (x[1][2], -x[1][0]))[:quante]
-    return [{"id": fid, "nome": ix.famiglie.get(fid, ("", None))[0], "madre": ix.famiglie.get(fid, ("", None))[1], "n": e[0]}
-            for fid, e in elenco]
+        if b > e[1]:
+            e[1] = b
+        if ix.prodotti:
+            e[3].add(ix.prodotti[d])
+        if b >= soglia[rango.get(fid)]:
+            e[4] += 1
+    if not con_frase:
+        chiave = lambda fid: (per[fid][2], -per[fid][0])                     # noqa: E731
+    else:
+        def chiave(fid):
+            e = per[fid]
+            return rango[fid] + (-e[4], -e[1], e[2])
+    out = [{"id": fid, "n": per[fid][0], "np": len(per[fid][3]) or per[fid][0]} for fid in sorted(per, key=chiave)]
+    cache[catalogo] = out
+    return out
+
+
+def famiglie_di(risultato, quante=8, catalogo=""):
+    """Le famiglie (tipi) dei risultati, dalla piu' pertinente (ordina_tipi): [{id, nome, madre, n, np}]."""
+    ix = risultato.get("ix") or INDICE
+    return [dict(t, nome=ix.famiglie.get(t["id"], ("", None))[0], madre=ix.famiglie.get(t["id"], ("", None))[1])
+            for t in ordina_tipi(risultato, catalogo)[:quante]]
 
 
 def suggerimenti(q, quanti=8):

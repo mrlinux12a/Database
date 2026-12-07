@@ -41,3 +41,12 @@ RECUPERO DEI SENZA FOTO (2026-11-30): da 16.486 a 13.385 articoli senza foto.
                                  le voci che c'erano, nome_unico (WordPress ripete 1-1.jpg in mesi diversi: prima davano
                                  la foto sbagliata).
 Ognuno rilanciato non riscarica le foto gia' prese e riscrive senza_foto.txt con il motivo.
+
+
+FOTO SBAGLIATE TOLTE (2026-12-07)
+---------------------------------
+618 abbinamenti tolti dalle mappa.json (foto di un altro pezzo: ricambi con la foto della macchina, tappi con quella del
+manicotto, tubi CSST con la valigetta degli attrezzi...). Elenco in foto/foto_tolte.csv (per rimetterne uno: ricopiare la
+voce nella mappa.json del catalogo; il file e' ancora in _file/). Rilanciando uno script di scarico (scarica_foto.py,
+fonti/foto_*.py) le voci tolte possono tornare: controllare con foto_tolte.csv.
+Controllate solo le immagini date ad articoli di tipo diverso (prima parola del nomeV2).

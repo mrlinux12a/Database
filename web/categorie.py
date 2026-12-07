@@ -20,7 +20,7 @@ MACRO = [
         r"^(curva|gomito|tee|manicotto|riduzione|nipplo|bocchettone|portagomma|barilotto|controdado|calotta$|ogiva|pezzo folle|"
         r"cartella / bocchello|corpo raccordo|innesto|boccola a pressare|anello / bussola|bussola con ghiera|sorpasso|stacco|"
         r"attacco a sella|attacco rapido|spina filettata|cappuccio$|anima di rinforzo|compensatore di dilatazione|kit eccentrico|"
-        r"raccordo|vite prolungata|tronchetto$|giunto$|giunto antivibrante|giunto estensibile|adattatore$|codolo$|ghiera$|"
+        r"raccordo|vite prolungata|tronchetto$|giunto(?! per canalina)|adattatore$|codolo$|ghiera$|"
         r"dado$|dado per bocchettone|flangia(?! per (collare|piletta))|set collegamento|kit raccordi|presa acqua)",
         r"^tappo (filettato|a pressare|a saldare|in pe|in pp-r|a compressione|a innesto|\(giunzione|di prova|copriforo|per collettore|per radiatore)",
     ]),
@@ -53,6 +53,9 @@ MACRO = [
         r"ricevitore|sonda|accessorio per (attuatore|circolatore)|gruppo termostatizzabile|kit valvola|regolatore di tiraggio)",
         r"^(nipplo|tappo) per radiatore", r"^guarnizione per radiatori",
         r"^manometro per riscaldamento|^termomanometro$",                     # tipi di Manometro (2026-11-30)
+        r"^termometro (per impianti termici|a contatto|per fumi|industriale)",  # tipi di Termometro (2026-12-06)
+        r"^prolunga per valvole e raccordi di radiatori",                     # tipo di Prolunga (2026-12-07)
+        r"^vitone per (valvole di radiatori|collettori)",                     # tipi di Vitone (2026-12-07)
     ]),
     ("Scarico", "freccia_giu", [
         r"^(sifone|piletta(?! per valvola di scarico wc)|braga|pozzetto|canotto per scarico|prolunga per scarico|"
@@ -74,9 +77,10 @@ MACRO = [
         r"flessibile per cassetta wc|guarnizione per cassette)",
     ]),
     ("Bagno e rubinetteria sanitaria", "etichetta", [
-        r"^(miscelatore (lavabo|bidet|doccia|vasca|lavello)|rubinetto (di erogazione|elettronico|per lavatrice|per sistemi "
+        r"^(miscelatore (lavabo|bidet|doccia|vasca|lavello)|rubinetto di arresto (sottolavabo|combinato|per cassetta)|"
+        r"rubinetto (di erogazione|elettronico|per lavatrice|per sistemi "
         r"sottolavello)|doccetta|soffione|braccio doccia|colonna doccia|asta doccia|kit doccia|supporto per doccetta|"
-        r"flessibile (doccia|di collegamento per acqua)|aeratore|cartuccia per (aeratore|miscelatore)|snodo per aeratore|"
+        r"flessibile (doccia|di collegamento per acqua)|aeratore|assortimento di aeratori|rompigetto universale|cartuccia per (aeratore|miscelatore)|snodo per aeratore|"
         r"rompigetto|vitone|prolunga per vitone|beccuccio|canna per rubinetto|leva / maniglia per miscelatore|maniglia|manopola|"
         r"volantino|corpo (incasso|rubinetto)|parte esterna per miscelatore|prolunga per miscelatore|deviatore per miscelatore|"
         r"curvetta sottolavabo|presa acqua|rosone|cappuccio con rosone|canotto$|canotto - innesto|piatto doccia|box doccia|"
@@ -107,6 +111,7 @@ MACRO = [
         r"raccordo per fastpipe|utensile per raccordi fastpipe|box copricaldaia|collettore / derivazione per gas)",
         r"impianti frigoriferi|scarico condensa",
         r"per canaline e tubi del condizionamento|per tubi rame del condizionamento",   # tipi di Rosone / Tubo isolante
+        r"^termometro digitale|^termoigrometro$",                              # strumenti del condizionamento
     ]),
     ("Canne fumarie e fumi", "freccia_su", [
         r"canna fumaria|tubi fumo|condotto fumi|^prelievo fumi|^regolatore di tiraggio|^coppella isolante|^passaggio a tetto|"

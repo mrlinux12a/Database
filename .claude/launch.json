@@ -10,7 +10,7 @@
     {
       "name": "db-serio-web-prova",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["-3.15", "web/server.py", "--porta", "8011"],
+      "runtimeArgs": ["-3.15", "web/server.py", "--porta", "8011", "--registro", "log/ricerche_prova.jsonl"],
       "port": 8011
     }
   ]
