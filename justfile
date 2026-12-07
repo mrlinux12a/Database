@@ -2,10 +2,27 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
 vps := "root@2.29.58.69"
 remote-dir := "/var/www/Database"
+servizio := "db-serio-web"
 
 default:
     @just --list
 
-upload-foto:
-    cmd /c 'tar -cf - -C "C:\Users\SAMSUNG\lavoro\flash_express\db_serio" foto | ssh {{vps}} "tar --skip-old-files -xvf - -C {{remote-dir}}"'
+# Tutto quello che git non porta sulla VPS: database e foto
+upload: upload-db upload-foto
 
+# Copia del database locale (quello del .env) in db.dump, che non va su git
+export-db:
+    py -3.15 -c "import arricchimento, subprocess; subprocess.run(['pg_dump', '-Fc', '-f', 'db.dump'], check=True)"
+
+# Sostituisce il database della VPS con quello locale e riavvia la pagina (quello di prima resta in /root)
+upload-db: export-db
+    scp db.dump {{vps}}:/tmp/db_serio.dump
+    cmd /c 'ssh {{vps}} "bash -s -- {{remote-dir}} /tmp/db_serio.dump {{servizio}}" < deploy\ripristina_db.sh'
+
+# Manda le foto fuori da git che sulla VPS mancano o sono cambiate («just upload-foto --prova» le conta soltanto)
+upload-foto *opzioni:
+    py -3.15 deploy/carica_foto.py {{vps}} {{remote-dir}} {{opzioni}}
+
+# Solo le foto di ogni famiglia, categoria e macro-categoria (copertine.json, che arriva con git)
+upload-copertine *opzioni:
+    py -3.15 deploy/carica_foto.py {{vps}} {{remote-dir}} --copertine {{opzioni}}

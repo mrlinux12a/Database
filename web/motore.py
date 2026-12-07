@@ -1526,6 +1526,23 @@ def codici_di(risultato):
 _RESIDUO = re.compile(r"da precisare|ricambi|^accessori|^assortiment|^parte di", re.I)
 FORTE = 2.0                       # un articolo «risponde bene» se il suo punteggio e' al massimo FORTE sotto il migliore
 NESSUNA = 6                       # «come» di un tipo che non ha in testa al nome nessuna parola della frase
+# parole che dicono la CATEGORIA, non il tipo: «raccordo curvo» e' una curva, «raccordo a T» un tee, «raccordo a gomito» un
+# gomito. Se la frase ha anche una parola che e' la prima del nome di un tipo trovato, per il tipo conta quella.
+GENERICHE = {"raccord"}
+
+
+def frase_per_testa(ix, frase, fids):
+    """La frase nell'ordine con cui si cerca la parola in testa al nome dei tipi (rango_tipo): come e' scritta, ma le parole
+    GENERICHE («raccordo») dopo le altre, se un'altra parola e' la prima del nome di uno dei tipi `fids` (o della madre)."""
+    if not any(gs & GENERICHE for gs, _ in frase):
+        return frase
+    prime = set()
+    for fid in fids:
+        for p in getattr(ix, "prime_fam", {}).get(fid, ()):
+            prime |= p
+    if not any(gs & prime for gs, _ in frase if not gs & GENERICHE):
+        return frase
+    return [x for x in frase if not x[0] & GENERICHE] + [x for x in frase if x[0] & GENERICHE]
 
 
 def rango_tipo(ix, fid, frase, gettoni=()):
@@ -1586,6 +1603,12 @@ def ordina_articoli(ix, acc, per_codice, frase, gettoni, n_parole):
     scende di 1 a ogni chiave diversa: due articoli hanno lo stesso valore solo se sono alla pari (prova_raggiungibili.py
     conta cosi' le posizioni)."""
     ranghi = {}
+    anche = getattr(ix, "anche_doc", {})
+    if frase and any(gs & GENERICHE for gs, _ in frase):
+        tutti = {ix.docs[d][1] for d in acc}
+        for d in acc:
+            tutti.update(anche.get(d, ()))
+        frase = frase_per_testa(ix, frase, tutti)
 
     def rango(fid):
         r = ranghi.get(fid)
@@ -1593,7 +1616,6 @@ def ordina_articoli(ix, acc, per_codice, frase, gettoni, n_parole):
             r = ranghi[fid] = rango_tipo(ix, fid, frase, gettoni)
         return r
 
-    anche = getattr(ix, "anche_doc", {})
     righe = []                                      # (rango, tipo, doc, punteggio con il premio del nome corto, senza)
     da_anche = set()                                # articoli messi nel tipo in cui stanno ANCHE: dopo quelli sicuri
     for d, s in acc.items():
@@ -1626,11 +1648,7 @@ def ordina_articoli(ix, acc, per_codice, frase, gettoni, n_parole):
             e[3] = p
     posto = {t: k for k, t in enumerate(sorted(stat, key=lambda t: (stat[t][0], -stat[t][1], -stat[t][2], -stat[t][3],
                                                                     -1 if t is None else t)))}
-    chiave = {}
-    for r, t, d, p, s in righe:
-        debole = s < migliore[r] - FORTE
-        k = posto[t]
-        chiave[d] = (r, debole, 0 if debole else k, d in da_anche, -p, k)
+    chiave = {d: (r, -p, posto[t], d in da_anche) for r, t, d, p, s in righe}
     ordinati = sorted(chiave, key=lambda d: (chiave[d], d))
     out, base = [], array.array("f")
     n = float(len(ordinati) + 1)
