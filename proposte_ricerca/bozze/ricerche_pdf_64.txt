@@ -1,0 +1,426 @@
+
+=== ricerche del PDF con il motore di oggi
+indice in 18.3 s
+
+> gomito 1/2 ff   n=352  64 ms  tolte=[]  capito=['1/2" (o DN15)', 'femmina/femmina', 'gomito']
+   tipi: Curva / gomito a pressare | Gomito a muro / con placca di fissaggio | Curva / gomito filettato
+   - [Curva / gomito a pressare] Gomito 90° femmina/femmina Ø15x1/2"F a pressare in acciaio inox AISI 3
+   - [Curva / gomito a pressare] Gomito 90° femmina/femmina Ø18x1/2"F a pressare in acciaio inox AISI 3
+   - [Curva / gomito a pressare] Gomito 90° femmina/femmina Ø22x1/2"F a pressare in acciaio inox AISI 3
+   - [Curva / gomito a pressare] Gomito 90° femmina/femmina Ø28x1/2"F a pressare in acciaio inox AISI 3
+
+> gomito 1 zincato   n=276  16 ms  tolte=[]  capito=['gomito', '1 (Ø, DN, pollici, mm…)', 'zincato']
+   tipi: Curva / gomito filettato | Curva / gomito a pressare | Curva per canali dell'aria / VMC
+   - [Curva / gomito filettato] Gomito 45° in ghisa zincata Ø1" maschio/femmina, figura 121
+   - [Curva / gomito filettato] Curva a 90° in ghisa zincata Ø1" maschio/femmina, figura 1
+   - [Curva / gomito filettato] Curva a 90° in ghisa zincata Ø1" femmina/femmina, figura 2
+   - [Curva / gomito filettato] Curva a 45° in ghisa zincata Ø1" maschio/femmina, figura 40
+
+> valvola sfera 1 leva   n=447  15 ms  tolte=[]  capito=['valvola', 'sfera', '1 (Ø, DN, pollici, mm…)', 'leva']
+   tipi: Valvola a sfera filettata | Valvola a sfera per gas | Valvola a sfera a pressare
+   - [Valvola a sfera filettata] Valvola a sfera Ballstop ottone cromo Ø1"F/F leva, serie 3230
+   - [Valvola a sfera filettata] Valvola a sfera Ø1" femmina/femmina con leva in alluminio, Aster 0801
+   - [Valvola a sfera filettata] Valvola a sfera Ø1" maschio/femmina con leva in alluminio, Aster 0802
+   - [Valvola a sfera filettata] Valvola a sfera Ø1" femmina/femmina con leva in alluminio, Total 0101
+
+> gomito 90 ff 3/4 zincato   n=12  13 ms  tolte=[]  capito=['3/4" (o DN20)', 'femmina/femmina', 'gomito', '90 (Ø, DN, pollici, mm…)', 'zincato']
+   tipi: Curva / gomito filettato | Curva / gomito a pressare
+   - [Curva / gomito filettato] Curva a 90° in ghisa zincata Ø3/4" femmina/femmina, figura 2
+   - [Curva / gomito filettato] Curva a 90° in ghisa zincata Ø3/4" maschio/femmina, figura 1
+   - [Curva / gomito filettato] Curva a 90° in ghisa zincata Ø3/4" maschio/femmina, figura 1A
+   - [Curva / gomito a pressare] Gomito misto 90° femmina/femmina Ø22x3/4"F a pressare, Steelpres 398
+
+> tee 3/4 zincato   n=44  9 ms  tolte=[]  capito=['3/4" (o DN20)', 'tee', 'zincato']
+   tipi: Tee filettato | Tee a pressare | Raccordo di distribuzione
+   - [Tee filettato] Tee in ghisa zincata femmina Ø3/4"x3/8"x3/4", figura 130R
+   - [Tee filettato] Tee in ghisa zincata femmina Ø3/4"x1/2"x3/4", figura 130R
+   - [Tee filettato] Tee in ghisa zincata femmina Ø1"x3/4"x3/4", figura 130R
+   - [Tee filettato] Tee in ghisa zincata femmina Ø1"x1"x3/4", figura 130R
+
+> manicotto ridotto 1 3/4   n=221  6 ms  tolte=['1 3/4']  capito=['1.3/4"', 'manicotto', 'ridotto']
+   tipi: Manicotto filettato | Manicotto a compressione / meccanico | Manicotto a pressare
+   - [Manicotto filettato] Manicotto ridotto in acciaio zincato Ø1/4"x3/8" maschio/femmina lunghe
+   - [Manicotto filettato] Manicotto ridotto in ghisa zincata Ø1"x3/4" femmina/femmina, figura 24
+   - [Manicotto filettato] Manicotto ridotto in ghisa zincata Ø3/4"x3/8" maschio/femmina, figura 
+   - [Manicotto filettato] Manicotto ridotto in ghisa zincata Ø1.1/4"x1/2" maschio/femmina, figur
+
+> riduzione mf 1 3/4   n=673  11 ms  tolte=['1 3/4']  capito=['1.3/4"', 'maschio/femmina', 'riduzione']
+   tipi: Riduzione filettata | Riduzione a pressare | Riduzione per canna fumaria
+   - [Riduzione filettata] Riduzione ottone cromato Ø1.1/4"x1" maschio/femmina
+   - [Riduzione filettata] Riduzione in acciaio zincato Ø3/4"x1/4" maschio/femmina, articolo 241-
+   - [Riduzione filettata] Riduzione maschio/femmina Ø3/4"Mx3/8"F in acciaio inox AISI 316, artic
+   - [Riduzione filettata] Riduzione maschio/femmina Ø3/4"Mx1/2"F in acciaio inox AISI 316, artic
+
+> bussola 3/4 1/2   n=1  8 ms  tolte=['3/4']  capito=['3/4" (o DN20)', '1/2" (o DN15)', 'bussola']
+   tipi: Chiave
+   - [Chiave] Chiave per valvola di carico, attacco per bussole da 1/4" o 1/2"
+
+> bussola 1 1/2   n=49  4 ms  tolte=['1 1/2']  capito=['1.1/2" (o DN40)', 'bussola']
+   tipi: Bussola con ghiera | Anello / bussola per raccordo a compressione | Tassello a rete
+   - [Bussola con ghiera] Bussola con ghiera Ø16x2, Tof Multipinza KU04
+   - [Bussola con ghiera] Bussola con ghiera Ø20x2, Tof Multipinza KU04
+   - [Bussola con ghiera] Bussola con ghiera Ø26x3, Tof Multipinza KU04
+   - [Bussola con ghiera] Bussola con ghiera Ø32x3, Tof Multipinza KU04
+
+> riduzione 1/2 3/4   n=20  5 ms  tolte=[]  capito=['1/2" (o DN15)', '3/4" (o DN20)', 'riduzione']
+   tipi: Riduzione filettata | Ghiera | Torretta per saldatrice
+   - [Riduzione filettata] Riduzione maschio/femmina Ø3/4"Mx1/2"F in acciaio inox AISI 316, artic
+   - [Riduzione filettata] Riduzione in ghisa zincata Ø3/4"x1/2" maschio/femmina, figura 241
+   - [Riduzione filettata] Riduzione in acciaio zincato Ø3/4"x1/2" maschio/femmina, articolo 241-
+   - [Riduzione filettata] Riduzione cromata Ø1/2"x3/4" maschio/femmina
+
+> riduzione 3/4 1/2   n=20  5 ms  tolte=[]  capito=['3/4" (o DN20)', '1/2" (o DN15)', 'riduzione']
+   tipi: Riduzione filettata | Ghiera | Torretta per saldatrice
+   - [Riduzione filettata] Riduzione maschio/femmina Ø3/4"Mx1/2"F in acciaio inox AISI 316, artic
+   - [Riduzione filettata] Riduzione in ghisa zincata Ø3/4"x1/2" maschio/femmina, figura 241
+   - [Riduzione filettata] Riduzione in acciaio zincato Ø3/4"x1/2" maschio/femmina, articolo 241-
+   - [Riduzione filettata] Riduzione cromata Ø1/2"x3/4" maschio/femmina
+
+> te 1/2   n=2  2 ms  tolte=[]  capito=['1/2" (o DN15)', 'te']
+   tipi: Guarnizione per raccordi e bocchettoni
+   - [Guarnizione per raccordi e bocchet] Guarnizione per raccordi Ø1/2" senza amianto, confezione da 10 pezzi
+   - [Guarnizione per raccordi e bocchet] Guarnizione per bocchettoni Ø1/2" senza amianto, confezione da 10 pezz
+
+> raccordo a L 1/2   n=1697  15 ms  tolte=[]  capito=['1/2" (o DN15)', 'raccordo']
+   tipi: Raccordo diritto a compressione / meccanico | Raccordo diritto a pressare | Raccordo eccentrico
+   - [Raccordo diritto a compressione / ] Raccordo maschio Ø20x1/2", serie Uno
+   - [Raccordo diritto a compressione / ] Raccordo maschio Ø25x1/2", serie Uno
+   - [Raccordo diritto a compressione / ] Raccordo maschio in polipropilene Ø20x1/2"
+   - [Raccordo diritto a compressione / ] Raccordo femmina in polipropilene Ø20x1/2"
+
+> gomito 20 multistrato   n=81  10 ms  tolte=['gomito']  capito=['gomito', '20 (Ø, DN, pollici, mm…)', 'multistrato']
+   tipi: Tubo multistrato | Tubo per gas | Raccordo adattatore a compressione / meccanico
+   - [Tubo multistrato] Multi-Calor tubo Ø20 mm PN10 barra da 4 m bianco
+   - [Tubo multistrato] Multi-Calor tubo Ø20 mm PN10 rotolo da 100 m bianco
+   - [Tubo multistrato] Multi-Calor Isoline tubo Ø20 mm rotolo da 25 m verde
+   - [Tubo multistrato] Tubo multistrato in PE-RT/Al/PE-RT Ø20, rotolo da 100 m, TECElogo
+
+> curva 90 multistrato 26   n=12  9 ms  tolte=['multistrato']  capito=['curva', '90 (Ø, DN, pollici, mm…)', 'multistrato', '26 (Ø, DN, pollici, mm…)']
+   tipi: Curva / gomito a pressare | Curva / gomito a saldare o brasare (acciaio, rame) | Curva / gomito (giunzione da precisare)
+   - [Curva / gomito a pressare] Raccordo curvo 90° Ø26x3, modello RM122-G
+   - [Curva / gomito a pressare] Raccordo curvo 90° maschio Ø3/4"Mx26/3, modello RM127-G
+   - [Curva / gomito a pressare] Raccordo curvo 90° femmina Ø3/4"Fx26/3, modello RM129-G
+   - [Curva / gomito (giunzione da preci] Safety-Plus gomito 90° maschio con girello femmina Ø26x26 mm
+
+> tee 16 multistrato   n=87  6 ms  tolte=['tee']  capito=['tee', '16 (Ø, DN, pollici, mm…)', 'multistrato']
+   tipi: Tubo multistrato | Calibratore | Tubo per gas
+   - [Tubo multistrato] Multi-Calor tubo Ø16 mm PN10 rotolo da 100 m bianco
+   - [Tubo multistrato] Multi-Calor tubo Ø16 mm PN10 barra da 4 m bianco
+   - [Tubo multistrato] Tubo multistrato in PE-RT/Al/PE-RT Ø16, barra da 5 m, TECElogo
+   - [Tubo multistrato] Tubo multistrato in PE-RT/Al/PE-RT Ø16, rotolo da 100 m, TECElogo
+
+> tee 20x16x20   n=364  10 ms  tolte=[]  capito=['tee', '20 (Ø, DN, pollici, mm…)', '16 (Ø, DN, pollici, mm…)', '20 (Ø, DN, pollici, mm…)']
+   tipi: Tee a pressare | Tee a compressione / meccanico | Tee a innesto rapido
+   - [Tee a compressione / meccanico] Tee 90° in polipropilene Ø20x20x20
+   - [Tee a compressione / meccanico] Tee 90° Ø20, serie Uno
+   - [Tee in PE a elettrofusione / testa] Tee 90° in polietilene a elettrofusione Ø20x20x20
+   - [Tee a compressione / meccanico] Tee ridotto in polipropilene Ø20x16x20, Ecofit-Irrifit
+
+> tee pressare 20   n=540  5 ms  tolte=[]  capito=['tee', 'pressare', '20 (Ø, DN, pollici, mm…)']
+   tipi: Tee a pressare | Tee (giunzione da precisare)
+   - [Tee a pressare] Raccordo tee femmina Ø20/2x3/4"Gx20/2 ottone a pressare, Tof-Multipinz
+   - [Tee a pressare] Raccordo a T, Ø20x1/2"Fx20, bronzo al silicio, TECEflex
+   - [Tee a pressare] Raccordo tee maschio Ø1/2"Mx20/2 ottone, modello R29RM
+   - [Tee a pressare] Raccordo tee femmina Ø1/2"Fx20/2, modello RM154
+
+> manicotto pressare 20   n=557  6 ms  tolte=[]  capito=['manicotto', 'pressare', '20 (Ø, DN, pollici, mm…)']
+   tipi: Manicotto a pressare | Manicotto flangiato | Curva / gomito a pressare
+   - [Manicotto a pressare] Innesto Ø20x20, ottone standard, TECEflex
+   - [Manicotto a pressare] Innesto Ø20x20, PPSU, TECEflex
+   - [Manicotto a pressare] Giunto scorrevole Ø20 SiBr, FlowFit
+   - [Manicotto a pressare] Raccordo di riparazione Ø20x2, modello RM176
+
+> tappo pressare 16   n=52  5 ms  tolte=[]  capito=['tappo', 'pressare', '16 (Ø, DN, pollici, mm…)']
+   tipi: Tappo a pressare | Tappo di prova / collaudo impianti | Tappo (giunzione da precisare)
+   - [Tappo a pressare] Cappucci terminali, PPSU, Ø16, TECEflex
+   - [Tappo a pressare] Cappucci terminali, ottone standard, Ø16, TECEflex
+   - [Tappo a pressare] Tappo di chiusura Ø16 bronzo, FlowFit
+   - [Tappo a pressare] Raccordo diritto tappo Ø16/2 ottone a pressare, Tof-Multipinza U17
+
+> riduzione pressare 20 16   n=107  10 ms  tolte=[]  capito=['riduzione', 'pressare', '20 (Ø, DN, pollici, mm…)', '16 (Ø, DN, pollici, mm…)']
+   tipi: Riduzione a pressare
+   - [Riduzione a pressare] Innesto ridotto Ø20x16, ottone standard, TECEflex
+   - [Riduzione a pressare] Innesto ridotto Ø20x16, PPSU, TECEflex
+   - [Riduzione a pressare] Riduzione tubo-tubo Ø20x16 PPSU, FlowFit
+   - [Riduzione a pressare] Riduzione maschio/femmina Ø18x15 a pressare in acciaio inox AISI 316L,
+
+> raccordo pressare 16x2   n=229  9 ms  tolte=[]  capito=['raccordo', 'pressare', '16 (Ø, DN, pollici, mm…)', '2 (Ø, DN, pollici, mm…)']
+   tipi: Raccordo a pressare | Raccordo diritto a pressare | Raccordo diritto (giunzione da precisare)
+   - [Raccordo a pressare] Raccordo a pressare per Ivar Multi Press Ø16x2, Fastec
+   - [Raccordo a pressare] Raccordo F13 a pressare per Valsir Pexal Brass Ø16x2, Fastec
+   - [Raccordo a pressare] Raccordo F13 a pressare per Safety Aquatechnik Ø16x2, Fastec
+   - [Raccordo a pressare] Raccordo F13 a pressare per Tiemme 1650 Ø16x2, Fastec
+
+> tee 20x2   n=118  4 ms  tolte=[]  capito=['tee', '20 (Ø, DN, pollici, mm…)', '2 (Ø, DN, pollici, mm…)']
+   tipi: Tee a pressare | Tee a innesto rapido | Tee a compressione / meccanico
+   - [Tee a pressare] Raccordo tee femmina Ø20/2x3/4"Gx20/2 ottone a pressare, Tof-Multipinz
+   - [Tee a pressare] Raccordo tee femmina Ø20/2x1/2"Gx20/2 ottone a pressare, Tof-Multipinz
+   - [Tee a pressare] Raccordo tee intermedio Ø20/2, modello RM150
+   - [Tee a pressare] Raccordo tee intermedio Ø20/2 ottone a pressare, Tof-Multipinza U31
+
+> gomito placca 16x2 1/2   n=47  5 ms  tolte=['2 1/2']  capito=['2.1/2" (o DN65)', 'gomito', 'placca', '16 (Ø, DN, pollici, mm…)']
+   tipi: Gomito a muro / con placca di fissaggio
+   - [Gomito a muro / con placca di fiss] Terminale a parete Ø16x1/2"F, ottone standard, TECElogo-push
+   - [Gomito a muro / con placca di fiss] Safety-Plus gomito femmina con staffa Ø1/2"Fx16 mm PPSU
+   - [Gomito a muro / con placca di fiss] Terminale a parete, ottone standard, Ø16x1/2"F, TECEflex
+   - [Gomito a muro / con placca di fiss] Gomito 90° con flangia Ø16x3/8" lunghezza 3,6 cm bronzo, FlowFit
+
+> raccordo th 16   n=2566  27 ms  tolte=['th']  capito=['raccordo', 'th', '16 (Ø, DN, pollici, mm…)']
+   tipi: Raccordo diritto a compressione / meccanico | Raccordo di transizione | Raccordo diritto a pressare
+   - [Raccordo diritto a compressione / ] Raccordo maschio in polipropilene Ø16x1/2"
+   - [Raccordo diritto a compressione / ] Raccordo femmina in polipropilene Ø16x1/2"
+   - [Raccordo diritto a compressione / ] Raccordo femmina in polipropilene Ø16x1/2", Ecofit
+   - [Raccordo diritto a compressione / ] Raccordo femmina in polipropilene Ø16x3/4"
+
+> ganascia th 16   n=2  5 ms  tolte=['16']  capito=['ganascia', 'th', '16 (Ø, DN, pollici, mm…)']
+   tipi: Pinza / inserto per pressatrice
+   - [Pinza / inserto per pressatrice] Inserto Ø75 mm th per ganascia, modello RP203
+   - [Pinza / inserto per pressatrice] Inserto Ø90 mm th per ganascia, modello RP203
+
+> gomito inox 22   n=46  6 ms  tolte=[]  capito=['gomito', 'inox', '22 (Ø, DN, pollici, mm…)']
+   tipi: Curva / gomito a pressare
+   - [Curva / gomito a pressare] Gomito 90° maschio/femmina Ø22x1/2"M a pressare in acciaio inox AISI 3
+   - [Curva / gomito a pressare] Gomito 90° maschio/femmina Ø22x3/4"M a pressare in acciaio inox AISI 3
+   - [Curva / gomito a pressare] Gomito 90° femmina/femmina Ø22x1/2"F a pressare in acciaio inox AISI 3
+   - [Curva / gomito a pressare] Gomito 90° femmina/femmina Ø22x3/4"F a pressare in acciaio inox AISI 3
+
+> miscelatrice termostatica 1"   n=6  5 ms  tolte=['1"']  capito=['1" (o DN25)', 'miscelatrice', 'termostatica']
+   tipi: Valvola miscelatrice | Cartuccia
+   - [Valvola miscelatrice] Valvola miscelatrice termostatica 25÷50 °C Ø1.1/2"Mx1.1/4"Mx1.1/2"F, s
+   - [Valvola miscelatrice] Valvola miscelatrice termostatica 40÷70 °C Ø1.1/2"Mx1.1/4"Mx1.1/2"F, s
+   - [Valvola miscelatrice] Gruppo valvola miscelatrice termostatica per 182, serie 182
+   - [Valvola miscelatrice] Gruppo valvola miscelatrice termostatica per 172, serie 171
+
+> miscelatore termostatico 1"   n=29  15 ms  tolte=[]  capito=['1" (o DN25)', '«miscelatore» = Valvola miscelatrice', 'termostatico']
+   tipi: Miscelatore termostatico | Miscelatore antilegionella | Regolatore termostatico
+   - [Miscelatore termostatico] Miscelatore termostatico Ø1" 35÷65 °C, serie 5231
+   - [Miscelatore termostatico] Miscelatore termostatico 20÷43 °C Ø1", serie 5202
+   - [Miscelatore termostatico] Miscelatore termostatico regolabile Ø1" 40÷60 °C, serie 520
+   - [Miscelatore termostatico] Miscelatore termostatico DN25 Ø1.1/2"M 30÷65 °C, serie 524
+
+> valvola miscelatrice 1   n=69  15 ms  tolte=[]  capito=['valvola', 'miscelatrice', '1 (Ø, DN, pollici, mm…)']
+   tipi: Valvola miscelatrice | Regolatore climatico | Servocomando
+   - [Valvola miscelatrice] Valvola miscelatrice 3 vie a farfalla Ø1", serie 610
+   - [Valvola miscelatrice] Valvola miscelatrice 3 vie a settore Ø1", serie 612
+   - [Valvola miscelatrice] Valvola miscelatrice 4 vie a farfalla Ø1", serie 611
+   - [Valvola miscelatrice] Valvola miscelatrice 3 vie DN25 attacchi Ø1"F, serie 610
+
+> braga 110   n=96  3 ms  tolte=[]  capito=['braga', '110 (Ø, DN, pollici, mm…)']
+   tipi: Braga | Manicotto per WC | Ispezione per tubo di scarico
+   - [Braga] Braga 45° Ø110x40 mm, Bamplast PP-tech HTEA
+   - [Braga] Braga 45° Ø110x50 mm, Bamplast PP-tech HTEA
+   - [Braga] Braga 67°30' Ø110x50 mm, Bamplast PP-tech HTEA
+   - [Braga] Braga 87°30' Ø110x50 mm, Bamplast PP-tech HTEA
+
+> curva scarico 40   n=141  9 ms  tolte=[]  capito=['curva', 'scarico', '40 (Ø, DN, pollici, mm…)']
+   tipi: Curva di scarico | Canotto curvo / a squadra / eccentrico | Curva tecnica per WC
+   - [Curva di scarico] Curva 15° Ø40 mm, Bamplast PP-tech HTB
+   - [Curva di scarico] Curva 30° Ø40 mm, Bamplast PP-tech HTB
+   - [Curva di scarico] Curva 45° Ø40 mm, Bamplast PP-tech HTB
+   - [Curva di scarico] Curva 67°30' Ø40 mm, Bamplast PP-tech HTB
+
+> tubo scarico 110   n=61  7 ms  tolte=[]  capito=['tubo', 'scarico', '110 (Ø, DN, pollici, mm…)']
+   tipi: Tubo per scarico | Guaina isolante acustica per tubi di scarico | Collare di fissaggio per tubi di scarico e in PE / PVC
+   - [Tubo per scarico] Tubo PE-HD Ø110, barra da 5 m
+   - [Tubo per scarico] Tubo a 1 bicchiere Ø110 mm, lunghezza 150 mm, Bamplast PP-tech HTEM
+   - [Tubo per scarico] Tubo a 1 bicchiere Ø110 mm, lunghezza 250 mm, Bamplast PP-tech HTEM
+   - [Tubo per scarico] Tubo a 1 bicchiere Ø110 mm, lunghezza 500 mm, Bamplast PP-tech HTEM
+
+> galleggiante cassetta   n=158  6 ms  tolte=[]  capito=['galleggiante', 'cassetta']
+   tipi: Galleggiante (boa) di ricambio per cassetta WC | Rubinetto a galleggiante / valvola di riempimento per cassetta WC | Ricambio per rubinetto a galleggiante
+   - [Galleggiante (boa) di ricambio per] Galleggiante para ad innesto
+   - [Galleggiante (boa) di ricambio per] Galleggiante para rossa Ø55 con asta lunghezza 40 cm
+   - [Galleggiante (boa) di ricambio per] Galleggiante con asta 30 cm
+   - [Galleggiante (boa) di ricambio per] Galleggiante para rossa Ø55 con asta lunghezza 45,5 cm
+
+> piatto doccia 80x80   n=60  7 ms  tolte=[]  capito=['piatto', 'doccia', '80 (Ø, DN, pollici, mm…)', '80 (Ø, DN, pollici, mm…)']
+   tipi: Piatto doccia | Kit riparazione piatto doccia | Piletta per doccia / piatto doccia
+   - [Piatto doccia] Piatto doccia 80 x 100 cm, grafite opaco, RocQ
+   - [Piatto doccia] Piatto doccia 80x120, avorio opaco, Stone
+   - [Piatto doccia] Piatto doccia 80x100, avorio opaco, Stone
+   - [Piatto doccia] Piatto doccia 80 x 100 cm, sabbia opaco, Stone
+
+> vaso espansione sanitario 8   n=11  8 ms  tolte=['8']  capito=['vaso', 'espansione', 'sanitario', '8 (Ø, DN, pollici, mm…)']
+   tipi: Vaso di espansione | Mensola per vaso di espansione
+   - [Vaso di espansione] Vaso di espansione 60 l Ø1" per impianti idrosanitari, serie 568
+   - [Vaso di espansione] Vaso di espansione 200 l Ø1.1/4" per impianti idrosanitari, serie 568
+   - [Vaso di espansione] Vaso di espansione 100 l Ø1" per impianti idrosanitari, serie 568
+   - [Vaso di espansione] Vaso di espansione 50 l Ø1" per impianti idrosanitari, serie 568
+
+> vaso autoclave 24 litri   n=22  14 ms  tolte=['24 litri', 'vaso']  capito=['24 l', '«autoclave» = Gruppo di pressurizzazione', 'vaso']
+   tipi: Gruppo di pressurizzazione | Raccordo multivia per autoclave | Pressostato
+   - [Gruppo di pressurizzazione] Gruppo elettronico pressurizzazione 1x208-240 V, Esybox Max 60/120 M
+   - [Gruppo di pressurizzazione] Gruppo elettronico pressurizzazione 3x380-480 V, Esybox Max 60/120 T
+   - [Gruppo di pressurizzazione] Gruppo elettronico pressurizzazione 3x380-480 V, Esybox Max 85/120 T
+   - [Gruppo di pressurizzazione] Gruppo elettronico pressurizzazione 3x380/400 V, Esybox Max 45/120 T
+
+> circolatore 25/60   n=20  9 ms  tolte=['60']  capito=['circolatore', '25 (Ø, DN, pollici, mm…)', '60 (Ø, DN, pollici, mm…)']
+   tipi: Circolatore
+   - [Circolatore] Pompa alta efficienza HE25-55, serie 150
+   - [Circolatore] Ricambio circolatore UPM3 k auto 25-70
+   - [Circolatore] Circolatore elettronico Ø1" 1x230 V, Evosta2 105/130 SOL
+   - [Circolatore] Circolatore elettronico Ø1" 1x230 V, Evosta2 145/130 SOL
+
+> termometro bimetallico   n=1  7 ms  tolte=['termometro']  capito=['termometro', 'bimetallico']
+   tipi: Termostato
+   - [Termostato] Microtermostato bimetallico a contatto 230 V, modello MT VCB
+
+> collettore 1 4 vie   n=1  11 ms  tolte=[]  capito=['4 vie', 'collettore', '1 (Ø, DN, pollici, mm…)']
+   tipi: Collettore con valvole / premontato
+   - [Collettore con valvole / premontat] Collettore universale con valvola di chiusura, Ø1", 4 vie, ottone stan
+
+> collettore riscaldamento 3/4 6 attacchi   n=1  7 ms  tolte=['riscaldamento']  capito=['3/4" (o DN20)', 'collettore', 'riscaldamento', '6 (Ø, DN, pollici, mm…)', 'attacchi']
+   tipi: Collettore con valvole / premontato
+   - [Collettore con valvole / premontat] Collettore premontato Dynamical Ø1" 6 attacchi Ø3/4", serie 665
+
+> jolly 3/8   n=2  1 ms  tolte=[]  capito=['3/8" (o DN10)', 'jolly']
+   tipi: Rubinetto a galleggiante / valvola di riempimento per cassetta WC | Valvola di sfogo aria
+   - [Rubinetto a galleggiante / valvola] Galleggiante "Jolly Bottom" Ø3/8"
+   - [Valvola di sfogo aria] Valvola sfogo aria automatico Jolly Big Ø3/8", articolo 147
+
+> fascetta 1/2   n=9  2 ms  tolte=[]  capito=['1/2" (o DN15)', 'fascetta']
+   tipi: Fascette | Fissatubo
+   - [Fascette] Fascetta acciaio Ø13-23
+   - [Fascette] Fascetta acciaio Ø14-27
+   - [Fascette] Fascetta acciaio Ø21-38
+   - [Fascette] Fascetta acciaio Ø21-44
+
+> collare 1/2   n=119  2 ms  tolte=[]  capito=['1/2" (o DN15)', 'collare']
+   tipi: Collare di fissaggio per tubi (standard) | Collare di fissaggio per tubi di scarico e in PE / PVC | Collare di derivazione / presa a staffa meccanica (tubi PE / PVC)
+   - [Collare di fissaggio per tubi (sta] Collare FRS-L V 1/2, Ø20-24 mm
+   - [Collare di fissaggio per tubi (sta] Collare CPT-M, Ø1/2"
+   - [Collare di fissaggio per tubi (sta] Collare FRSM, Ø1/2", M10/M12
+   - [Collare di fissaggio per tubi (sta] Collare con gomma Ø1/2" in acciaio inox AISI 304, articolo 156/G
+
+> rubinetto sottolavello 1/2   n=11  14 ms  tolte=['1/2']  capito=['1/2" (o DN15)', '«rubinetto» = Valvola a sfera', 'sottolavello']
+   tipi: Rubinetto per sistemi sottolavello | Filtro sottolavello / kit microfiltrazione
+   - [Rubinetto per sistemi sottolavello] Rubinetto in ottone a 5 vie, Elegant5
+   - [Rubinetto per sistemi sottolavello] Rubinetto 3 vie New
+   - [Rubinetto per sistemi sottolavello] Rubinetto 3 vie nero opaco
+   - [Rubinetto per sistemi sottolavello] Rubinetto optional in ottone cromato a 1 via
+
+> canapa   n=0  1 ms  tolte=[]  capito=['canapa']
+   tipi: 
+
+> teflon   n=985  6 ms  tolte=[]  capito=['teflon']
+   tipi: Nastro PTFE | Flessibile di collegamento per acqua (rubinetteria, sanitari) | Guarnizione per valvole e apparecchi
+   - [Nastro PTFE] Nastro PTFE Ø1/2"x10m spessore 0,075 mm, articolo 224
+   - [Nastro PTFE] Nastro PTFE Ø1"x50m spessore 0,075 mm, articolo 224
+   - [Nastro PTFE] Nastro PTFE Ø1/2"x12m spessore 0,075 mm, articolo 224
+   - [Nastro PTFE] Nastro PTFE "Professional" larghezza 3/4", spessore 0,2 mm, rotolo da 
+
+> loctite 55   n=1280  6 ms  tolte=['loctite']  capito=['loctite', '55 (Ø, DN, pollici, mm…)']
+   tipi: Collare di fissaggio per tubi (standard) | Tagliatubi | Pompa in linea
+   - [Collare di fissaggio per tubi (sta] Collare zincato con guarnizione 2 viti M8 Ø50÷55 mm, articolo 846
+   - [Collare di fissaggio per tubi (sta] Collare zincato con guarnizione 1 vite M8 Ø50÷55 mm, articolo 843
+   - [Collare di fissaggio per tubi (sta] Collare FRS, Ø55-61 mm, M8/M10
+   - [Collare di fissaggio per tubi (sta] Collare FRS ZL, Ø55-61 mm, M8/M10
+
+> esbox   n=47  2 ms  tolte=[]  capito=['esbox → esybox']
+   tipi: Accessorio per Esybox | Gruppo di pressurizzazione | Pompa sommersa
+   - [Accessorio per Esybox] Esytank vasca 500lt
+   - [Accessorio per Esybox] Vasca ausiliare per Esytank
+   - [Accessorio per Esybox] Esydock gas base
+   - [Accessorio per Esybox] Esytank 300 vasca 300lt per Esybox
+
+> tubo pe 25 pn16   n=124  11 ms  tolte=['25']  capito=['PN16', 'tubo', 'pe', '25 (Ø, DN, pollici, mm…)']
+   tipi: Collare di derivazione a elettrofusione (tubi PE) | Collare di derivazione / presa a staffa meccanica (tubi PE / PVC)
+   - [Collare di derivazione / presa a s] Collare derivazione ghisa Ø50x1.1/2" per tubo polietilene, Tof/C
+   - [Collare di derivazione / presa a s] Collare derivazione ghisa Ø63x1.1/2" per tubo polietilene, Tof/C
+   - [Collare di derivazione / presa a s] Collare derivazione ghisa Ø90x2" per tubo polietilene, Tof/C
+   - [Collare di derivazione / presa a s] Collare derivazione ghisa Ø125x2" per tubo polietilene, Tof/C
+
+> valvola ritegno molla 3/4   n=17  8 ms  tolte=['molla']  capito=['3/4" (o DN20)', 'valvola', 'ritegno', 'molla']
+   tipi: Valvola di ritegno | Valvola a sfera filettata | Miscelatore termostatico
+   - [Valvola di ritegno] Valvola di ritegno Ø3/4" in acciaio inox AISI 304, articolo 986/304
+   - [Valvola di ritegno] Valvola di ritegno Ø3/4" in acciaio inox AISI 316, articolo 986/316
+   - [Valvola di ritegno] Valvola di ritegno Ø3/4" femmina/femmina, Hexa 2301
+   - [Valvola di ritegno] Valvola di ritegno Ø3/4"Mx3/4"F, serie 3046
+
+> clapet 1/2   n=11  13 ms  tolte=[]  capito=['1/2" (o DN15)', '«clapet» = Valvola di ritegno']
+   tipi: Valvola di ritegno
+   - [Valvola di ritegno] Valvola di ritegno clapet Ø1/2" femmina/femmina, Clapet 2311
+   - [Valvola di ritegno] Valvola di ritegno maschio/femmina Ø1/2"x1/2" 10 bar, modello VR
+   - [Valvola di ritegno] Valvola di ritegno Ø1/2" in acciaio inox AISI 304, articolo 986/304
+   - [Valvola di ritegno] Valvola di ritegno Ø1/2" in acciaio inox AISI 316, articolo 986/316
+
+> giunto dielettrico 3/4   n=81  7 ms  tolte=['dielettrico']  capito=['3/4" (o DN20)', 'giunto', 'dielettrico']
+   tipi: Giunto estensibile | Giunto antivibrante | Giunto universale / antisfilamento (per tubi di vario materiale)
+   - [Giunto antivibrante] Giunto Ø3/4" EPDM, modello ZKT
+   - [Giunto estensibile] Giunto flessibile Ø3/4"Mx3/4"F lunghezza 90÷140 mm, TAM
+   - [Giunto estensibile] Giunto flessibile Ø3/4"Mx3/4"F lunghezza 130÷220 mm, TAM
+   - [Giunto estensibile] Giunto flessibile Ø3/4"Mx3/4"F lunghezza 220÷420 mm, TAM
+
+> binario 27x18   n=75  4 ms  tolte=['binario']  capito=['binario', '27 (Ø, DN, pollici, mm…)', '18 (Ø, DN, pollici, mm…)']
+   tipi: Pinza / inserto per pressatrice | Bicchieratrice | Tagliatubi
+   - [Fascette] Fascetta stringitubo Ø16÷27 mm
+   - [Fascette] Fascetta acciaio Ø14-27
+   - [Fascette] Fascetta acciaio Ø18-32
+   - [Raschiatubo] Spelatubi Ø18-28
+
+> vite prolungata m8   n=507  6 ms  tolte=['m8']  capito=['M8', 'vite', 'prolungata']
+   tipi: Vite prolungata / tronchetto
+   - [Vite prolungata / tronchetto] Vite prolungata zincata Ø2" maschio/maschio lunghezza 500 mm, articolo
+   - [Vite prolungata / tronchetto] Vite prolungata nera Ø1.1/2" maschio/maschio lunghezza 150 mm, articol
+   - [Vite prolungata / tronchetto] Vite prolungata zincata Ø2.1/2" maschio/maschio lunghezza 250 mm, arti
+   - [Vite prolungata / tronchetto] Vite prolungata zincata Ø4" maschio/maschio lunghezza 300 mm, articolo
+
+> tubo flessibile vmc 125   n=61  12 ms  tolte=['125']  capito=['tubo', 'flessibile', 'vmc', '125 (Ø, DN, pollici, mm…)']
+   tipi: Tubo per canali dell'aria / VMC
+   - [Tubo per canali dell'aria / VMC] Tubo flessibile SLIM Ø82
+   - [Tubo per canali dell'aria / VMC] Tubo flessibile PVC Ø508, al metro
+   - [Tubo per canali dell'aria / VMC] Tubo flessibile PVC Ø82
+   - [Tubo per canali dell'aria / VMC] Tubo flessibile PVC Ø102, al metro
+
+> tagliatubi rame   n=51  6 ms  tolte=['rame']  capito=['tagliatubi', 'rame']
+   tipi: Tagliatubi | Cartellatrice | Valigetta
+   - [Tagliatubi] Tagliatubi Ø20÷75 mm
+   - [Tagliatubi] Tagliatubi Ø50÷125 mm
+   - [Tagliatubi] Tagliatubo per tubo in plastica DN32
+   - [Tagliatubi] Tagliatubo per tubo in plastica DN40
+
+> chiave a pappagallo   n=125  3 ms  tolte=['pappagallo']  capito=['chiave', 'pappagallo']
+   tipi: Chiave | Farfalla di manovra | Testa termostatica / comando termostatico
+   - [Chiave] Chiave per TT/M16,5x1 in plastica gialla, Cache
+   - [Chiave] Chiave per TJ/M18,5x1 in plastica verde, Cache
+   - [Chiave] Chiave per JR + Slim Air/M21,5x1 in plastica rossa, Cache
+   - [Chiave] Chiave per regolazione collettori R553-R53, modello R558N
+
+> curva fumi 80 90   n=1  7 ms  tolte=[]  capito=['curva', 'fumi', '80 (Ø, DN, pollici, mm…)', '90 (Ø, DN, pollici, mm…)']
+   tipi: Gomito per canna fumaria
+   - [Gomito per canna fumaria] Gomito a 90° Ø80, serie SP
+
+> tubo canna fumaria 80   n=80  8 ms  tolte=[]  capito=['tubo', 'canna', 'fumaria', '80 (Ø, DN, pollici, mm…)']
+   tipi: Tubo per canna fumaria | Collare di fissaggio per canna fumaria / tubi fumo | Adattatore per canna fumaria
+   - [Tubo per canna fumaria] Elemento diritto 100 mm utili in acciaio inox monoparete Ø80, serie PL
+   - [Tubo per canna fumaria] Elemento diritto 200 mm utili Ø80, serie PL
+   - [Tubo per canna fumaria] Elemento diritto 450 mm utili Ø80, serie PL
+   - [Tubo per canna fumaria] Elemento diritto 950 mm utili Ø80, serie PL
+
+> tubo gas 1/2   n=79  6 ms  tolte=[]  capito=['1/2" (o DN15)', 'tubo', 'gas']
+   tipi: Tubo per gas | Flessibile per gas | Collare di fissaggio per tubi (standard)
+   - [Tubo per gas] Tubo CSST DN15 in acciaio inox AISI 316L con rivestimento LDPE, lunghe
+   - [Tubo per gas] Tubo CSST DN15 in acciaio inox AISI 316L con rivestimento LDPE, lunghe
+   - [Tubo per gas] Tubo CSST DN15 in acciaio inox AISI 316L con rivestimento LDPE, lunghe
+   - [Tubo per gas] Tubo CSST DN15 in acciaio inox AISI 316L con rivestimento LDPE, lunghe
+
+> bocchettone 1 diritto ff   n=90  15 ms  tolte=[]  capito=['femmina/femmina', 'bocchettone', '1 (Ø, DN, pollici, mm…)', 'diritto']
+   tipi: Bocchettone filettato | Bocchettone a saldare o brasare (acciaio, rame) | Bocchettone in PP-R a saldare (polifusione)
+   - [Bocchettone filettato] Bocchettone 3 pezzi diritto Ø1" femmina/femmina in acciaio inox AISI 3
+   - [Bocchettone filettato] Bocchettone diritto Ø1" femmina/femmina sede conica nichelato
+   - [Bocchettone filettato] Bocchettone diritto 3 pezzi con O-ring Ø1" femmina/femmina ottone gial
+   - [Bocchettone filettato] Bocchettone diritto Ø1"M/F, serie 588
+
+> valvola di bilanciamento 1   n=110  11 ms  tolte=[]  capito=['valvola', 'bilanciamento', '1 (Ø, DN, pollici, mm…)']
+   tipi: Valvola di bilanciamento | Valvola di regolazione | Stabilizzatore di portata
+   - [Valvola di bilanciamento] Valvola di bilanciamento Ø1" per 796/7900 3 vie, serie 798
+   - [Valvola di bilanciamento] Valvola di bilanciamento venturi ottone Ø1", serie 130
+   - [Valvola di bilanciamento] Valvola di intercettazione/preregolazione Ø1" coibentato, serie 142
+   - [Valvola di bilanciamento] Valvola di bilanciamento con flussometro Ø1" 10÷40 l/min, serie 132
+
+> raccordo 15 x 1/2 maschio   n=165  20 ms  tolte=[]  capito=['1/2" (o DN15)', 'maschio', 'raccordo', '15 (Ø, DN, pollici, mm…)']
+   tipi: Raccordo diritto a pressare | Raccordo diritto a compressione / meccanico | Raccordo adattatore filettato
+   - [Raccordo diritto a pressare] Raccordo diritto Ø15x1/2" maschio a pressare in cupronichel, Marinepre
+   - [Raccordo diritto a compressione / ] Raccordo diritto maschio cromo con O-ring Ø1/2"x15 per rame, serie 914
+   - [Raccordo diritto a compressione / ] Raccordo diritto maschio con O-ring Ø1/2"x15 per rame, serie 904
+   - [Raccordo adattatore filettato] Dado di connessione Ø15x1/2"M

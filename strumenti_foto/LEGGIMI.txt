@@ -1,0 +1,11 @@
+CERCARE LE FOTO MANCANTI
+========================
+
+1. Estrai lo zip in una cartella.
+2. Apri quella cartella con Claude Code (le istruzioni per Claude sono in CLAUDE.md, le legge da solo).
+   Se usi un altro strumento, digli per prima cosa di leggere CLAUDE.md.
+3. Scrivi per esempio:  "Cerca le foto del catalogo Geberit"
+4. Quando ha finito rimanda indietro il file consegne.zip (lo crea con: python controlla.py --zip).
+
+Serve Python 3 installato. Non servono altri pacchetti.
+RIEPILOGO.csv dice quante foto mancano catalogo per catalogo.

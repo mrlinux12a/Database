@@ -1,0 +1,19 @@
+{
+ "Air Control SRL": "Bocchette, griglie, canali dell'aria.",
+ "Aquatechnik": "Multistrato e PP-R.",
+ "Bampi": "Sito bampi.it (pagine /prodotto/...): non scrive i codici del catalogo, si abbina per nome e misura (media).",
+ "Caleffi": "caleffi.com risponde 403 ai download da script: segna gli indirizzi in da_scaricare.txt, li scarica la persona a mano. Le pagine it-it a volte davano errore: usa le en-int. Serie e varianti hanno foto diverse.",
+ "DAB Pumps": "dabpumps.com non scrive i codici: foto della pagina di gamma solo per pompe / circolatori / motori (solo serie), mai per accessori e ricambi.",
+ "Effebi": "Il sito giusto è effebi.com (effebi.it è una pagina vuota). I codici cominciano con l'«Art.» delle pagine; controlla che la gamma sia quella della pagina.",
+ "Ercos - Ponsi": "ercos.it: il codice cambia scegliendo finitura e misura nella pagina. www.ponsi.it ha il certificato scaduto.",
+ "Euroacque": "euroacque.it.",
+ "Eurotis": "eurotis.it e il catalogo sfogliabile Eurotis 2025 su pinaxo.com.",
+ "Fischer": "fischer.it: il codice senza gli zeri davanti è l'Art.-Nr.",
+ "GBD SPA": "gbd.it: canne fumarie. Ogni pezzo (curva, T, terminale) ha la sua forma: non dare la foto del tubo diritto agli altri.",
+ "Geberit": "catalog.geberit.it: il codice è il numero d'articolo Geberit. Molti mancanti sono ricambi non più nel catalogo.",
+ "Giuseppe Tirinnanzi": "tirinnanzi.com: pagine /prodotto/<EAN>, la colonna ean è compilata quasi sempre. Il «cod.» del sito è il cod_fornitore. Alcune schede sono copiate da altri prodotti: guarda la foto.",
+ "Raccorderie Metalliche": "www.racmet.com ha le pagine di famiglia. catalog.racmet.com vieta la lettura automatica (robots.txt «Disallow: /»): non leggerlo con script.",
+ "Tece": "tece.com/it: non ha pagine per numero d'articolo. Molti mancanti sono ricambi e placche in varie finiture: la finitura nella foto deve essere quella del nome.",
+ "Tecnogas": "tecnogas.net: il codice senza zeri davanti è lo sku.",
+ "Watts": "Nessuna foto finora: watts.eu risponde con la verifica anti-bot di Cloudflare (non aggirarla). Cerca cataloghi di distributori che scrivono il codice Watts, oppure le pagine le apre la persona a mano."
+}

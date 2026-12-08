@@ -33,3 +33,8 @@ Thumbs.db
 foto/*/_file/
 foto/_miniature/
 foto/*/*.jpg
+
+# Pacchetto da mandare a chi cerca le foto (si rigenera con prepara_pacchetto_foto.py) e il suo ritorno
+pacchetto_foto/
+pacchetto_foto.zip
+consegne.zip

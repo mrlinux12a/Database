@@ -735,6 +735,37 @@ invece unite in una famiglia più grande.
 
 ## Le due ricerche della pagina web (dal 2026-11-29)
 
+* **Piano dei lavori della ricerca** (dal 2026-12-08): `proposte_ricerca/PIANO.md` dà l'ordine dei passi perché un
+  idraulico trovi il pezzo dalla pagina Categorie: prova automatica, numeri e slot, filtri e pezzo normale dentro il
+  tipo, parole, dati nuovi per i tipi più cercati… Contiene anche stato, decisioni prese e domande aperte, e le fasi del
+  PDF del 7/12. Si riparte da lì e lo si aggiorna a ogni passo finito. Gli script di prova dell'8/12 sono in
+  `proposte_ricerca/bozze/`.
+* **Prova della pagina Categorie** (passo 1 del piano, 2026-12-08): `py -3.15 prova_categorie.py` (~60 s, non scrive nel
+  database) rifà la strada della pagina per le frasi di `prove_categorie.json` (registro, 8/12, PDF: tipo giusto, misura
+  giusta, pezzo normale) e per un campione di 2.000 prodotti; salva in `proposte_ricerca/prove/` e `--confronta PRIMA DOPO`
+  elenca le frasi migliorate e peggiorate (partenza: `categorie_2026-12-08_partenza.json`). Usa il codice VERO della
+  pagina: legge da `web/index.html` il blocco da «/* ===== FAMIGLIE» a «// == fine della logica delle schede» e lo esegue
+  con node (serve node), poi chiama le funzioni di `web/server.py` direttamente. Quindi la logica delle schede deve restare
+  in quel blocco, in funzioni pure (`schedePerFrase`, `serveCorrezione`, `fraseCorretta`, `dividiFrase`, `vicinanza`): se
+  `vistaFamiglie` cambia come sceglie le schede, il cambio va lì dentro, se no la prova misura un'altra pagina. Dopo ogni
+  cambio della ricerca: prova prima, prova dopo, `--confronta`; nessuna frase deve peggiorare.
+* **Numeri e caselle della pagina Categorie** (passo 2 del piano, 2026-12-08, `filtri_tipo` in `web/server.py`): un numero
+  da solo non è mai pressione, PN, temperatura o filettatura (servono «16 bar», «PN16», «90 °C»); tra gli attributi vince
+  la TENDINA dei prodotti del tipo e la prima casella libera; fino a 180 è l'angolo se nel tipo più nomi hanno «N°»;
+  «16x16x16» / «16 16 16» = valori con tutti 16, «20x16x20» / «80x80» = quei numeri in ordine (×10 se in mm), «20x2» = Ø20;
+  «1 3/4» = 1" e 3/4" se nel tipo ce ne sono più di 1.3/4". La risposta ha anche `altre` (le altre letture, la pagina le
+  mostra «o 16 bar» cliccabili) e `slot` (le caselle: dalle tendine, a mano in `_SLOT_A_MANO`); la pagina chiede
+  `/api/filtri_tipo` appena c'è il tipo, anche senza numeri. I dati dei tipi restano in memoria (`_CACHE_FT`, rifatti
+  quando cambia `firma_liste`).
+* **Dentro il tipo** (passo 3 del piano, 2026-12-08, `web/server.py`): l'ordine di partenza della pagina di un tipo senza
+  frase è `comune` («Più comuni prima», `ordina_comuni`: prima chi non è kit/ricambio/confezione, poi meno parole del nomeV2
+  oltre al nome del tipo e alle parole «normali» — uguale, intermedio, diritto —, poi la stessa forma in più marche, poi più
+  varianti); con una frase resta la pertinenza, altrove il nome. I filtri (`faccette_tutte`): prima le chiavi degli slot
+  (`_chiavi_slot`, `principale`), poi le tendine del tipo, poi gli altri; pressione, temperatura, normativa, peso, EAN in
+  fondo e chiusi (`_FILTRI_IN_FONDO`); in fondo a ogni filtro «non specificato» (valore `""`, `f=chiave::`: articoli senza
+  quel dato, `NON_SPECIFICATO` in `condizioni`); per Ø, attacco e DN i valori fatti dello stesso numero ripetuto sono una
+  voce sola (`valore_unito`: «16 x 16 x 16 mm» = «16 mm», campo `uniti` = i valori scritti da filtrare insieme; anche nei
+  chip, `valoreUnito` in `web/index.html`, e nelle caselle). `prova_categorie.py` misura anche «pezzo giusto nei primi 3».
 * **Cerca per nome** (pagina iniziale `#/home`, risultati `#/cerca?q=…`): `web/motore.py` costruisce all'avvio del sito un
   indice in memoria (~10-20 s, in sottofondo; si rifà da solo quando il database cambia) e legge la frase come la scrive una
   persona: misure in tutte le grafie (1/2, 1/2", 1/2 pollice, ½, mezzo pollice, G1/2, 0,5", 0.5 pollici, 1.1/4, 1 1/4,
@@ -916,4 +947,4 @@ invece unite in una famiglia più grande.
 ## File principali
 
 `schema.sql` (tabelle) · `import_catalogo.py` · `arricchisci.py` (nomi + attributi di un catalogo) · `anteprima.py` (controllo riga per riga senza scrivere) · `arricchimento/` (`attributi.py` elenco attributi, `comuni.py`, `v2.py`, `cataloghi/` un modulo per catalogo, `tipi/` famiglie madre divise in tipi, `parse.py`/`sito.py`/`web.py`/`famiglie.py` = Air Control) · `proposte_tipi/` (proposte delle famiglie divise in tipi; `STATO.md` = fatte e da fare, lo scrive `stato_tipi.py`) ·
-`smista_famiglie.py` · `proponi_famiglie.py` · `unisci_famiglie.py` · `prova_tipi.py` (prova / fotografia / confronto di una madre divisa in tipi) · `assegna_per_prefisso.py` · `segna_nuove.py` (+ `famiglie_nuove.json`, non più usati) · `proponi_attributi.py` (`--parole`) · `controlla_regressione.py` · `esporta.py` · `importa_risultati.py` · `alias_famiglie.json` · `sinonimi_ricerca.json` · `prova_ricerca.py` (+ `prove_ricerca.json`) · `prova_raggiungibili.py` (ogni articolo si trova?) · `prova_lettura.py` (come si leggono le misure scritte dagli idraulici, senza database) · `rivedi_ricerche.py` (che cosa cercano davvero sulla pagina: `log/ricerche.jsonl`) · `web/` (pagina di consultazione, `avvia_web.bat`, porta 8001; `motore.py` = ricerca per nome, `categorie.py` = macro-categorie, `ricerca.py` = ricerca semplice di prima).
+`smista_famiglie.py` · `proponi_famiglie.py` · `unisci_famiglie.py` · `prova_tipi.py` (prova / fotografia / confronto di una madre divisa in tipi) · `assegna_per_prefisso.py` · `segna_nuove.py` (+ `famiglie_nuove.json`, non più usati) · `proponi_attributi.py` (`--parole`) · `controlla_regressione.py` · `esporta.py` · `importa_risultati.py` · `alias_famiglie.json` · `sinonimi_ricerca.json` · `prova_ricerca.py` (+ `prove_ricerca.json`) · `prova_raggiungibili.py` (ogni articolo si trova?) · `prova_lettura.py` (come si leggono le misure scritte dagli idraulici, senza database) · `prova_categorie.py` (+ `prove_categorie.json`: la pagina Categorie trova tipo, misura e pezzo giusti?) · `rivedi_ricerche.py` (che cosa cercano davvero sulla pagina: `log/ricerche.jsonl`) · `web/` (pagina di consultazione, `avvia_web.bat`, porta 8001; `motore.py` = ricerca per nome, `categorie.py` = macro-categorie, `ricerca.py` = ricerca semplice di prima).

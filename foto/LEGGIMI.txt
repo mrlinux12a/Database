@@ -50,3 +50,11 @@ manicotto, tubi CSST con la valigetta degli attrezzi...). Elenco in foto/foto_to
 voce nella mappa.json del catalogo; il file e' ancora in _file/). Rilanciando uno script di scarico (scarica_foto.py,
 fonti/foto_*.py) le voci tolte possono tornare: controllare con foto_tolte.csv.
 Controllate solo le immagini date ad articoli di tipo diverso (prima parola del nomeV2).
+
+
+FAR CERCARE LE FOTO MANCANTI A UN ALTRO (2026-12-08)
+----------------------------------------------------
+  py -3.15 prepara_pacchetto_foto.py                  -> pacchetto_foto.zip da mandare (elenchi dei senza foto, istruzioni
+                                                        in strumenti_foto/, nessun prezzo)
+  py -3.15 importa_foto.py consegne.zip --prova       -> che cosa entrerebbe dal ritorno (non scrive)
+  py -3.15 importa_foto.py consegne.zip               -> carica; solo aggiunge, non tocca le foto che ci sono

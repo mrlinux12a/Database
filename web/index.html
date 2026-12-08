@@ -178,6 +178,7 @@
   label.opz .v { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   label.opz .c { font-size: 12px; color: var(--tenue2); font-variant-numeric: tabular-nums; }
   label.opz.zero { opacity: .5; }
+  label.opz.senza .v { font-style: italic; color: var(--tenue2); }
   .gruppo .altro { margin: 4px 0 0 2px; }
   .gruppo .nota { font-size: 12px; color: var(--tenue2); margin: 6px 6px 0; }
   .filtri .nulla { padding: 14px 16px; color: var(--tenue); font-size: 13.5px; margin: 0; }
@@ -402,6 +403,17 @@
     max-width: 55%; flex-wrap: nowrap; overflow: hidden; pointer-events: none; font-size: 13px; }
   .capito-input .pill { white-space: nowrap; }
   .capito-input .pill.no { color: var(--tenue2); text-decoration: line-through; }
+  /* caselle dei dati principali del tipo (passo 2 del piano della ricerca, 2026-12-08) e altre letture di un numero */
+  .capito-input .slot { pointer-events: auto; cursor: pointer; background: transparent; border: 1px dashed var(--linea2); color: var(--tenue); }
+  .capito-input .slot.piena { border-style: solid; background: var(--accento-bg); color: var(--accento); border-color: transparent; }
+  .capito-input .alt { pointer-events: auto; cursor: pointer; border: 0; background: none; padding: 0; font: inherit; font-size: 12px;
+    color: var(--accento); text-decoration: underline dotted; white-space: nowrap; }
+  .menu-slot { position: absolute; right: 40px; top: calc(100% + 6px); z-index: 31; background: var(--card); border: 1px solid var(--linea2);
+    border-radius: 12px; box-shadow: var(--ombra2); padding: 8px; width: min(440px, 92%); max-height: 300px; overflow: auto; }
+  .menu-slot[hidden] { display: none; }
+  .menu-slot .tit-sug { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue2); margin-bottom: 6px; }
+  .menu-slot .valori { display: flex; flex-wrap: wrap; gap: 5px; }
+  .menu-slot button.pill { cursor: pointer; font: inherit; font-size: 12.5px; }
   .capito-top .tit { font-weight: 600; margin-right: 4px; }
   .capito-top .nota { margin-left: auto; color: var(--tenue2); font-size: 12px; }
   .capito-top .pill.no { color: var(--tenue2); text-decoration: line-through; }
@@ -850,6 +862,8 @@ function dividiFrase(q, base) {
     if (RX_NUMERO_PAROLA.test(w[i]) && (misura[i + 1] || RX_UNITA.test(w[i + 1] || ""))) misura[i] = true;
   }
   for (let i = 0; i < w.length; i++) if (RX_UNITA.test(w[i]) && i && (misura[i - 1] || RX_NUMERO_PAROLA.test(w[i - 1]))) { misura[i] = misura[i - 1] = true; }
+  // «raccordo 15 x 1/2 maschio», «tee 16 * 16 * 16»: la x tra due misure va con le misure (prima restava nel nome del tipo)
+  for (let i = 1; i < w.length - 1; i++) if (/^[x×*]$/i.test(w[i]) && misura[i - 1] && misura[i + 1]) misura[i] = true;
   const nome = w.filter((x, i) => !misura[i]), misure = w.filter((x, i) => misura[i]);
   for (let k = nome.length; k >= 1; k--) {
     const tipo = nome.slice(0, k).join(" "), parole = paroleRicerca(tipo), qn = norm(tipo);
@@ -866,6 +880,39 @@ function miglioreVicinanza(q, base) {
   const dv = dividiFrase(q, base), w = paroleRicerca(dv.tipo), qn = norm(dv.tipo).trim();
   return base.reduce((m, f) => Math.max(m, vicinanza(f.nome, f.madre, f.alias, w, qn)), -1);
 }
+// la frase va corretta dal motore? (nessun tipo ha tutte le parole del nome del tipo: «valvla sfera»)
+function serveCorrezione(q, famiglie) {
+  const w = paroleRicerca(dividiFrase(q, famiglie).tipo);
+  return !famiglie.some((f) => w.every((x) => norm(f.nome + " " + (f.madre || "") + " " + (f.alias || []).join(" ")).includes(x)));
+}
+// la frase con le correzioni del motore (/api/suggerisci: «valvla → valvola»)
+function fraseCorretta(q, capito) {
+  let giusta = norm(q);
+  for (const c of capito || []) if (c.tipo === "corretta") { const [da, a] = c.etichetta.split(" → "); if (a) giusta = giusta.replace(norm(da), a); }
+  return giusta !== norm(q) ? giusta : q;
+}
+// le schede (tipi) per una frase, nell'ordine della pagina, prima di /api/filtri_tipo (che manda in fondo i tipi senza
+// articoli). In una macro-categoria, se fuori c'e' un tipo piu' vicino alla frase si cerca tra tutti i tipi (2026-12-08,
+// segnalato dall'utente: «valvola a sfera 1/2» scritta in «Raccordi» trovava solo «Prolunga per valvole…»). Prima i tipi
+// piu' vicini, a pari vicinanza quelli della macro. Una famiglia esce se il suo nome, la madre OPPURE uno dei suoi nomi
+// alternativi (f.alias) contiene tutte le parole del nome del tipo. Funzione pura: la usa anche prova_categorie.py.
+function schedePerFrase(frase, famiglie, macro, soloComuni) {
+  let base = macro ? famiglie.filter((f) => (f.macro || []).includes(macro)) : famiglie;
+  const fuori = !!(frase && macro) && miglioreVicinanza(frase, famiglie) > miglioreVicinanza(frase, base);
+  if (fuori) base = famiglie;
+  const div = frase ? dividiFrase(frase, base) : { tipo: "", resto: "" };
+  const macroDi = (f) => macro && (f.macro || []).includes(macro) ? macro : "";   // la macro nei link solo per i suoi tipi
+  const parole = paroleRicerca(div.tipo), qn = norm(div.tipo).trim();
+  const nomeNorm = (f) => norm(f.nome + (f.madre ? " " + f.madre : ""));      // «gomito» trova anche i tipi di «Curva / Gomito»
+  const aliasNorm = (f) => norm((f.alias || []).join(" "));
+  let lista = base.filter((f) => parole.every((w) => (nomeNorm(f) + " " + aliasNorm(f)).includes(w)) && (!soloComuni || f.comune));
+  if (frase) {                                        // con un testo: prima i tipi piu' vicini a quello che si e' scritto
+    const v = new Map(lista.map((f) => [f, vicinanza(f.nome, f.madre, f.alias, parole, qn)]));
+    lista = [...lista].sort((a, b) => v.get(b) - v.get(a) || (fuori ? !!macroDi(b) - !!macroDi(a) : 0) || b.n - a.n);
+  }
+  return { base, fuori, div, macroDi, parole, qn, nomeNorm, lista };
+}
+// == fine della logica delle schede (prova_categorie.py legge da «FAMIGLIE» fin qui) ==
 // indirizzo del tipo con i filtri letti dal resto della frase (f=chiave::valore, catalogo = la marca scritta)
 function indirizzoTipo(f, info, macro) {
   const p = [];
@@ -893,11 +940,32 @@ function testoFiltri(info, r) {
 }
 // «Ho capito: Attacco 1/2" · Marca Geberit · «xyz» non trovato»: quello che il resto della frase e' diventato, prima di
 // scegliere il tipo; poi il tipo si apre con questi filtri
-function capitoFiltri(r) {
-  return (r.parole || []).map((x) => !x.capita ? h("span", { class: "pill no" }, x.misura ? x.testo + ": nessun articolo" : "«" + x.testo + "» non trovato")
+function capitoFiltri(r, cambia) {
+  const slot = new Set((r.slot || []).map((s) => s.chiave));
+  const pill = (x) => !x.capita ? h("span", { class: "pill no" }, x.misura ? x.testo + ": nessun articolo" : "«" + x.testo + "» non trovato")
     : x.marca ? h("span", { class: "pill g" }, "Marca ", h("b", null, x.marca))
     : x.chiave === "nome" ? h("span", { class: "pill" }, "nel nome ", h("b", null, x.testo))
-    : h("span", { class: "pill g", style: "--h:" + gruppo(x.chiave)[2] }, icona(gruppo(x.chiave)[1]), etichetta(x.chiave) + " ", h("b", null, x.testo)));
+    : x.chiave === "angolo" ? h("span", { class: "pill" }, "Angolo ", h("b", null, x.testo + "°"))
+    : h("span", { class: "pill g", style: "--h:" + gruppo(x.chiave)[2] }, icona(gruppo(x.chiave)[1]), etichetta(x.chiave) + " ", h("b", null, x.testo));
+  // un numero che puo' voler dire due cose («tee 16»: Ø16 o 16 bar?): l'altra lettura, cliccabile
+  const altre = (x) => cambia ? (x.altre || []).map((a) => h("button", { type: "button", class: "alt",
+    title: "Leggi «" + x.testo + "» come " + etichettaSlot(a.chiave) + " (" + fmt(a.n) + " articoli)",
+    onclick: (e) => { e.preventDefault(); cambia(x.testo, a.testo); } }, "o " + a.testo)) : [];
+  const parole = (r.parole || []).filter((x) => !(x.capita && slot.has(x.chiave)));
+  // le caselle (slot) dei dati principali del tipo: piene con il valore letto, vuote con «?» (un clic mostra i valori)
+  const caselle = (r.slot || []).map((s) => {
+    const x = (r.parole || []).find((p) => p.capita && p.chiave === s.chiave);
+    return [h("span", { class: "pill slot" + (x ? " piena" : ""), "data-slot": s.chiave, title: x ? "" : "Scegli " + etichettaSlot(s.chiave) },
+      etichettaSlot(s.chiave) + " ", h("b", null, x ? x.testo + (s.chiave === "angolo" ? "°" : "") : "?")), ...(x ? altre(x) : [])];
+  });
+  return [...caselle.flat(), ...parole.flatMap((x) => [pill(x), ...altre(x)])];
+}
+const etichettaSlot = (k) => k === "angolo" ? "Angolo" : k === "diametro" ? "Ø" : etichetta(k);
+// il testo da aggiungere alla frase per un valore scelto da una casella («16 x 16 x 16 mm» -> «16x16x16», «90°» -> «90»)
+function testoSlot(k, v) {
+  if (k === "angolo") return v.replace(/°$/, "");
+  if (["diametro", "dimensioni"].includes(k) && /^[\d.,]+( x [\d.,]+)* mm$/.test(v)) return v.replace(/ mm$/, "").replace(/ x /g, "x");
+  return v;
 }
 
 async function vistaFamiglie(p, nuova) {
@@ -940,38 +1008,22 @@ async function vistaFamiglie(p, nuova) {
     return s;
   }
 
-  // una famiglia esce se il suo nome OPPURE uno dei suoi nomi alternativi (f.alias, da alias_famiglie.json) contiene tutte le parole
   // «canotto da 90 geberit»: il nome del tipo filtra le schede, il resto diventa i filtri dei tipi (dividiFrase)
   let frase = q;                                      // la frase, con le correzioni del motore se servono
-  const trova = (tipo) => { const w = paroleRicerca(tipo); return d.famiglie.some((f) => w.every((x) => norm(f.nome + " " + (f.madre || "") + " " + (f.alias || []).join(" ")).includes(x))); };
-  if (q && !trova(dividiFrase(q, d.famiglie).tipo)) { // «valvla sfera»: le correzioni le sa il motore (web/motore.py)
+  if (q && serveCorrezione(q, d.famiglie)) {          // «valvla sfera»: le correzioni le sa il motore (web/motore.py)
     try {
-      const s = await api("/api/suggerisci", new URLSearchParams({ q }));
-      let giusta = norm(q);
-      for (const c of s.capito || []) if (c.tipo === "corretta") { const [da, a] = c.etichetta.split(" → "); if (a) giusta = giusta.replace(norm(da), a); }
-      if (giusta !== norm(q)) frase = giusta;
+      frase = fraseCorretta(q, (await api("/api/suggerisci", new URLSearchParams({ q }))).capito);
     } catch (e) { /* niente */ }
     if (input.value.trim() !== q) return;
   }
-  // in una macro-categoria, se fuori c'e' un tipo piu' vicino alla frase si cerca tra tutti i tipi (2026-12-08, segnalato
-  // dall'utente: «valvola a sfera 1/2» scritta in «Raccordi» trovava solo «Prolunga per valvole…» e diceva «nessuno con
-  // «sfera»»; «valvola» mostrava solo quella prolunga). Prima i tipi piu' vicini, a pari vicinanza quelli della macro.
-  const fuori = !!(frase && macro) && miglioreVicinanza(frase, d.famiglie) > miglioreVicinanza(frase, base);
-  if (fuori) base = d.famiglie;
-  const div = frase ? dividiFrase(frase, base) : { tipo: "", resto: "" };
-  const macroDi = (f) => macro && (f.macro || []).includes(macro) ? macro : "";   // la macro nei link solo per i suoi tipi
-  const parole = paroleRicerca(div.tipo), qn = norm(div.tipo).trim();
-  const nomeNorm = (f) => norm(f.nome + (f.madre ? " " + f.madre : ""));      // «gomito» trova anche i tipi di «Curva / Gomito»
-  const aliasNorm = (f) => norm((f.alias || []).join(" "));
+  const sch = schedePerFrase(frase, d.famiglie, macro, soloComuni);
+  const { fuori, div, macroDi, parole, nomeNorm } = sch;
+  base = sch.base;
   // se la famiglia esce solo grazie a un nome alternativo, quale (per dirlo sulla scheda)
   const comeTrovata = (f) => (!q || parole.every((w) => nomeNorm(f).includes(w))) ? "" :
     (f.alias || []).find((a) => parole.some((w) => norm(a).includes(w))) || "";
-  let lista = base.filter((f) => parole.every((w) => (nomeNorm(f) + " " + aliasNorm(f)).includes(w)) && (!soloComuni || f.comune));
+  let lista = sch.lista;
   if (ordine === "az") lista = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
-  else if (q) {                                       // con un testo: prima i tipi piu' vicini a quello che si e' scritto
-    const v = new Map(lista.map((f) => [f, vicinanza(f.nome, f.madre, f.alias, parole, qn)]));
-    lista = [...lista].sort((a, b) => v.get(b) - v.get(a) || (fuori ? !!macroDi(b) - !!macroDi(a) : 0) || b.n - a.n);
-  }
   const nComuni = base.filter((f) => f.comune).length;
   // categorie: le famiglie che cominciano con la stessa parola (almeno 3: «Valvola di sicurezza», «Valvola a sfera»...) si
   // raccolgono in una scheda «Valvola»; la categoria e' solo un modo di navigare, le famiglie restano quelle
@@ -1050,8 +1102,17 @@ async function vistaFamiglie(p, nuova) {
   // il resto della frase come filtri: ogni scheda apre il tipo gia' filtrato e dice quanti articoli restano
   const capIn = $("#capito-input");
   const mostraCapito = (figli) => { riempi(capIn, figli); input.style.paddingRight = figli.length ? (capIn.offsetWidth + 16) + "px" : ""; };
-  if (!(div.resto && !primoLivello && lista.length)) mostraCapito([]);
-  if (div.resto && !primoLivello && lista.length) {
+  let menuSlot = $("#menu-slot");
+  if (!menuSlot) { menuSlot = h("div", { class: "menu-slot", id: "menu-slot", hidden: true }); capIn.parentNode.appendChild(menuSlot); }
+  menuSlot.hidden = true;
+  const scrivi = (v) => { input.value = v; input.dispatchEvent(new Event("input")); input.focus(); };
+  // «o 16 bar»: la parola scritta diventa l'altra lettura
+  const cambia = (da, a) => {
+    const rx = new RegExp("(^|\\s)" + da.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|$)", "i");
+    scrivi(rx.test(input.value) ? input.value.replace(rx, "$1" + a) : input.value.trim() + " " + a);
+  };
+  if (!(div.tipo && q && !primoLivello && lista.length)) mostraCapito([]);
+  if (div.tipo && q && !primoLivello && lista.length) {
     const tipiG = lista.slice(0, 40);
     api("/api/filtri_tipo", new URLSearchParams({ famiglie: tipiG.map((f) => f.id).join(","), testo: div.resto,
       ...(CATALOGO ? { catalogo: CATALOGO } : {}) })).then((r) => {
@@ -1063,7 +1124,19 @@ async function vistaFamiglie(p, nuova) {
         el.prepend(h("div", { class: "piede filtri-sch" + (info.n ? "" : " nulla") }, testoFiltri(info, r)));
         if (!info.n) el.classList.add("spenta");
       });
-      mostraCapito(capitoFiltri(r));
+      mostraCapito(capitoFiltri(r, cambia));
+      // un clic su una casella vuota: i valori che esistono nei tipi, un clic sul valore lo aggiunge alla frase
+      for (const el of capIn.querySelectorAll(".slot:not(.piena)")) el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const s = (r.slot || []).find((x) => x.chiave === el.dataset.slot);
+        if (!s) return;
+        if (!menuSlot.hidden && menuSlot.dataset.slot === s.chiave) { menuSlot.hidden = true; return; }
+        menuSlot.dataset.slot = s.chiave;
+        riempi(menuSlot, h("div", { class: "tit-sug" }, etichettaSlot(s.chiave) + ": valori che esistono"),
+          h("div", { class: "valori" }, s.valori.map((v) => h("button", { type: "button", class: "pill",
+            onclick: () => { menuSlot.hidden = true; scrivi(input.value.trim() + " " + testoSlot(s.chiave, v)); } }, v))));
+        menuSlot.hidden = false;
+      });
       const g = $("#griglia");                          // i tipi senza articoli con quelle parole vanno in fondo
       for (const el of [...g.querySelectorAll("a.fam.spenta")]) g.appendChild(el);
     }).catch(() => {});
@@ -1122,13 +1195,16 @@ function schedaFamiglia(f, comeTrovata, macro) {
 /* ================= ARTICOLI (una famiglia o una ricerca) ================= */
 const A = { ctrl: null, aperti: new Set(), chiusi: new Set(), espansi: new Set(), cercaValori: {}, righe: [] };
 
+// ordine di partenza: con una frase la pertinenza; in un tipo i prodotti piu' comuni prima (passo 3 del piano della
+// ricerca: prima i tee normali, in fondo disassati / con staffa / kit; ordina_comuni in server.py); altrove per nome
+function ordineDefault(vista, q) { return q ? "rilevanza" : vista === "famiglia" ? "comune" : "nome"; }
 function statoArticoli(vista, id, p) {
   return {
     vista, id, q: p.get("q") || "", pagina: Math.max(1, parseInt(p.get("pagina") || "1", 10) || 1),
     foto: ["senza", "bassa", "dubbia", "con"].includes(p.get("foto")) ? p.get("foto") : "", v2: p.get("v2") || "",
     proposta: id === "senza" ? p.get("proposta") || "" : "",
     fam: vista === "cerca" ? p.get("fam") || "" : "", macro: p.get("macro") || "",
-    ordine: p.get("ordine") || (p.get("q") ? "rilevanza" : "nome"), verso: p.get("verso") === "desc" ? "desc" : "asc", modo: p.get("modo") === "schede" ? "schede" : "tabella",
+    ordine: p.get("ordine") || ordineDefault(vista, p.get("q") || ""), verso: p.get("verso") === "desc" ? "desc" : "asc", modo: p.get("modo") === "schede" ? "schede" : "tabella",
     unisci: p.get("art") !== "1",                     // un prodotto per riga (articoli con lo stesso nome) oppure un articolo per riga
     filtri: p.getAll("f").filter((f) => f.includes("::")).map((f) => { const i = f.indexOf("::"); return [f.slice(0, i), f.slice(i + 2)]; }),
   };
@@ -1143,7 +1219,7 @@ function hashArticoli(s, cambi) {
   if (t.proposta) p.set("proposta", t.proposta);
   if (t.fam) p.set("fam", t.fam);
   if (t.macro) p.set("macro", t.macro);
-  if (t.ordine !== (t.q ? "rilevanza" : "nome")) p.set("ordine", t.ordine);
+  if (t.ordine !== ordineDefault(t.vista, t.q)) p.set("ordine", t.ordine);
   if (t.verso === "desc") p.set("verso", "desc");
   if (t.modo !== "tabella") p.set("modo", t.modo);
   if (!t.unisci) p.set("art", "1");
@@ -1308,23 +1384,34 @@ function disegnaFaccette(fac, s) {
   const azzera = $("#azzera");
   azzera.hidden = !s.filtri.length;
   azzera.onclick = () => vai(hashArticoli(s, { filtri: [], pagina: 1 }));
+  // una voce puo' valere piu' valori scritti («16 mm» = «16 mm» e «16 x 16 x 16 mm», `uniti`): si filtrano tutti insieme
+  const scritti = (v) => v.uniti || [v.valore];
   const toggle = (k, v, on) => {
-    const filtri = s.filtri.filter(([a, b]) => !(a === k && b === v));
-    if (on) { filtri.push([k, v]); regScelta("filtro", { q: s.q, dove: s.vista, tipo: nomeTipo(s), chiave: k, valore: v }); }
+    const vv = scritti(v);
+    const filtri = s.filtri.filter(([a, b]) => !(a === k && vv.includes(b)));
+    if (on) { for (const x of vv) filtri.push([k, x]); regScelta("filtro", { q: s.q, dove: s.vista, tipo: nomeTipo(s), chiave: k, valore: v.valore }); }
     A.aperti.add(k);
     vai(hashArticoli(s, { filtri, pagina: 1 }));
   };
-  const gruppi = fac.attributi.map((a, i) => {
+  // aperti i primi 4 (il server mette prima i dati principali del tipo, gli stessi delle caselle); mai quelli in fondo
+  let aprire = 0;
+  const gruppi = fac.attributi.map((a) => {
     const sel = scelti[a.chiave] || new Set();
-    const aperto = !A.chiusi.has(a.chiave) && (A.aperti.has(a.chiave) || sel.size > 0 || i < 4);
-    const valori = ordinaValori(a.valori);
-    for (const v of sel) if (!valori.some((x) => x.valore === v)) valori.unshift({ valore: v, n: 0 });
+    const daAprire = !a.in_fondo && aprire < 4;
+    if (daAprire) aprire++;
+    const aperto = !A.chiusi.has(a.chiave) && (A.aperti.has(a.chiave) || sel.size > 0 || daAprire);
+    const senza = a.valori.filter((v) => v.senza);
+    const valori = [...ordinaValori(a.valori.filter((v) => !v.senza)), ...senza];
+    for (const v of sel) if (!valori.some((x) => scritti(x).includes(v))) valori.unshift({ valore: v, n: 0 });
     const filtroTesto = norm(A.cercaValori[a.chiave] || "");
-    const visibili = valori.filter((v) => !filtroTesto || norm(v.valore).includes(filtroTesto));
+    const testoVoce = (v) => (v.senza ? "non specificato" : v.valore);
+    const visibili = valori.filter((v) => !filtroTesto || norm(testoVoce(v)).includes(filtroTesto));
     const tutti = A.espansi.has(a.chiave) || filtroTesto || visibili.length <= 9;
-    const lista = h("div", null, (tutti ? visibili : visibili.slice(0, 7)).map((v) => h("label", { class: "opz" + (v.n ? "" : " zero") },
-      h("input", { type: "checkbox", checked: sel.has(v.valore), onchange: (e) => toggle(a.chiave, v.valore, e.target.checked) }),
-      h("span", { class: "v" }, v.valore), h("span", { class: "c", title: contiTesto(v.n, v.np) }, fmt(v.n), v.np != null ? h("small", null, " / " + fmt(v.np)) : null))));
+    const mostrati = tutti ? visibili : [...visibili.slice(0, 7), ...visibili.slice(7).filter((v) => v.senza)];
+    const lista = h("div", null, mostrati.map((v) => h("label", { class: "opz" + (v.n ? "" : " zero") + (v.senza ? " senza" : ""),
+      title: v.uniti ? "Anche scritto: " + v.uniti.filter((x) => x !== v.valore).join(", ") : v.senza ? "Articoli che non hanno questo dato" : null },
+      h("input", { type: "checkbox", checked: scritti(v).some((x) => sel.has(x)), onchange: (e) => toggle(a.chiave, v, e.target.checked) }),
+      h("span", { class: "v" }, testoVoce(v)), h("span", { class: "c", title: contiTesto(v.n, v.np) }, fmt(v.n), v.np != null ? h("small", null, " / " + fmt(v.np)) : null))));
     const det = h("details", { class: "gruppo", open: aperto },
       h("summary", { title: (META[a.chiave] || {}).etichetta || a.chiave },
         icAttr(a.chiave, true), etichetta(a.chiave), sel.size ? h("span", { class: "sel" }, sel.size) : h("small", null, a.n_valori), icona("giu", "chev")),
@@ -1336,7 +1423,7 @@ function disegnaFaccette(fac, s) {
         lista,
         !tutti ? h("button", { type: "button", class: "btn piatto altro", onclick: () => { A.espansi.add(a.chiave); disegnaFaccette(fac, s); } },
           "Mostra tutti (" + visibili.length + ")") : null,
-        a.n_valori > a.valori.length ? h("p", { class: "nota" }, "Mostrati i " + a.valori.length + " valori più frequenti su " + a.n_valori + ".") : null));
+        a.n_valori > a.valori.filter((v) => !v.senza).length ? h("p", { class: "nota" }, "Mostrati i " + a.valori.filter((v) => !v.senza).length + " valori più frequenti su " + a.n_valori + ".") : null));
     det.dataset.k = a.chiave;
     det.addEventListener("toggle", () => { if (det.open) { A.aperti.add(a.chiave); A.chiusi.delete(a.chiave); } else { A.chiusi.add(a.chiave); A.aperti.delete(a.chiave); } });
     return det;
@@ -1348,15 +1435,22 @@ function disegnaFaccette(fac, s) {
 }
 
 // i filtri attivi come chip: i valori di un attributo che cominciano tutti con lo stesso («1/2"», «1/2" F», «1/2" M/F»: e' la
-// misura scritta nella ricerca) fanno un chip solo, «Attacco: 1/2"»; gli altri uno per valore
+// misura scritta nella ricerca) fanno un chip solo, «Attacco: 1/2"»; gli altri uno per valore. Anche i valori che sono lo
+// stesso numero ripetuto («16 mm» e «16 x 16 x 16 mm», valore_unito in server.py) fanno un chip solo; "" = non specificato
+const RX_RIPETUTO = /^(\S+)(?: x \1)+((?: [^\d\s][^x]*)?)$/;
+function valoreUnito(v) { const m = RX_RIPETUTO.exec(v); return m ? m[1] + m[2] : v; }
 function chipFiltri(filtri) {
   const per = new Map();
   for (const [k, v] of filtri) per.set(k, [...(per.get(k) || []), v]);
   return [...per].flatMap(([k, valori]) => {
-    const base = valori.reduce((a, b) => (b.length < a.length ? b : a));
-    return valori.length > 1 && valori.every((v) => v === base || v.startsWith(base + " "))
-      ? [{ k, valori, testo: base + " (" + valori.length + " valori)" }]
-      : valori.map((v) => ({ k, valori: [v], testo: v }));
+    const senza = valori.filter((v) => v === "").map(() => ({ k, valori: [""], testo: "non specificato" }));
+    valori = valori.filter((v) => v !== "");
+    if (!valori.length) return senza;
+    const base = valoreUnito(valori.reduce((a, b) => (b.length < a.length ? b : a)));
+    const uniti = valori.every((v) => valoreUnito(v) === base);
+    return [...(valori.length > 1 && (uniti || valori.every((v) => v === base || v.startsWith(base + " ")))
+      ? [{ k, valori, testo: uniti ? base : base + " (" + valori.length + " valori)" }]
+      : valori.map((v) => ({ k, valori: [v], testo: v }))), ...senza];
   });
 }
 
@@ -1383,7 +1477,7 @@ function disegnaRisultati(d, fac, s) {
     .sort((a, b) => b.articoli - a.articoli).slice(0, 8).sort((a, b) => (ORDINE[a.chiave] ?? 99) - (ORDINE[b.chiave] ?? 99)).map((a) => a.chiave);
 
   // barra: totale, ordinamento, vista
-  const opzOrd = [...(s.q ? [["rilevanza", "Pertinenza"]] : []), ["nome", "Nome"], ["codice", "Codice"], ...fac.attributi.map((a) => ["a:" + a.chiave, etichetta(a.chiave)])];
+  const opzOrd = [...(s.q ? [["rilevanza", "Pertinenza"]] : []), ["comune", "Più comuni prima"], ["nome", "Nome"], ["codice", "Codice"], ...fac.attributi.map((a) => ["a:" + a.chiave, etichetta(a.chiave)])];
   if (!opzOrd.some(([v]) => v === s.ordine)) opzOrd.push([s.ordine, s.ordine.startsWith("a:") ? etichetta(s.ordine.slice(2)) : s.ordine]);
   const nFiltri = s.filtri.length;
   riempi($("#barra-ris"), 
