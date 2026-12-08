@@ -757,6 +757,16 @@ invece unite in una famiglia più grande.
   (`f=chiave::valore`, catalogo = la marca); menu e schede dicono quanti articoli restano o «nessuno con «90»». Prima di scegliere il tipo, in cima al
   menu e sopra le schede, «Ho capito: Attacco 1/2" · Marca Geberit» (le misure scritte come i cataloghi:
   `motore._etichetta_misura`); la categoria scelta dal menu porta con se' la frase, quindi anche i suoi tipi si aprono filtrati.
+  Corretto il 2026-12-07: le parole delle misure valgono DOVUNQUE siano scritte («1/2 valvola sfera», «valvola 1/2 a
+  sfera»; `RX_MISURA` in `dividiFrase`), i refusi del nome del tipo si correggono con le correzioni di `/api/suggerisci`,
+  `filtri_tipo` corregge le parole delle misure («mezza pollice») e usa le equivalenti (DN15 = 1/2"); una parola o un numero
+  che nessun attributo ha ma che e' nei nomi («90» delle curve) restringe per nome e va nella ricerca della pagina del tipo
+  (`info.testo` -> `q=`); i valori di una misura fanno un chip solo («Attacco: 1/2" (10 valori)», `chipFiltri`).
+  Corretto il 2026-12-08 (segnalato dall'utente): dentro una macro-categoria la frase si cercava solo tra i suoi tipi, e
+  «valvola a sfera 1/2» scritta in «Raccordi» prendeva «valvola» come «Prolunga per valvole…» e diceva «nessuno con
+  «sfera»». Ora se fuori dalla macro c'e' un tipo piu' vicino alla frase (`miglioreVicinanza`) si cerca tra tutti i tipi,
+  a pari vicinanza prima quelli della macro, e la barra dice «cercate in tutte le categorie, non solo in «…»»; la macro resta
+  nei link solo per i suoi tipi (`macroDi`). «gomito 1/2» in «Raccordi» resta in «Raccordi».
 * **Dopo un catalogo nuovo**: `py -3.15 web/categorie.py` (le famiglie rimaste in «Altro»: aggiungere una regola) e
   `py -3.15 prova_raggiungibili.py --catalogo "Nome" --elenco persi.txt` (per ogni articolo: lo trova il codice, il nome, la
   frase «parlata» con le misure scritte in un altro modo, il nomeV1?). Al 2026-11-29 su 44.372 articoli: codice 100%,
@@ -880,6 +890,28 @@ invece unite in una famiglia più grande.
   `--scrivi CARTELLA` scrive le scelte, `--mancanti` elenca i tipi senza. Al 2026-12-07: 919 tipi su 1.057, 18 macro,
   88 categorie. Dopo un catalogo, una famiglia divisa in tipi o un nome di famiglia cambiato: `--mancanti` e scegliere le
   nuove (le copertine sono legate al NOME della famiglia). Un tipo senza foto adatta resta con le iniziali.
+* **Velocità del sito** (2026-12-08, `web/server.py`; prova: le risposte di 74 chiamate tipiche identiche a prima, tempo
+  totale 34,5 → 5,8 s). (1) Foto: la cartella `foto/` si ricontrolla ogni 15 s IN SOTTOFONDO (`_rileggi_foto`, un
+  `listdir` per cartella: 887 → ~120 ms); le ricerche usano l'indice che c'è e non aspettano (prima pause di 1,4-1,9 s ogni
+  15 s); si aspetta solo la prima lettura. (2) Famiglia con gli articoli «anche»: `(m.famiglia_id = X OR m.codice =
+  ANY('{…}'::text[]))` con i codici letti prima (`anche_sql`, senza ORDER BY), NON `OR EXISTS (SELECT … tipo_incerto)`:
+  PostgreSQL stimava meta' degli articoli e i filtri di una famiglia leggevano tutti gli attributi (1,3-1,6 s → 0,04-0,3
+  s). Scartate anche `IN (… UNION ALL …)` (con «senza foto» fino a 58 s) e `= ANY(ARRAY(SELECT …))` (elenco scorso a ogni
+  riga). (3) Gli elenchi lunghi (codici del motore, articoli «anche», codici con foto) si passano come UN testo
+  `'{"a","b"}'::text[]` (`elenco_sql`): una lista Python diventa `ARRAY['a',…]`, lenta da scrivere e da leggere; oltre
+  1.000 codici si confronta `m.codice COLLATE "C" = ANY(…)` (`colonna_codice`: stesso risultato perche' la collazione del
+  database e' deterministica, ma l'elenco non si ordina con la collazione italiana, lenta su Windows; «rubinetto» 415 →
+  270 ms). (4) Risposte compresse (gzip livello 5) se il browser le accetta e sono di almeno 1 KB: «a pressare» 1,6 MB →
+  72 KB, elenco famiglie 617 → 83 KB, pagina 126 → 35 KB; le foto no. (5) Avvio: la porta si apre PER PRIMA, poi il
+  controllo del database e l'indice (~13-20 s; intanto `/salute` risponde e la ricerca usa quella semplice). Una seconda
+  copia sulla stessa porta si ferma subito («porta gia' occupata»): su Windows `SO_REUSEADDR` lasciava aprire la stessa
+  porta a DUE copie (le richieste andavano a caso alla vecchia), quindi `allow_reuse_address` solo fuori da Windows; coda
+  di 128 connessioni. Per misurare con curl su Windows usa `127.0.0.1`: con `localhost` prova prima ::1 e aggiunge ~200 ms
+  a ogni connessione (il browser no). (6) Le liste chieste a ogni apertura della pagina, `/api/cataloghi` e
+  `/api/famiglie` (0,6-1,6 s, `count(DISTINCT …)` su tutti gli attributi), restano pronte in memoria (`lista_pronta`, anche
+  compresse; ora 3-30 ms) e si preparano all'avvio. Si ricalcolano quando cambia `firma_liste`: contatori di PostgreSQL delle
+  tabelle in `_TABELLE_LISTE` (entro ~1 s dalla modifica) e date dei file JSON delle famiglie. Una tabella o un file nuovo
+  letto da quelle due liste va aggiunto lì, se no la pagina mostra numeri vecchi.
 
 ## File principali
 

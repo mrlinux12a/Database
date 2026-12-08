@@ -44,6 +44,7 @@ si costruisce, e con RICERCA_SEMPLICE=1, vale la ricerca di prima (web/ricerca.p
 """
 import argparse
 import base64
+import gzip
 import hmac
 import json
 import os
@@ -78,7 +79,10 @@ INDEX = os.path.join(BASE, "index.html")
 CARTELLA_FOTO = os.path.abspath(os.environ.get("CARTELLA_FOTO") or os.path.join(os.path.dirname(BASE), "foto"))
 TIPI_FOTO = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif",
              ".avif": "image/avif"}
-_FOTO = {"quando": 0.0, "indice": {}, "dubbie": set(), "insiemi": {}, "qual": {}}
+_FOTO = {"quando": 0.0, "stato": ({}, set(), {}), "qual": {}}
+# stato = (indice, dubbie, insiemi): si sostituisce tutto insieme quando la cartella cambia (vedi indice_foto)
+_FOTO_LETTURA = threading.Lock()   # una sola lettura della cartella alla volta
+FOTO_OGNI = 15                     # secondi tra un controllo della cartella delle foto e il successivo
 
 
 # Foto scaricate dal sito del produttore (scarica_foto.py): foto/<Catalogo>/_file/<nome>.jpg + foto/<Catalogo>/mappa.json
@@ -143,13 +147,21 @@ def qualita_file(rel):
     return q
 
 
-def indice_foto():
-    """{(sottocartella in minuscolo o "", nome base in minuscolo): [percorsi relativi]}, riletto al massimo ogni 15 s.
-    In _FOTO["dubbie"] i (catalogo, codice) la cui foto viene da un abbinamento non sicuro (mappa.json: media / solo serie)."""
-    adesso = time.time()
-    if adesso - _FOTO["quando"] < 15:
-        return _FOTO["indice"]
-    indice, dubbie = {}, set()
+def _leggi_cartella_foto():
+    """(indice, dubbie) letti dalla cartella delle foto: vedi indice_foto. I file indicati dalle mappa.json si cercano
+    nell'elenco della loro cartella (un os.listdir per cartella) e non uno per uno: 30.000 os.path.exists costavano ~0,6 s,
+    gli elenchi ~0,06 s (2026-12-08). normcase: su Windows i nomi non badano alle maiuscole, come os.path.exists."""
+    indice, dubbie, elenchi = {}, set(), {}
+
+    def esiste(rel):
+        su, nome = os.path.split(rel)
+        if su not in elenchi:
+            try:
+                elenchi[su] = {os.path.normcase(x) for x in os.listdir(os.path.join(CARTELLA_FOTO, su))}
+            except OSError:
+                elenchi[su] = set()
+        return os.path.normcase(nome) in elenchi[su]
+
     if os.path.isdir(CARTELLA_FOTO):
         for radice, cartelle, file in os.walk(CARTELLA_FOTO):
             cartelle[:] = sorted(c for c in cartelle if not c.startswith((".", "_")))
@@ -173,13 +185,40 @@ def indice_foto():
                 for cod, v in mappa.items():
                     chiave = (prima, cod.strip().lower())
                     rel = rel_dir.replace("\\", "/") + "/" + v["file"]
-                    if chiave in indice or not os.path.exists(os.path.join(CARTELLA_FOTO, rel)):
+                    if chiave in indice or not esiste(rel):
                         continue                                 # c'e' gia' una foto messa a mano per questo codice
                     indice[chiave] = [rel]
                     if v.get("affidabilita", "alta") != "alta":
                         dubbie.add(chiave)
-    _FOTO.update(quando=adesso, indice=indice, dubbie=dubbie, insiemi={})
-    return indice
+    return indice, dubbie
+
+
+def _rileggi_foto():
+    """Rilegge la cartella delle foto; se e' cambiata, il nuovo indice prende il posto del vecchio (in una volta sola, gli
+    insiemi si rifanno quando servono). Di solito gira in sottofondo (indice_foto)."""
+    with _FOTO_LETTURA:
+        if time.time() - _FOTO["quando"] < FOTO_OGNI:
+            return                                       # appena riletta (piu' richieste insieme)
+        try:
+            indice, dubbie = _leggi_cartella_foto()
+            vecchio = _FOTO["stato"]
+            if indice != vecchio[0] or dubbie != vecchio[1]:
+                _FOTO["stato"] = (indice, dubbie, {})
+        except Exception as e:                           # si tiene l'indice di prima
+            print("Foto non rilette:", repr(e), file=sys.stderr, flush=True)
+        _FOTO["quando"] = time.time()
+
+
+def indice_foto():
+    """{(sottocartella in minuscolo o "", nome base in minuscolo): [percorsi relativi]}. In _FOTO["stato"][1] i (catalogo,
+    codice) la cui foto viene da un abbinamento non sicuro (mappa.json: media / solo serie). La cartella si ricontrolla al
+    massimo ogni FOTO_OGNI secondi, IN SOTTOFONDO: chi cerca usa intanto l'indice di prima e non aspetta (fino al
+    2026-12-08 la rilettura, 0,6-1,4 s, la pagava una ricerca ogni 15 s). Si aspetta solo la prima lettura."""
+    if not _FOTO["quando"]:
+        _rileggi_foto()
+    elif time.time() - _FOTO["quando"] >= FOTO_OGNI and not _FOTO_LETTURA.locked():
+        threading.Thread(target=_rileggi_foto, daemon=True).start()
+    return _FOTO["stato"][0]
 
 
 def stato_foto(catalogo, *codici):
@@ -190,16 +229,17 @@ def stato_foto(catalogo, *codici):
     if all(qualita_file(unquote(f[len("/foto/"):])) == "bassa" for f in foto):
         return "bassa"
     cat = (catalogo or "").lower()
-    if any((cat, str(c).strip().lower()) in _FOTO["dubbie"] for c in codici if c):
+    if any((cat, str(c).strip().lower()) in _FOTO["stato"][1] for c in codici if c):
         return "dubbia"
     return "ok"
 
 
 def insiemi_foto(catalogo):
     """{'con': codici (minuscoli) che hanno foto, 'bassa': ..., 'dubbia': ...} per un catalogo (o tutti se vuoto)."""
-    indice = indice_foto()
-    if catalogo in _FOTO["insiemi"]:
-        return _FOTO["insiemi"][catalogo]
+    indice_foto()
+    indice, dubbie, insiemi = _FOTO["stato"]             # tutti e tre dello stesso indice
+    if catalogo in insiemi:
+        return insiemi[catalogo]
     cat = (catalogo or "").lower()
     ins = {"con": set(), "bassa": set(), "dubbia": set()}
     for (cartella, cod), rels in indice.items():
@@ -208,9 +248,9 @@ def insiemi_foto(catalogo):
         ins["con"].add(cod)
         if all(qualita_file(r) == "bassa" for r in rels):
             ins["bassa"].add(cod)
-        elif (cartella, cod) in _FOTO["dubbie"]:
+        elif (cartella, cod) in dubbie:
             ins["dubbia"].add(cod)
-    _FOTO["insiemi"][catalogo] = ins
+    insiemi[catalogo] = ins
     return ins
 
 
@@ -392,10 +432,52 @@ def registra_evento(dati):
         return False
 
 
-def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="", foto=None):
+def anche_sql(famiglia, cur=None):
+    """I codici degli articoli che stanno ANCHE nel tipo `famiglia` (tabella tipo_incerto, non principale) come UN solo
+    valore per PostgreSQL ('{a,b,...}', da usare con «= ANY(%s::text[])») e quanti sono: il testo lo scrive PostgreSQL
+    stesso, cosi' in Python c'e' una stringa sola e non 5.100 codici («Ambiguita'»). ("", 0) se non ce ne sono. Senza ORDER
+    BY: ordinare i codici con la collazione del database costava 9 ms su 10. `cur` = il cursore di chi chiama se ne ha gia'
+    uno (dentro con_cursore): non si chiede una seconda connessione."""
+    def leggi(c):
+        c.execute("SELECT array_agg(codice)::text, count(*) FROM tipo_incerto WHERE famiglia_id = %s AND NOT principale",
+                  (famiglia,))
+        testo, n = c.fetchone()
+        return testo or "", n
+    return leggi(cur) if cur is not None else con_cursore(leggi)
+
+
+def elenco_sql(valori):
+    """Un elenco di testi come UN solo valore per PostgreSQL ('{"a","b"}'), da usare con «= ANY(%s::text[])». psycopg2
+    scrive una lista Python come ARRAY['a','b',...]: con i 30.000 codici del filtro foto PostgreSQL impiegava ~80 ms a
+    leggerla e Python ~23 ms a scriverla, cosi' ~40 e ~9 ms (2026-12-08)."""
+    return "{" + ",".join('"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"' for v in valori) + "}"
+
+
+def codici_sql(risultato):
+    """I codici trovati dal motore, nell'ordine di pertinenza, come un solo valore per PostgreSQL (elenco_sql). Si scrive
+    una volta per risultato: una ricerca lo usa in 3-4 query (filtro, ordine per pertinenza, tipi trovati)."""
+    if "codici_sql" not in risultato:
+        risultato["codici_sql"] = elenco_sql(motore.codici_di(risultato))
+    return risultato["codici_sql"]
+
+
+MOLTI_CODICI = 1000
+
+
+def colonna_codice(n):
+    """La colonna da confrontare con un elenco di `n` codici («... = ANY(%s::text[])»). Oltre MOLTI_CODICI si confronta
+    byte per byte (COLLATE "C": per l'uguaglianza il risultato e' lo stesso, 2026-12-08): per usare l'indice PostgreSQL
+    ordinerebbe l'elenco con la collazione italiana del database, lenta su Windows (5.000 codici: 6-40 ms in piu' per query;
+    «rubinetto», 5.756 articoli: conto 106 -> 64 ms, pagina 83 -> 45), cosi' legge la tabella con una tabella hash (~10 ms).
+    Con pochi codici l'indice e' meglio (301 codici: 2 contro 11 ms)."""
+    return 'm.codice COLLATE "C"' if n > MOLTI_CODICI else "m.codice"
+
+
+def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="", foto=None, cur=None):
     """Condizione SQL (su `materiale m`) e parametri per i filtri della pagina. `filtri` = [(chiave, valore), ...]: per ogni
     chiave l'articolo deve avere UNO dei valori scelti, e deve soddisfare TUTTE le chiavi (le faccette). `escludi` = chiave
-    di cui non applicare il filtro (serve a contare le alternative di un attributo gia' filtrato). famiglia=-1 = senza famiglia."""
+    di cui non applicare il filtro (serve a contare le alternative di un attributo gia' filtrato). famiglia=-1 = senza famiglia.
+    `cur` = il cursore di chi chiama, se ne ha gia' uno (serve a leggere gli articoli ANCHE del tipo, vedi anche_sql)."""
     where, params = [], []
     if catalogo:
         where.append("m.catalogo = %s")
@@ -404,12 +486,13 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
     if filtro_foto in ("senza", "bassa", "dubbia", "con"):
         ins = insiemi_foto(catalogo)
         if filtro_foto == "senza":
-            where.append("NOT (lower(m.cod_fornitore) = ANY(%s) OR m.codice = ANY(%s))")
+            where.append("NOT (lower(m.cod_fornitore) = ANY(%s::text[]) OR m.codice = ANY(%s::text[]))")
             elenco = ins["con"]
         else:
-            where.append("(lower(m.cod_fornitore) = ANY(%s) OR m.codice = ANY(%s))")
+            where.append("(lower(m.cod_fornitore) = ANY(%s::text[]) OR m.codice = ANY(%s::text[]))")
             elenco = ins["con" if filtro_foto == "con" else filtro_foto]
-        params += [list(elenco), list(elenco)]
+        testo = elenco_sql(elenco)
+        params += [testo, testo]
     v2 = getattr(_RICHIESTA, "v2", "")                    # una variante (nomeV2 esatto) dentro la famiglia
     if v2:
         where.append("m.nomev2 = %s")
@@ -424,10 +507,18 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
             else:
                 where.append("FALSE")
     elif famiglia:
-        if ha_tipo_incerto():                            # anche gli articoli che stanno ANCHE in questo tipo (indecisi)
-            where.append("(m.famiglia_id = %s OR EXISTS (SELECT 1 FROM tipo_incerto t WHERE t.codice = m.codice "
-                         "AND t.famiglia_id = %s AND NOT t.principale))")
-            params += [famiglia, famiglia]
+        anche, n_anche = anche_sql(famiglia, cur) if ha_tipo_incerto() else ("", 0)
+        if anche:                                        # anche gli articoli che stanno ANCHE in questo tipo (indecisi)
+            # I loro codici si leggono prima e vanno nella query come elenco fisso (2026-12-08): PostgreSQL sa quanti sono, li
+            # cerca con l'indice o con una tabella hash. Forme provate e lasciate:
+            #  - «OR EXISTS (SELECT ... t.codice = m.codice ...)» (fino al 2026-12-07): stimava meta' degli articoli e leggeva
+            #    tutti i 205.000 attributi (filtri di un tipo 1-1,5 s, adesso 0,01-0,3 s);
+            #  - «m.codice IN (... UNION ALL ...)»: con il filtro foto rifaceva la sottoquery per ogni articolo (7-20 s e oltre);
+            #  - «OR m.codice = ANY(ARRAY(SELECT ...))»: l'elenco si scorre tutto per ogni riga («Ambiguita'», 5.100 codici, con
+            #    un filtro: da 0,02 a 0,12 s).
+            # Con molti codici (oggi solo «Ambiguita'») il confronto e' byte per byte: vedi colonna_codice.
+            where.append("(m.famiglia_id = %s OR " + colonna_codice(n_anche) + " = ANY(%s::text[]))")
+            params += [famiglia, anche]
         else:
             where.append("m.famiglia_id = %s")
             params.append(famiglia)
@@ -440,8 +531,9 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
         return re.sub(r"([\\%_])", r"\\\1", parola)
 
     if (q or "").strip() and motore_attivo():         # ricerca per nome: gli articoli trovati dal motore (web/motore.py)
-        where.append("m.codice = ANY(%s)")
-        params.append(motore.codici_di(motore.cerca(q)))
+        trovati = motore.cerca(q)
+        where.append(colonna_codice(len(trovati["docs"])) + " = ANY(%s::text[])")
+        params.append(codici_sql(trovati))
     elif ricerca.ATTIVA:
         parole, gruppi = ricerca.espandi(q)              # misure («mezzo pollice»), plurali, nomi alternativi delle famiglie
         for parola in parole:
@@ -502,7 +594,7 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
         ordine = "nome"
     if ordine == "rilevanza":                            # dal piu' pertinente: la posizione nell'elenco del motore
         unione = " JOIN unnest(%s::text[]) WITH ORDINALITY AS rr(c, pos) ON rr.c = m.codice"
-        p_unione = [motore.codici_di(risultato)]
+        p_unione = [codici_sql(risultato)]
         ordina = "rr.pos" + desc
     elif ordine.startswith("a:"):
         sub = "(SELECT x.%s FROM materiale_attributo x WHERE x.codice = m.codice AND x.chiave = %%s)"
@@ -547,7 +639,7 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
                 attributi[codice].append([chiave, valore, orig, fonte])
         amb = ambiguita.per_codice(cur, list(attributi))     # ambiguita' tra nome e attributi (tabella ambiguita)
         # quanti articoli dello stesso insieme (famiglia, ricerca, filtri) hanno / non hanno foto, senza il filtro foto
-        cond_f, params_f = condizioni(q, attr, origine, catalogo, famiglia, filtri, foto="")
+        cond_f, params_f = condizioni(q, attr, origine, catalogo, famiglia, filtri, foto="", cur=cur)
         cur.execute("SELECT lower(m.cod_fornitore), m.codice FROM materiale m WHERE " + cond_f, params_f)
         ins = insiemi_foto(catalogo)
         n_foto = {"tutte": 0, "con": 0, "senza": 0, "bassa": 0, "dubbia": 0}
@@ -566,7 +658,7 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
             cur.execute("SELECT f.id, f.nome, f.madre, count(*), min(rr.pos), count(DISTINCT " + prodotti.CHIAVE_SQL + ") "
                         "FROM materiale m JOIN unnest(%s::text[]) "
                         "WITH ORDINALITY AS rr(c, pos) ON rr.c = m.codice JOIN famiglia f ON f.id = m.famiglia_id WHERE "
-                        + cond_t + " GROUP BY 1, 2, 3", [motore.codici_di(risultato)] + params_t)
+                        + cond_t + " GROUP BY 1, 2, 3", [codici_sql(risultato)] + params_t)
             # i tipi nell'ordine del motore (motore.ordina_tipi: prima chi ha in testa al nome la prima parola scritta...)
             posto = {t["id"]: k for k, t in enumerate(motore.ordina_tipi(risultato, catalogo))}
             tipi = sorted(cur.fetchall(), key=lambda r: (posto.get(r[0], len(posto)), r[4]))[:14]
@@ -734,7 +826,7 @@ def faccette_tutte(q, attr, origine, catalogo="", famiglia=0, filtri=()):
     def esegui(cur):
         cur.execute("SELECT chiave FROM attributo ORDER BY ordine")
         ordine = {c: i for i, (c,) in enumerate(cur.fetchall())}
-        cond, params = condizioni(q, attr, origine, catalogo, famiglia, filtri)
+        cond, params = condizioni(q, attr, origine, catalogo, famiglia, filtri, cur=cur)
         cur.execute("SELECT count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m WHERE " + cond, params)
         totale, totale_p = cur.fetchone()
         cur.execute("SELECT x.chiave, x.valore, min(x.valore_num), count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m "
@@ -744,7 +836,7 @@ def faccette_tutte(q, attr, origine, catalogo="", famiglia=0, filtri=()):
             if chiave not in filtrate:
                 gruppi.setdefault(chiave, []).append((valore, num, n, np_))
         for chiave in filtrate:
-            cond_k, params_k = condizioni(q, attr, origine, catalogo, famiglia, filtri, escludi=chiave)
+            cond_k, params_k = condizioni(q, attr, origine, catalogo, famiglia, filtri, escludi=chiave, cur=cur)
             cur.execute("SELECT x.valore, min(x.valore_num), count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m "
                         "JOIN materiale_attributo x ON x.codice = m.codice WHERE " + cond_k + " AND x.chiave = %s "
                         "GROUP BY 1", params_k + [chiave])
@@ -978,8 +1070,8 @@ def suggerisci(q, catalogo=""):
 
 # un numero scritto da solo («canotto 90») non e' una temperatura, un peso, una confezione...; con piu' attributi che lo
 # hanno vince quello con piu' articoli, con questi pesi (le misure prima; per le parole colore, finitura, materiale)
-_NUMERO_NO = {"temperatura", "peso", "confezione", "validita_ricambio", "ean", "fluidi", "normativa", "compatibilita"}
-_PESO_NUMERO = {"diametro": 3, "dn": 3, "attacco": 2, "dimensioni": 1.5, "lunghezza": 1.5, "altezza": 1.2, "tipo_base": 0.5}
+_NUMERO_NO = {"temperatura", "peso", "confezione", "validita_ricambio", "ean", "fluidi", "normativa", "compatibilita", "tipo_base"}
+_PESO_NUMERO = {"diametro": 3, "dn": 3, "attacco": 2, "dimensioni": 1.5, "lunghezza": 1.5, "altezza": 1.2}
 _PESO_PAROLA = {"colore": 3, "finitura": 3, "materiale": 3, "tipo_base": 2, "compatibilita": 0.7, "guarnizione": 0.5,
                 "validita_ricambio": 0.3}
 _RX_NUM_SOLO = re.compile(r"(?<![\w.,/])(\d+(?:[.,]\d+)?)(?![\d/]|[.,]\d)")
@@ -992,7 +1084,9 @@ def filtri_tipo(famiglie, testo, catalogo=""):
     comprende in un campo («25-30 mm»), una misura («1/2», «dn 50», «ff») per gli attributi con la stessa misura (come la
     legge web/motore.py), una parola («cromato», «ottone») per i valori che hanno una parola che comincia cosi'; il nome di
     un catalogo («geberit») restringe al catalogo. Se piu' attributi hanno il valore vince quello con piu' articoli.
-    -> {"per": {id: {"filtri": [{chiave, valori, testo}], "catalogo", "n", "totale"}}, "parole": [{testo, capita}]}"""
+    Una parola che nessun attributo ha ma che e' scritta nei nomi («90» delle curve, «sfera») restringe per nome e torna in
+    "testo" (la pagina del tipo la mette nella sua ricerca). Le misure valgono anche con le equivalenti (DN15 = 1/2").
+    -> {"per": {id: {"filtri": [{chiave, valori, testo}], "testo", "catalogo", "n", "totale"}}, "parole": [{testo, capita}]}"""
     ids = [int(x) for x in famiglie if str(x).lstrip("-").isdigit()][:40]
     if not ids or not (testo or "").strip():
         return {"per": {}, "parole": []}
@@ -1001,9 +1095,9 @@ def filtri_tipo(famiglie, testo, catalogo=""):
         incerto = (" OR EXISTS (SELECT 1 FROM tipo_incerto t WHERE t.codice = m.codice AND t.famiglia_id = ANY(%s) "
                    "AND NOT t.principale)") if ha_tipo_incerto() else ""
         p = [ids] + ([ids] if incerto else [])
-        cur.execute("SELECT m.codice, m.catalogo, coalesce(m.marca, ''), m.famiglia_id FROM materiale m WHERE (m.famiglia_id = ANY(%s)"
-                    + incerto + ")" + (" AND m.catalogo = %s" if catalogo else ""), p + ([catalogo] if catalogo else []))
-        art = {c: (cat, marca, fid) for c, cat, marca, fid in cur.fetchall()}
+        cur.execute("SELECT m.codice, m.catalogo, coalesce(m.marca, ''), m.famiglia_id, coalesce(m.nomev1, '') FROM materiale m "
+                    "WHERE (m.famiglia_id = ANY(%s)" + incerto + ")" + (" AND m.catalogo = %s" if catalogo else ""), p + ([catalogo] if catalogo else []))
+        art = {c: (cat, marca, fid, nome) for c, cat, marca, fid, nome in cur.fetchall()}
         fam_di = {c: {v[2]} for c, v in art.items()}
         if incerto:
             cur.execute("SELECT codice, famiglia_id FROM tipo_incerto WHERE famiglia_id = ANY(%s) AND NOT principale", (ids,))
@@ -1021,6 +1115,7 @@ def filtri_tipo(famiglie, testo, catalogo=""):
 
     # le parole della frase: prima le misure (come le legge il motore, una per genere: «1/2 ff» = 1/2" e femmina/femmina),
     # poi i numeri da soli e le parole
+    testo = motore.correggi_chiavi(testo, motore.INDICE)[0]      # «mezza pollice» = mezzo pollice, come nella ricerca
     resto, trovate = motore.misure(testo, domanda=True)
     pezzi = []
     for scritta, alt in trovate:
@@ -1030,7 +1125,7 @@ def filtri_tipo(famiglie, testo, catalogo=""):
         for pref, gs in gruppi.items():
             # scritta come la scrivono i cataloghi («mezzo pollice» -> 1/2", «ff» -> femmina/femmina)
             t = motore._etichetta_misura(max(gs, key=lambda g: len(g.partition(":")[2])))
-            pezzi.append(("misura", t, gs))
+            pezzi.append(("misura", t, gs | {g for g, _ in motore._equivalenti(gs)}))
     for w in re.findall(r"[\w./,\"'-]+", resto):
         w = w.strip(".,-'")
         if not w or w == "§" or w in motore.STOP:
@@ -1071,7 +1166,7 @@ def filtri_tipo(famiglie, testo, catalogo=""):
 
     # nomi dei cataloghi e delle marche (parole di 3+ lettere) -> catalogo
     nomi_cat = {}
-    for cat, marca, _ in art.values():
+    for cat, marca, _, _ in art.values():
         for nome in {cat, marca}:
             for t in re.findall(r"[a-z0-9]+", motore.normalizza(nome)):
                 if len(t) >= 3:
@@ -1082,6 +1177,20 @@ def filtri_tipo(famiglie, testo, catalogo=""):
             return ""
         cats = set().union(*[v for t, v in nomi_cat.items() if t.startswith(pezzo[2])] or [set()])
         return next(iter(cats)) if len(cats) == 1 else ""
+
+    nomi = {}                               # codice -> (parole del nome, gettoni delle misure)
+
+    def nel_nome(pezzo, c):
+        if c not in nomi:
+            n = motore.normalizza(art[c][3])
+            nomi[c] = (n, set().union(set(), *[alt for _, alt in motore.misure(n)[1]]))
+        n, misurate = nomi[c]
+        tipo, _, x = pezzo
+        if tipo == "misura":
+            return bool(x & misurate)
+        if tipo == "numero":
+            return any(abs(float(v.replace(",", ".")) - x) < 1e-9 for v in _RX_NUM_SOLO.findall(n))
+        return any(t.startswith(x) for t in re.findall(r"[a-zø0-9]+", n))
 
     marche = {p[1]: marca_di(p) for p in pezzi}
     per, capite, chiavi = {}, {}, {}        # chiavi: testo -> {chiave scelta: quanti tipi}
@@ -1094,7 +1203,7 @@ def filtri_tipo(famiglie, testo, catalogo=""):
                     chiavi.setdefault(t, {})["catalogo"] = 1
         corr = {c for c, fs in fam_di.items() if fid in fs and (not cat_scelto or art[c][0] == cat_scelto)}
         totale = sum(1 for fs in fam_di.values() if fid in fs)
-        filtri, mancano = [], []
+        filtri, mancano, nel_testo = [], [], []
         for pezzo in pezzi:                    # ogni parola restringe gli articoli rimasti (la marca prima di tutto)
             if marche.get(pezzo[1]):
                 continue
@@ -1104,6 +1213,13 @@ def filtri_tipo(famiglie, testo, catalogo=""):
                     if combacia(pezzo, k, v, num):
                         conta.setdefault(k, {}).setdefault(v, set()).add(c)
             if not conta:
+                con_nome = {c for c in corr if nel_nome(pezzo, c)}
+                if con_nome:                    # nessun attributo, ma e' scritto nel nome: restringe per nome
+                    corr = con_nome
+                    nel_testo.append(pezzo[1])
+                    chiavi.setdefault(pezzo[1], {})["nome"] = chiavi.get(pezzo[1], {}).get("nome", 0) + len(corr)
+                    capite[pezzo[1]] = True
+                    continue
                 capite.setdefault(pezzo[1], False)
                 mancano.append(pezzo[1])
                 continue
@@ -1117,11 +1233,11 @@ def filtri_tipo(famiglie, testo, catalogo=""):
             restano = {(k, v) for c in corr for k, v, _ in attr.get(c, ())}
             for f in filtri:
                 f["valori"] = [v for v in f["valori"] if (f["chiave"], v) in restano] or f["valori"]
-        per[fid] = {"filtri": filtri, "catalogo": cat_scelto, "n": 0 if mancano else len(corr), "totale": totale,
-                    "mancano": mancano}
+        per[fid] = {"filtri": filtri, "testo": " ".join(nel_testo), "catalogo": cat_scelto,
+                    "n": 0 if mancano else len(corr), "totale": totale, "mancano": mancano}
     # per ogni parola capita: l'attributo che le e' stato dato nei tipi con piu' articoli (per dire «Attacco 1/2"»)
     ordine = {p[1]: i for i, p in enumerate(pezzi)}
-    return {"per": per, "parole": [{"testo": t, "capita": ok, "chiave": max(chiavi[t], key=chiavi[t].get) if chiavi.get(t) else "",
+    return {"per": per, "parole": [{"testo": t, "capita": ok, "chiave": max(chiavi[t], key=chiavi[t].get) if chiavi.get(t) else ("nome" if ok else ""),
                                     "marca": marche.get(t, ""), "misura": any(p[1] == t and p[0] == "misura" for p in pezzi)}
                                    for t, ok in sorted(capite.items(), key=lambda x: ordine.get(x[0], 99))]}
 
@@ -1242,10 +1358,81 @@ def info_catalogo(catalogo):
     return con_cursore(esegui)
 
 
+# ---- le liste chieste a ogni apertura della pagina (2026-12-08) --------------------------------------------------------
+# /api/cataloghi e /api/famiglie contano tutti gli attributi (0,6-1,5 s) e la pagina aspetta la prima prima di mostrarsi,
+# ma cambiano solo quando cambia il database (o uno dei file JSON delle famiglie): la risposta pronta (JSON e gzip) si
+# tiene in memoria con la «firma» di quando e' stata calcolata, e si ricalcola quando la firma e' diversa.
+_TABELLE_LISTE = ["materiale", "materiale_attributo", "attributo", "attributo_candidato", "famiglia", "famiglia_proposta",
+                  "tipo_incerto"]
+_LISTE = {}                        # (funzione, catalogo) -> (firma, JSON, JSON compresso)
+_LOCK_LISTE = threading.Lock()     # un calcolo alla volta: chi arriva insieme aspetta e trova la risposta pronta
+
+
+def firma_liste():
+    """Cambia quando cambiano le liste: righe inserite / cambiate / cancellate di ogni tabella (contatori di PostgreSQL,
+    ~1 ms, aggiornati entro un secondo circa), il suo file (cambia con TRUNCATE o un database ripristinato) e le date dei
+    file JSON che entrano nell'elenco delle famiglie."""
+    def leggi(cur):
+        cur.execute("SELECT relname, n_tup_ins, n_tup_upd, n_tup_del, pg_relation_filenode(relid) "
+                    "FROM pg_stat_user_tables WHERE relname = ANY(%s) ORDER BY relid", (_TABELLE_LISTE,))
+        return tuple(cur.fetchall())
+
+    def data(percorso):
+        try:
+            return os.path.getmtime(percorso)
+        except OSError:
+            return None
+    return con_cursore(leggi), tuple(data(f) for f in (FILE_COPERTINE, FILE_NUOVE, FILE_LAVORI, ricerca.FILE_ALIAS))
+
+
+def lista_pronta(funzione, catalogo=""):
+    """(JSON, JSON compresso) di funzione(catalogo), o di funzione() senza catalogo, dalla memoria se niente e' cambiato."""
+    chiave = (funzione.__name__, catalogo)
+    firma = firma_liste()          # letta PRIMA del calcolo: un cambiamento durante il calcolo lo fa rifare la volta dopo
+    pronta = _LISTE.get(chiave)
+    if pronta and pronta[0] == firma:
+        return pronta[1:]
+    with _LOCK_LISTE:
+        pronta = _LISTE.get(chiave)
+        if pronta and pronta[0] == firma:
+            return pronta[1:]
+        dati = funzione(catalogo) if catalogo else funzione()
+        corpo = json.dumps(dati, ensure_ascii=False).encode("utf-8")
+        compresso = gzip.compress(corpo, compresslevel=5, mtime=0)
+        if not catalogo or dati.get("totale"):     # un catalogo che non esiste (scritto nell'indirizzo) non occupa memoria
+            _LISTE[chiave] = (firma, corpo, compresso)
+        return corpo, compresso
+
+
+COMPRIMI_DA = 1024                 # byte: le risposte di testo / JSON piu' grandi si mandano compresse (gzip)
+
+
 class Handler(BaseHTTPRequestHandler):
-    def invia(self, stato, corpo, tipo):
+    def accetta_gzip(self):
+        """True se il browser accetta le risposte compresse con gzip (intestazione Accept-Encoding; «gzip;q=0» = no)."""
+        for parte in (self.headers.get("Accept-Encoding") or "").split(","):
+            nome, _, resto = parte.partition(";")
+            if nome.strip().lower() == "gzip":
+                q = resto.strip().lower()
+                if not q.startswith("q="):
+                    return True
+                try:
+                    return float(q[2:]) > 0
+                except ValueError:
+                    return False
+        return False
+
+    def invia(self, stato, corpo, tipo, compresso=None):
+        """Le risposte di testo e JSON da COMPRIMI_DA byte in su vanno compresse con gzip a chi le accetta (2026-12-08): gli
+        articoli di «a pressare» passano da 1.600 a 72 KB (6 ms per comprimerli), la pagina da 126 a 35 KB. Livello 5: il 6
+        e il 9 tolgono il 3-6% in piu' e costano il 20-60% in piu'."""
         self.send_response(stato)
         self.send_header("Content-Type", tipo)
+        if len(corpo) >= COMPRIMI_DA and tipo.startswith(("text/", "application/json")):
+            self.send_header("Vary", "Accept-Encoding")
+            if self.accetta_gzip():
+                corpo = compresso or gzip.compress(corpo, compresslevel=5, mtime=0)
+                self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(corpo)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -1276,6 +1463,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def json(self, dati):
         self.invia(200, json.dumps(dati, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def json_pronto(self, corpo, compresso):
+        """Come json(), per una risposta gia' scritta e compressa (lista_pronta)."""
+        self.invia(200, corpo, "application/json; charset=utf-8", compresso)
 
     def autorizzato(self):
         if CREDENZIALI is None:
@@ -1374,11 +1565,11 @@ class Handler(BaseHTTPRequestHandler):
                 elif url.path == "/api/foto":
                     self.json(riepilogo_foto())
                 elif url.path == "/api/cataloghi":
-                    self.json(elenco_cataloghi())
+                    self.json_pronto(*lista_pronta(elenco_cataloghi))
                 elif url.path == "/api/info":
                     self.json(info_catalogo(arg("catalogo")[:120]))
                 elif url.path == "/api/famiglie":
-                    self.json(elenco_famiglie(arg("catalogo")[:120]))
+                    self.json_pronto(*lista_pronta(elenco_famiglie, arg("catalogo")[:120]))
                 elif url.path == "/api/candidati":
                     self.json(elenco_candidati(arg("catalogo")[:120]))
                 else:
@@ -1414,6 +1605,14 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128       # connessioni in coda mentre il sito prepara la ricerca (socketserver ne tiene 5)
+    # Su Windows SO_REUSEADDR lascia aprire la stessa porta a due copie del sito, e le richieste vanno all'una o all'altra
+    # (provato il 2026-12-08): senza, la seconda copia si ferma subito con «porta gia' occupata». Su Linux resta: serve a
+    # riaprire la porta subito dopo un riavvio, e li' non lascia aprire una porta gia' in ascolto.
+    allow_reuse_address = sys.platform != "win32"
+
+
 def main():
     global POOL, CREDENZIALI, FILE_REGISTRO
     ap = argparse.ArgumentParser()
@@ -1434,6 +1633,14 @@ def main():
         sys.exit("Il sito ascolterebbe su %s, cioe' sarebbe raggiungibile da altri computer, ma manca WEB_PASSWORD.\n"
                  "Metti WEB_UTENTE e WEB_PASSWORD nel file .env (vedi .env.example) e riavvia." % a.host)
 
+    # La porta si apre PER PRIMA (2026-12-08): se e' occupata (un'altra copia del sito ancora accesa) si esce subito, invece
+    # di preparare la ricerca (~20 s, ~300 MB) e uscire dopo: sulla VPS pm2 rilanciava il sito di continuo (56 riavvii).
+    # Le richieste che arrivano mentre si prepara la ricerca aspettano in coda e hanno risposta appena il sito e' pronto.
+    try:
+        server = Server((a.host, a.porta), Handler)
+    except OSError:
+        sys.exit("La porta %d e' gia' occupata: il sito e' probabilmente gia' acceso su http://localhost:%d" % (a.porta, a.porta))
+
     try:
         POOL = ThreadedConnectionPool(1, POOL_MAX, dbname=os.environ.get("PGDATABASE", "db_serio_finale"),
                                       host=os.environ.get("PGHOST", "localhost"), port=os.environ.get("PGPORT", "5432"),
@@ -1446,19 +1653,18 @@ def main():
         conn.rollback()
         POOL.putconn(conn)
     except Exception as e:
+        server.server_close()
         sys.exit("Non riesco a leggere il database (PostgreSQL acceso? import fatto con avvia_import.bat?): %r" % (e,))
     if n and not n_nomi:
         print("ATTENZIONE: gli articoli non hanno ancora nomeV1 e attributi: lancia arricchisci.py (o avvia_import.bat).")
+    # l'elenco delle foto si prepara in sottofondo (la prima lettura apre tutte le foto: qualche secondo), intanto la ricerca
+    threading.Thread(target=lambda: insiemi_foto(""), daemon=True).start()
+    # e le liste dell'apertura della pagina, cosi' anche il primo che entra non le aspetta
+    threading.Thread(target=lambda: [lista_pronta(f) for f in (elenco_cataloghi, elenco_famiglie)], daemon=True).start()
     if ricerca.ATTIVA:            # indice della ricerca per nome PRIMA di rispondere (~10 s): senza, le prime ricerche andrebbero
         print("Preparo la ricerca per nome…", flush=True)        # sulla ricerca semplice, lenta; i ricalcoli poi vanno in sottofondo
         motore.aggiorna(con_cursore, subito=True)
-    # l'elenco delle foto si prepara in sottofondo (la prima lettura apre tutte le foto: qualche secondo)
-    threading.Thread(target=lambda: insiemi_foto(""), daemon=True).start()
 
-    try:
-        server = ThreadingHTTPServer((a.host, a.porta), Handler)
-    except OSError:
-        sys.exit("La porta %d e' gia' occupata: il sito e' probabilmente gia' acceso su http://localhost:%d" % (a.porta, a.porta))
     url = "http://localhost:%d" % a.porta
     dove = url if a.host in ("127.0.0.1", "localhost", "::1") else "http://<indirizzo-del-server>:%d (ascolta su %s)" % (
         a.porta, a.host)
