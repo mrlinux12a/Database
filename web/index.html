@@ -202,20 +202,9 @@
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
   tbody tr:last-child td { border-bottom: 0; }
   th { position: sticky; top: 0; background: var(--riga); font-size: 12px; font-weight: 600; color: var(--tenue); white-space: nowrap; z-index: 1; }
-  th button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; color: inherit; display: inline-flex; align-items: center; gap: 4px; }
-  th button:hover { color: var(--testo); }
-  th button > .svg { width: 12px; height: 12px; opacity: 0; }
-  th button:hover > .svg, th button.attivo > .svg { opacity: 1; }
-  th button.attivo { color: var(--accento); }
   tbody tr { cursor: pointer; }
   tbody tr:hover td { background: var(--hover); }
-  td.cod { white-space: nowrap; }
-  td.nome { min-width: 280px; }
-  td.nome button { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font-weight: 500; color: var(--testo); }
-  td.nome button:hover { color: var(--accento); }
-  td.nome .fam-b { display: block; font-size: 12px; color: var(--tenue); margin-top: 2px; }
   /* prodotti: articoli con lo stesso nome, una tendina per ogni attributo che cambia tra le varianti (web/prodotti.py) */
-  td.nome .v1 { display: block; font-size: 12px; color: var(--tenue); margin-top: 2px; }
   .tendine { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 7px; cursor: default; }
   .tendine label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--tenue); }
   .tendine select { padding: 3px 26px 3px 8px; font-size: 13px; max-width: 230px; background-position: right 7px center; color: var(--testo); }
@@ -230,9 +219,6 @@
   .varianti-det tr.on td { background: var(--accento-bg); font-weight: 600; }
   .opz .c small, .leg-num { color: var(--tenue); font-weight: 400; }
   .leg-num { font-size: 11.5px; margin: 0 0 6px; }
-  td.val { min-width: 90px; max-width: 240px; }
-  td.val.corta { white-space: nowrap; }
-  td.val.vuota { color: var(--linea2); }
   button.v { border: 0; background: none; padding: 0; cursor: pointer; color: inherit; text-align: left; }
   button.v:hover { color: var(--accento); text-decoration: underline; }
 
@@ -519,10 +505,7 @@ const ICONE = {
   giu: '<path d="m6 9 6 6 6-6"/>',
   dx: '<path d="m9 6 6 6-6 6"/>',
   sx: '<path d="m15 6-6 6 6 6"/>',
-  tabella: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
-  schede: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   filtro: '<path d="M4 5h16l-6 8v5l-4 2v-7z"/>',
-  su_giu: '<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',
   freccia_su: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   freccia_giu: '<path d="M12 5v14M5 12l7 7 7-7"/>',
   esterno: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
@@ -629,14 +612,14 @@ addEventListener("pagehide", regScrivi);
 document.addEventListener("visibilitychange", () => { if (document.hidden) regScrivi(); });
 
 /* ---------------- dati comuni ---------------- */
-let META = {}, ORDINE = {}, CATALOGHI = [];
+let META = {}, CATALOGHI = [];
 const cache = { famiglie: {}, candidati: {} };
 const etichetta = (k) => (META[k] || {}).breve || k;
 const ORIGINE = { descrizione: "dalla descrizione del catalogo", codice: "dal codice fornitore", sito: "dalla scheda del produttore", web: "da una scheda di terzi" };
 
 async function caricaBase() {
   const [att, cat] = await Promise.all([api("/api/attributi"), api("/api/cataloghi")]);
-  att.attributi.forEach((a, i) => { META[a.chiave] = a; ORDINE[a.chiave] = i; });
+  att.attributi.forEach((a, i) => { META[a.chiave] = a; });
   CATALOGHI = cat.cataloghi;
   riempi($("#catalogo"), h("option", { value: "" }, "Tutti i cataloghi"),
     ...CATALOGHI.map((c) => h("option", { value: c.nome }, c.nome)));
@@ -1092,7 +1075,7 @@ async function vistaFamiglie(p, nuova) {
     await caricaFotoN();
     if (FOTO_N) for (const [k, tinta_, nota] of [["senza", 0, "Articoli di cui non c'è ancora nessuna foto"], ["bassa", 25, "Foto troppo piccola o poco nitida: da sostituire"],
         ["dubbia", 40, "Foto abbinata per serie o per somiglianza: da controllare"]])
-      if (FOTO_N[k]) schede.push(h("a", { class: "fam senza", href: indirizzo("cerca", "", { foto: k, modo: "schede" }) },
+      if (FOTO_N[k]) schede.push(h("a", { class: "fam senza", href: indirizzo("cerca", "", { foto: k }) },
         h("div", { class: "testa" }, h("div", { class: "tile", style: "--h:" + tinta_ }, icona("foto")),
           h("div", null, h("h2", null, TITOLI_FOTO[k].replace("Articoli ", "").replace(/^./, (c) => c.toUpperCase())), h("div", { class: "n" }, h("b", null, fmt(FOTO_N[k])), " articoli"))),
         h("div", { class: "piede" }, nota)));
@@ -1204,7 +1187,7 @@ function statoArticoli(vista, id, p) {
     foto: ["senza", "bassa", "dubbia", "con"].includes(p.get("foto")) ? p.get("foto") : "", v2: p.get("v2") || "",
     proposta: id === "senza" ? p.get("proposta") || "" : "",
     fam: vista === "cerca" ? p.get("fam") || "" : "", macro: p.get("macro") || "",
-    ordine: p.get("ordine") || ordineDefault(vista, p.get("q") || ""), verso: p.get("verso") === "desc" ? "desc" : "asc", modo: p.get("modo") === "schede" ? "schede" : "tabella",
+    ordine: p.get("ordine") || ordineDefault(vista, p.get("q") || ""), verso: p.get("verso") === "desc" ? "desc" : "asc",
     unisci: p.get("art") !== "1",                     // un prodotto per riga (articoli con lo stesso nome) oppure un articolo per riga
     filtri: p.getAll("f").filter((f) => f.includes("::")).map((f) => { const i = f.indexOf("::"); return [f.slice(0, i), f.slice(i + 2)]; }),
   };
@@ -1221,7 +1204,6 @@ function hashArticoli(s, cambi) {
   if (t.macro) p.set("macro", t.macro);
   if (t.ordine !== ordineDefault(t.vista, t.q)) p.set("ordine", t.ordine);
   if (t.verso === "desc") p.set("verso", "desc");
-  if (t.modo !== "tabella") p.set("modo", t.modo);
   if (!t.unisci) p.set("art", "1");
   if (t.pagina > 1) p.set("pagina", t.pagina);
   return indirizzo(t.vista, t.id, p);
@@ -1471,12 +1453,7 @@ function disegnaRisultati(d, fac, s) {
     onclick: () => vai(hashArticoli(s, { filtri: s.filtri.filter(([a, b]) => !(a === c.k && c.valori.includes(b))), pagina: 1 })) },
     h("span", null, etichetta(c.k) + ":"), c.testo, icona("x"))));
 
-  // colonne: gli attributi che cambiano tra questi articoli (e che compaiono in questa pagina)
-  const presenti = new Set(d.righe.flatMap((r) => r.attr.map((x) => x[0])));
-  const colonne = fac.attributi.filter((a) => presenti.has(a.chiave))
-    .sort((a, b) => b.articoli - a.articoli).slice(0, 8).sort((a, b) => (ORDINE[a.chiave] ?? 99) - (ORDINE[b.chiave] ?? 99)).map((a) => a.chiave);
-
-  // barra: totale, ordinamento, vista
+  // barra: totale, ordinamento, foto
   const opzOrd = [...(s.q ? [["rilevanza", "Pertinenza"]] : []), ["comune", "Più comuni prima"], ["nome", "Nome"], ["codice", "Codice"], ...fac.attributi.map((a) => ["a:" + a.chiave, etichetta(a.chiave)])];
   if (!opzOrd.some(([v]) => v === s.ordine)) opzOrd.push([s.ordine, s.ordine.startsWith("a:") ? etichetta(s.ordine.slice(2)) : s.ordine]);
   const nFiltri = s.filtri.length;
@@ -1499,18 +1476,13 @@ function disegnaRisultati(d, fac, s) {
     h("div", { class: "ordina" }, h("label", { for: "filtro-foto" }, "Foto"),
       h("select", { id: "filtro-foto", onchange: (e) => vai(hashArticoli(s, { foto: e.target.value, pagina: 1 }), true) },
         [["", "Tutte"], ["con", "Con foto"], ["senza", "Senza foto"], ["bassa", "Qualità bassa"], ["dubbia", "Da verificare"]]
-          .map(([v, t]) => h("option", { value: v, selected: v === s.foto }, t + (d.n_foto ? " (" + fmt(d.n_foto[v || "tutte"]) + ")" : ""))))),
-    h("div", { class: "segmenti", role: "group", "aria-label": "Visualizzazione" },
-      h("button", { type: "button", "aria-pressed": String(s.modo === "tabella"), onclick: () => vai(hashArticoli(s, { modo: "tabella" }), true) }, icona("tabella"), "Tabella"),
-      h("button", { type: "button", "aria-pressed": String(s.modo === "schede"), onclick: () => vai(hashArticoli(s, { modo: "schede" }), true) }, icona("schede"), "Schede")));
+          .map(([v, t]) => h("option", { value: v, selected: v === s.foto }, t + (d.n_foto ? " (" + fmt(d.n_foto[v || "tutte"]) + ")" : ""))))));
 
   const box = $("#risultati");
   if (!d.righe.length) {
     riempi(box, h("div", { class: "vuoto" }, nFiltri || s.q ? "Nessun articolo con questi filtri." : "Nessun articolo."));
-  } else if (s.modo === "schede") {
-    riempi(box, h("div", { class: "lista" }, A.prodotti.map((P) => schedaArticolo(P, s))));
   } else {
-    riempi(box, tabellaArticoli(colonne, s));
+    riempi(box, h("div", { class: "lista" }, A.prodotti.map((P) => schedaArticolo(P, s))));
   }
 
   // pagine
@@ -1583,36 +1555,6 @@ function ridisegna(vecchio, nuovo, j) {
   vecchio.replaceWith(nuovo);
   const sel = nuovo.querySelectorAll(".tendine select")[j];
   if (sel) sel.focus();
-}
-
-function tabellaArticoli(colonne, s) {
-  const intestazione = (testo, ordine, chiave) => {
-    const attivo = s.ordine === ordine;
-    return h("th", { scope: "col", "aria-sort": attivo ? (s.verso === "desc" ? "descending" : "ascending") : null },
-      h("button", { type: "button", class: attivo ? "attivo" : "", title: "Ordina per " + testo,
-        onclick: () => vai(hashArticoli(s, { ordine, verso: attivo && s.verso === "asc" ? "desc" : "asc", pagina: 1 }), true) },
-        chiave ? icAttr(chiave, true) : null, testo, icona(attivo ? (s.verso === "desc" ? "freccia_giu" : "freccia_su") : "su_giu")));
-  };
-  const mostraFam = s.vista !== "famiglia";
-  return h("div", { class: "tabella" }, h("table", null,
-    h("thead", null, h("tr", null, intestazione("Codice", "codice"), intestazione("Articolo", "nome"),
-      colonne.map((k) => intestazione(etichetta(k), "a:" + k, k)))),
-    h("tbody", null, A.prodotti.map((P) => {
-      const riga = () => {
-        const i = P.sel, r = A.righe[i];
-        const val = Object.fromEntries(r.attr.map((x) => [x[0], x[1]]));
-        const tr = h("tr", { onclick: () => apriDettaglio(P.sel, s) },
-          h("td", { class: "cod" }, h("span", { class: "mono codice" }, r.cod), P.g.n > 1 ? h("br") : null, nVarianti(P)),
-          h("td", { class: "nome" }, h("button", { type: "button", onclick: (e) => { e.stopPropagation(); apriDettaglio(P.sel, s); } }, nomeProdotto(P)),
-            P.g.n > 1 ? h("span", { class: "v1" }, r.nome || r.descr) : null,
-            mostraFam ? h("span", { class: "fam-b" }, r.famiglia || "senza famiglia") : null,
-            tendine(P, (j) => ridisegna(tr, riga(), j)), boxAmbiguita(r)),
-          colonne.map((k) => val[k] != null ? h("td", { class: "val" + (val[k].length <= 24 ? " corta" : "") }, bottoneValore(s, k, val[k])) : h("td", { class: "val vuota", "aria-label": "nessun valore" }, "—")));
-        P.ridisegna = () => { const n = riga(); tr.replaceWith(n); };
-        return tr;
-      };
-      return riga();
-    }))));
 }
 
 function schedaArticolo(P, s) {

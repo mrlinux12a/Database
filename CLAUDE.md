@@ -32,7 +32,8 @@ Leggi anche `README.md` (struttura, tabelle, esempio completo con Air Control).
    catalogo/sorelle) con il valore non inserito, nomi diversi tra catalogo e sito. Una frase dice che cosa è ambiguo e che cosa
    si è fatto («lasciato nel nome», «valore non inserito», «preso in mm come le sorelle»). `arricchisci.py` le scrive nella
    tabella `ambiguita` e l'articolo va **anche** nella famiglia «Ambiguità» (resta nel suo tipo; `arricchimento/ambiguita.py`);
-   la pagina web mostra il testo in giallo sulla scheda, in tabella e nel dettaglio; l'esportazione le porta con sé.
+   la pagina web mostra il testo in giallo sulla scheda e nel dettaglio (la vista a tabella è stata tolta il 2026-12-08: i
+   risultati sono solo a schede); l'esportazione le porta con sé.
    Esempio completo: `cataloghi/oter.py` (`AMBIGUE`, `AMBIGUI_NEL_NOME`, `_ambiguita`) e `oter_fonti.ambiguita_sito`.
    Il modo piu' semplice (usato dal 2026-11-23 in tutti gli altri 10 moduli): in fondo al modulo un blocco con
    `AMBIGUI = [(regex sul nomeV1 | funzione(cod, nome, at), "frase con %s"), ...]` e un `analizza` che chiama quello vecchio e
