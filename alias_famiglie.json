@@ -18,7 +18,11 @@
       "da_confermare": []
     },
     "Valvola miscelatrice": {
-      "alias": ["miscelatore"],
+      "alias": ["miscelatore", "miscelatrice termostatica"],
+      "da_confermare": []
+    },
+    "Miscelatore termostatico": {
+      "alias": ["miscelatrice termostatica"],
       "da_confermare": []
     },
     "Valvola termostatica / termostatizzabile": {

@@ -1,0 +1,4 @@
+{
+  "leggimi": "Correzioni a mano dei dati ricavati da deriva.py (passo 5 del piano della ricerca), applicate per ultime. Una voce per articolo e chiave: {\"codice\": \"…\", \"chiave\": \"misure | forma | tubo | tubo_misura | angolo | materiale_gruppo\", \"valore\": \"…\" oppure null per togliere il dato, \"valore_num\": numero o assente, \"unita\": \"mm\" o assente, \"perche\": \"che cosa e' sbagliato e da dove viene il valore giusto\"}. Dopo una modifica: py -3.15 deriva.py. Regola 1 del progetto: mai un valore che non e' scritto da qualche parte.",
+  "correzioni": []
+}

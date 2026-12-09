@@ -56,6 +56,31 @@ CREATE TABLE IF NOT EXISTS materiale_attributo (
 );
 CREATE INDEX IF NOT EXISTS materiale_attributo_chiave_idx ON materiale_attributo (chiave, valore);
 
+-- materiale_derivato: dati RICAVATI dai nomi, dalla Linea / Serie e dagli attributi (deriva.py, passo 5 del piano della
+-- ricerca, 2026-12-09): misure di ogni uscita, forma uguale / ridotto, tubo su cui va il raccordo, tubo Ø x spessore,
+-- angolo, gruppo del materiale. Si rifa' tutta con `py -3.15 deriva.py` dopo import_catalogo.py, arricchisci.py,
+-- importa_risultati.py o unisci_famiglie.py; non va nell'esportazione. regola = come e' stato letto, da = il testo letto,
+-- fonte = indirizzo della pagina del produttore (solo per il tubo dei sistemi).
+-- Le chiavi sono righe di `attributo` (le scrive deriva.py): misure, forma, tubo, tubo_misura, angolo, materiale_gruppo.
+-- La pagina legge la vista attributo_tutti (catalogo + ricavati, origine «ricavato»); con STRATO_DERIVATO=0 solo il catalogo.
+CREATE TABLE IF NOT EXISTS materiale_derivato (
+    codice      text NOT NULL REFERENCES materiale(codice) ON DELETE CASCADE,
+    chiave      text NOT NULL REFERENCES attributo(chiave),
+    valore      text NOT NULL,
+    valore_num  numeric,
+    unita       text,
+    regola      text NOT NULL,
+    da          text NOT NULL,
+    fonte       text,
+    PRIMARY KEY (codice, chiave)
+);
+CREATE INDEX IF NOT EXISTS materiale_derivato_chiave ON materiale_derivato (chiave, valore);
+CREATE OR REPLACE VIEW attributo_tutti AS
+    SELECT codice, chiave, valore, valore_num, unita, origine, fonte FROM materiale_attributo
+    UNION ALL
+    SELECT codice, chiave, valore, valore_num, unita, 'ricavato'::text, regola || ': ' || da || coalesce(' — ' || fonte, '')
+    FROM materiale_derivato;
+
 -- ---- famiglie e attributi candidati (lavoro per catalogo, vedi CLAUDE.md) ----------------------------------------------
 -- famiglia: l'elenco CONTROLLATO dei tipi di prodotto (vale per tutti i cataloghi: "Griglia di ripresa", "Plenum", ...)
 CREATE TABLE IF NOT EXISTS famiglia (

@@ -38,3 +38,6 @@ foto/*/*.jpg
 pacchetto_foto/
 pacchetto_foto.zip
 consegne.zip
+
+# Archivio foto troppo grande per GitHub (>100 MB): si passa a mano
+foto.zip

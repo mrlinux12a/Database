@@ -10,7 +10,8 @@ chi cerca). Non scrive nulla.
 Il registro (dal 2026-12-07) ha una riga per evento: «cerca» = una ricerca FINITA (il risultato o il menu e' rimasto sullo
 schermo 2 secondi, o si e' scelto qualcosa; «dove»: menu = il menu che si apre mentre si scrive, cerca = pagina dei
 risultati, categorie, famiglia = ricerca dentro un tipo), poi le scelte: «tipo» (un tipo di prodotto tra quelli trovati),
-«filtro», «apre» (un articolo), «tendina», «sugg» (una voce del menu), «forse» («Forse cercavi»). «s» lega le righe di una
+«filtro», «apre» (un articolo), «tendina», «sugg» (una voce del menu), «forse» («Forse cercavi»), «casella» (dal 2026-12-09:
+un clic sulle caselle della pagina Categorie, con «azione» = valore, proposta, togli, salta, altra). «s» lega le righe di una
 stessa visita (un numero a caso della scheda del browser). Le righe di prima (fino al 2026-12-07, senza «ev») erano una per
 richiesta: valgono come ricerche, senza scelte. Una ricerca senza scelte seguita subito da una frase che comincia con lei
 («valvola a» e poi «valvola a sfera») era solo una pausa mentre si scriveva e non si conta.
@@ -41,7 +42,7 @@ import re
 import time
 
 QUI = os.path.dirname(os.path.abspath(__file__))
-SCELTE = {"tipo", "filtro", "apre", "tendina", "sugg", "forse"}
+SCELTE = {"tipo", "filtro", "apre", "tendina", "sugg", "forse", "casella"}
 
 
 def leggi(percorsi, da):
@@ -202,6 +203,15 @@ def main():
         print("\nFiltri e tendine usati, per tipo (gli attributi che servono per scegliere):")
         for tipo, c in sorted(per_tipo.items(), key=lambda x: -sum(x[1].values()))[:a.quante]:
             print("  %4d  %s: %s" % (sum(c.values()), tipo, ", ".join("%s %d" % (k, v) for k, v in c.most_common(8))))
+    caselle = [r for r in righe if r["ev"] == "casella"]
+    if caselle:                                 # passo 6: le caselle della pagina Categorie (tee = Ø · Ø · Ø, angolo, tubo…)
+        print("\nCaselle usate (pagina Categorie): %d; per casella e azione: %s" % (len(caselle), ", ".join(
+            "%s %s %d" % (k, az, n) for (k, az), n in collections.Counter(
+                (r.get("chiave") or "-", r.get("azione") or "-") for r in caselle).most_common(12))))
+        elenco("Domande SALTATE (la casella non serve per quella frase?):",
+               collections.Counter((norm(r.get("q")), r.get("chiave") or "-") for r in caselle if r.get("azione") == "salta"))
+        elenco("Altre letture scelte (un numero letto male: «o 16 bar»):",
+               collections.Counter((norm(r.get("q")), r.get("valore") or "-") for r in caselle if r.get("azione") == "altra"))
     aperti = [r for r in righe if r["ev"] == "apre"]
     if aperti:
         posti = sorted(r.get("posto") or 0 for r in aperti if r.get("posto"))

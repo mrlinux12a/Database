@@ -615,6 +615,19 @@ class Indice:
         attributi = {}
         for codice, chiave, valore, num in cur.fetchall():
             attributi.setdefault(codice, []).append((chiave, valore, num))
+        # dati ricavati dai nomi (deriva.py, passo 5 del piano della ricerca, 2026-12-09): solo quelli che aggiungono parole
+        # che il nome non ha. Il tubo su cui va il raccordo («gomito 20 multistrato» trova i TECEflex, che nel nome non
+        # dicono «multistrato») e la forma uguale / ridotto («tee ridotto 20» trova i tee con le uscite diverse anche se
+        # «ridotto» non e' scritto). Misure, angolo e tubo Ø x spessore sono gia' nei nomi; il gruppo del materiale ha
+        # «(non specificato)». Con STRATO_DERIVATO=0 niente.
+        if os.environ.get("STRATO_DERIVATO", "1") != "0":
+            cur.execute("SELECT to_regclass('materiale_derivato') IS NOT NULL")
+            if cur.fetchone()[0]:
+                cur.execute("SELECT codice, chiave, valore, valore_num FROM materiale_derivato WHERE chiave = 'tubo' OR "
+                            "(chiave = 'forma' AND valore IN ('uguale', 'ridotto'))")
+                for codice, chiave, valore, num in cur.fetchall():
+                    valore = re.sub(r"\s*\(non specificat[oa]\)", "", valore)
+                    attributi.setdefault(codice, []).append((chiave, valore, num))
         cur.execute("SELECT codice, cod_fornitore, catalogo, coalesce(marca, ''), coalesce(nomev1, ''), coalesce(nomev2, ''), "
                     "coalesce(descrizione, ''), coalesce(linea, ''), coalesce(serie, ''), famiglia_id FROM materiale")
         righe = cur.fetchall()
@@ -1167,6 +1180,35 @@ def _unisci_staccate(ix, a, b):
     return None
 
 
+def non_abbiamo(condizioni):
+    """Le parole della frase che sono marche / prodotti di nessun catalogo (sinonimi_ricerca.json, «non_abbiamo») e che non
+    hanno trovato niente: [{"parola", "prova"}], dove «prova» e' che cosa proporre al suo posto."""
+    tabella = _leggi_json(FILE_SINONIMI).get("non_abbiamo", {})
+    return [{"parola": c["testo"], "prova": tabella[normalizza(c["testo"])]}
+            for c in condizioni if c.get("n") == 0 and normalizza(c["testo"]) in tabella]
+
+
+def riscritture():
+    """[(parola o frase scritta, come si legge)] da sinonimi_ricerca.json, voce «riscritture»: «te» = tee, «teflo» = teflon,
+    «raccordo a l» = gomito. La usano il motore e la pagina Categorie (che le riceve con /api/famiglie)."""
+    return _da_file("riscritture", _leggi_json(FILE_SINONIMI),
+                    lambda d: sorted(d.get("riscritture", {}).items(), key=lambda x: -len(x[0])))
+
+
+def riscrivi(q):
+    for scritta, come in riscritture():
+        q = re.sub(r"(?<![\w/.\-])" + re.escape(scritta) + r"(?![\w/.\-])", come, q, flags=re.I)
+    return q
+
+
+def intere():
+    """Le parole INTERE con un significato loro, che sembrano l'inizio o l'errore di un'altra («colla» non e' «collare» o
+    «collettore» a meta', «collante» non e' «collare» scritto male): non si correggono e, se non si stanno ancora scrivendo,
+    non si completano. Si confronta la parola come e' scritta, non la radice («coll» si completa ancora).
+    sinonimi_ricerca.json, voce «intere»."""
+    return _da_file("intere", _leggi_json(FILE_SINONIMI), lambda d: {normalizza(w) for w in d.get("intere", [])})
+
+
 def _leggi_parola(ix, tok, sin, ultima):
     """Una parola della frase -> dict: gettoni alternativi (la parola, i sinonimi, le correzioni se e' scritta male, i
     completamenti se e' a meta'), etichetta, tipo, la radice con cui si legge (per i nomi alternativi), le correzioni di
@@ -1183,7 +1225,8 @@ def _leggi_parola(ix, tok, sin, ultima):
     df = sum(ix.df(g) for g, _ in alt)
     alias1 = {k[0] for k, _ in alias() if len(k) == 1}
     corr = []                          # (radice, parola) delle correzioni, dalla piu' vicina
-    if tok.isalpha() and len(tok) >= 3:
+    intera = tok in intere()           # «colla»: ne' corretta ne' (se finita di scrivere) completata
+    if tok.isalpha() and len(tok) >= 3 and not intera:
         for c, d, n in ix.correggi(tok):
             r = radice(c)
             if r != principale and (r in ix.post or r in alias1) and r not in [x for x, _ in corr]:
@@ -1193,7 +1236,7 @@ def _leggi_parola(ix, tok, sin, ultima):
     # 3 lettere che nei nomi ci sono poco («rac», «rid», «gom», «man») sono abbreviazioni: si completano anche loro
     corta = len(principale) == 3 and n_tok < 20
     pref0 = ix.completa(radice(tok) if ultima else principale, 60) if (len(principale) >= 4 or corta or ultima and len(tok) >= 2) \
-        and principale.isalpha() else []
+        and principale.isalpha() and not (intera and not ultima) else []
     if pref0:                                   # le piu' comuni prima (sono quelle che si dicono nell'etichetta)
         pref0 = sorted(pref0, key=lambda g: -ix.df(g))[:25 if ultima else 60]
     completata = False
@@ -1249,7 +1292,7 @@ def capisci(q, ix=None, finale=False):
     («valvola a sf»), vale anche come inizio di parola."""
     ix = ix or INDICE
     finale = finale and not q.endswith(" ")
-    q, chiavi_corrette = correggi_chiavi(q, ix)
+    q, chiavi_corrette = correggi_chiavi(riscrivi(q), ix)
     resto, trovate = misure(q, domanda=True)
     conds = []
     for scritta, alt in trovate:
@@ -1459,11 +1502,20 @@ def _cerca(ix, q, finale=False):
     #     completate (le meno sicure), poi quelle trovate solo nella descrizione del catalogo («femm» di un'abbreviazione),
     #     poi le misure e le parole che non sono il TIPO di prodotto («valvola sfera 7/8» senza valvole da 7/8: si tolgono
     #     i 7/8 e si mostrano le valvole a sfera; prima si toglieva «valvola», la piu' comune), infine la piu' comune.
+    #     Il SOGGETTO della frase (la prima parola scritta che e' nel nome di una famiglia, non «kit» o «raccordo») si
+    #     toglie solo se non c'e' altro (2026-12-09: «gomito 20 multistrato» mostrava tubi, «termometro bimetallico» un
+    #     termostato).
+    soggetto = next((i for i in sorted(attive, key=lambda i: conds[i].pos)
+                     if conds[i].tipo in ("parola", "alias", "corretta")
+                     and (conds[i].tipo == "alias" or max(mappe[i].values(), default=0) >= P_FAMIGLIA - 1e-9)
+                     and not {g for g, _ in conds[i].alternative} & NON_SOGGETTI), None)
+
     def da_togliere(i):
         mp = mappe[i]
         massimo = max(mp.values()) if mp else 0
         tipo_prodotto = conds[i].tipo == "alias" or massimo >= P_FAMIGLIA * 0.6 - 1e-9     # c'e' nel nome di una famiglia
-        return (conds[i].tipo in ("corretta", "completata"), massimo <= P_DESCR + 1e-9, not tipo_prodotto, len(mp))
+        return (i != soggetto, conds[i].tipo in ("corretta", "completata"), massimo <= P_DESCR + 1e-9, not tipo_prodotto,
+                len(mp))
     while not acc and len(attive) > 1:
         vuote = [i for i in attive if not mappe[i]]
         if vuote:
@@ -1529,6 +1581,8 @@ NESSUNA = 6                       # «come» di un tipo che non ha in testa al n
 # parole che dicono la CATEGORIA, non il tipo: «raccordo curvo» e' una curva, «raccordo a T» un tee, «raccordo a gomito» un
 # gomito. Se la frase ha anche una parola che e' la prima del nome di un tipo trovato, per il tipo conta quella.
 GENERICHE = {"raccord"}
+# parole che non dicono QUALE pezzo si cerca («kit canotto»): non sono il soggetto da proteggere quando si toglie una parola
+NON_SOGGETTI = {"raccord", "kit", "set", "coppi", "ricamb", "accessor", "seri"}
 
 
 def frase_per_testa(ix, frase, fids):
@@ -1786,7 +1840,7 @@ def firma(cur):
     """Cambia quando cambiano articoli, attributi o famiglie. Prima i contatori di PostgreSQL (righe inserite / cambiate /
     cancellate: costano niente), se non si leggono un conto delle righe (qualche decimo di secondo)."""
     cur.execute("SELECT count(*), sum(n_tup_ins + n_tup_upd + n_tup_del) FROM pg_stat_user_tables "
-                "WHERE relname IN ('materiale', 'materiale_attributo', 'famiglia', 'tipo_incerto')")
+                "WHERE relname IN ('materiale', 'materiale_attributo', 'famiglia', 'tipo_incerto', 'materiale_derivato')")
     n, conta = cur.fetchone()
     if n and conta is not None:
         return ("stat", int(conta))

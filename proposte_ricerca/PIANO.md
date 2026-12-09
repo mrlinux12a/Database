@@ -19,9 +19,9 @@ scheda, restringe con i filtri e arriva al pezzo «normale» senza scorrere.
 | 1 | Prova automatica della pagina Categorie | piccolo (gli script ci sono già) | ✅ 2026-12-08 |
 | 2 | Numeri letti giusti e slot, prima versione | medio | ✅ 2026-12-08 |
 | 3 | Dentro il tipo: filtri giusti e prima i pezzi normali | medio | ✅ 2026-12-08 |
-| 4 | Le parole degli idraulici (pagina Categorie + errori della ricerca per nome) | medio | da fare |
-| 5 | Dati nuovi per i tipi più cercati (misure per uscita, forma, tubo, angolo, sistemi) | grande | da fare |
-| 6 | Slot completi (tre misure del tee, tubo, angolo) | medio, dopo il 5 | da fare |
+| 4 | Le parole degli idraulici (pagina Categorie + errori della ricerca per nome) | medio | ✅ 2026-12-09 (resta «jolly») |
+| 5 | Dati nuovi per i tipi più cercati (misure per uscita, forma, tubo, angolo, sistemi) | grande | ✅ 2026-12-09 (resta la giunzione dei Safety-Plus) |
+| 6 | Slot completi (tre misure del tee, tubo, angolo) | medio, dopo il 5 | ✅ 2026-12-09 (stampino per 5 madri) |
 | 7 | Pezzo normale prima, versione completa, e domande in cima | medio, dopo il 5 | da fare |
 | 8 | Per l'idraulico: vista pulita, «Non l'ho trovato», marca ricordata | piccolo-medio | da fare |
 | 9 | Vista per forme e foto per forma | da decidere | da decidere |
@@ -320,6 +320,35 @@ confronta con la ricerca per nome.
 - nella prova del passo 1 nessuna frase che va bene oggi peggiora;
 - «teflon», «kit canotto», «rubinetto a sfera 1/2» e «raccordo tee 16» hanno il tipo giusto nelle prime 3 schede.
 
+**Fatto in parte il 2026-12-09** (richiesta dell'utente: «se il nome non mostra una famiglia ma la ricerca per nome la
+trova, mostrala»):
+- **Riga «Forse cerchi»** sopra le schede (`forseCerchi` in `web/index.html`), al posto della regola prudente scritta
+  sopra. Compare quando nessuna scheda ha davvero tutte le parole scritte (la prima parola nel nome della cosa: «Dosatore
+  per colla» non vale per «colla»). Mostra al massimo 5 tipi trovati per nome, tolti quelli già nelle prime 8 schede; non
+  compare se la parola non c'è e resta solo un numero («loctite 55»). Un clic apre gli articoli trovati in quel tipo. Le
+  schede non cambiano. Nel registro le scelte hanno `dove: "forse"`.
+- **«colla» = adesivo:** sinonimo in `sinonimi_ricerca.json` più la voce nuova `intere` («colla», «colle», «collante»:
+  non si correggono né si completano in «collare»). Per nome «colla» dava 4.074 articoli (prima i collettori), ora 212
+  (prima le colle).
+- **Prova** (144 frasi): tipo giusto nelle prime 3 schede 125, uguale; tipo giusto visibile contando «Forse cerchi» 139
+  (la riga compare in 23 frasi); 0 peggiorate. `prova_lettura.py`, `prova_ricerca.py` e `prova_raggiungibili.py
+  --campione 6000` uguali a prima.
+
+**✅ Finito il 2026-12-09:**
+- **La parola del pezzo non si toglie più per prima** (`motore._cerca`, `NON_SOGGETTI`): «gomito 20 multistrato» toglie
+  «multistrato» (prima «gomito», e mostrava tubi); «termometro bimetallico» toglie «bimetallico».
+- **Riscritture** (`sinonimi_ricerca.json`, voce `riscritture`, usate dal motore e dalla pagina Categorie): «te» = tee,
+  «teflo» = teflon, «raccordo a L» = gomito.
+- **«miscelatrice termostatica»:** nome alternativo di «Miscelatore termostatico» e di «Valvola miscelatrice».
+- **Prodotti che non abbiamo** (voce `non_abbiamo`: loctite, canapa, frenafiletti): la pagina lo dice e propone
+  «sigillante» o «nastro ptfe» (le proposte le ho scelte io). L'avviso della pagina Categorie non scrive più «N articoli
+  contengono la frase» quando la ricerca ha tolto delle parole.
+- **Prova** (144 frasi, contro la partenza del 9/12): tipo nelle prime 3 schede 125 → 126, visibile con «Forse cerchi»
+  140, misura 71 → 72 su 80, parole 74/89 → 76/90, 0 peggiorate; le altre prove uguali.
+- **Restano:** «jolly» (serve la risposta dell'utente), «fascetta» e «bussola» nella ricerca per nome («bussola 3/4 1/2»
+  trova una chiave; le schede sono giuste), «raccordo tee» che nelle schede mostra prima i raccordi (i tee escono in
+  «Forse cerchi»). «gomito 20 multistrato» ha bisogno del tubo come dato (passo 5).
+
 ## 5. Dati nuovi per i tipi più cercati (grande)
 
 **Oggi** alcune cose che l'idraulico usa per scegliere non sono dati separati:
@@ -355,6 +384,80 @@ convenzione: la pagina lo può proporre, ma non diventa un dato.
 **Fatto quando:** ogni articolo dei tipi scelti ha misure per uscita, forma e tubo, oppure dice che non le ha; la prova
 del passo 1 le usa.
 
+**✅ Fatto il 2026-12-09.** Uno script nuovo, `deriva.py`, scrive la tabella `materiale_derivato`: 45.070 righe per
+26.678 articoli. La pagina la legge insieme ai dati del catalogo, attraverso la vista `attributo_tutti`. Sono sei dati
+nuovi, ognuno nel suo gruppo di filtri:
+
+| Dato (filtro) | Articoli | Esempio vero |
+|---|---|---|
+| Misure uscite (Attacchi) | 8.368 | Giacomini RM151 «Ø20/2x16/2x20/2»: prima solo «Ø 20 mm», ora «Ø20 · Ø16 · Ø20» |
+| Forma (Attacchi) | 6.010 | con attacco filettato 2.782, ridotto 1.715, uguale 1.513 (4.813 dalle misure, 1.197 scritta nel nome) |
+| Tubo (Uso) | 3.165 | TECEflex = multistrato, con il link alla pagina di tece.com; 2.228 da 6 pagine di produttori, 843 dal nome, 93 dalla Serie |
+| Tubo Ø x sp. (Dimensioni) | 642 | i due tee Effebi «20x2 · 16x2» e «20x2,25 · 16x2»: prima li distingueva solo la tendina «Codice» |
+| Angolo (Dimensioni) | 2.899 | «curva 90» apre il tipo con il filtro «Angolo 90°» (31 prodotti) |
+| Gruppo materiale (Materiali) | 23.986 | «acciaio» da solo = «acciaio (non specificato)» (2.477), non va tra gli «acciaio al carbonio» (437) |
+
+**Com'era e com'è ora**, con le frasi della prova:
+- **«tee 20x16x20»:** prima 4 prodotti, solo Tece e Geberit, che scrivono «20 x 16 x 20 mm». Ora sono 7: entrano anche
+  gli Effebi Tof-Multipinza e i Giacomini RM151 / RM151-G. Lo stesso vale per «tee ridotto 20 16».
+- **«tee 16x2,25»:** prima nessun filtro lo leggeva. Ora c'è il filtro «Tubo Ø x sp.», con i 2 prodotti Effebi giusti.
+- **«tee 20x2»:** nella scheda «Tee a pressare» diventa «Tubo Ø x sp. 20x2» (7 prodotti). Dove il tubo non è scritto vale
+  il Ø20, e il bottone «o Ø20» resta cliccabile.
+- **«gomito 20 multistrato», «tee 16 multistrato», «manicotto multistrato 16»:** prima «multistrato» non veniva
+  trovato, ora è il tubo. Anche la ricerca per nome lo capisce: «gomito 20 multistrato» prima dava 1.162 articoli
+  togliendo «multistrato», ora ne dà 46 senza togliere niente.
+- **«curva 90», «gomito 45 rame», «curva 30 fumi»:** l'angolo e il tubo sono letti giusti.
+
+**Più spazio di manovra:**
+- **Dettaglio dell'articolo:** ogni dato ricavato dice «ricavato dal nome» e il testo letto, per esempio «misura del tubo
+  dal nome: Ø20/2x16/2x20/2». Se il dato viene da una pagina del produttore c'è il link «fonte».
+- **Tendine dei prodotti:** usano misure, tubo Ø x sp., angolo, forma e tubo. Il gruppo del materiale resta un filtro e
+  non diventa mai una tendina.
+- **Controlli:**
+  - `deriva.py --scartati misure` dice perché un articolo non ha il dato;
+  - `--codice` e `--cerca` mostrano la regola e il testo letto;
+  - `--foto` e `--confronta` mostrano che cosa cambia;
+  - le correzioni a mano vanno in `derivati_correzioni.json`.
+- **Interruttore:** `STRATO_DERIVATO=0` spegne tutto. Con lo strato spento il sito torna come prima: le prove qui sotto
+  sono state fatte così.
+
+**Scelte fatte:**
+- Le misure per uscita si scrivono solo con 2 uscite o più. Con una sola c'è già il Ø o l'attacco del catalogo.
+- Un numero scritto da solo o insieme ad altri («16», «20x16x20») si cerca nelle misure delle uscite solo se sono in mm
+  (Ø o DN). Un pollice resta all'attacco: «gomito 1/2» e «gomito 1 zincato» sono attacchi da 1/2" e da 1".
+- «20x2» è il tubo (Ø x spessore). L'altra lettura, «Ø20», resta cliccabile.
+- Il tubo vale solo se è scritto (nome, Serie, compatibilità) o se lo dice una pagina del produttore che abbiamo letto
+  (`SISTEMI`, con indirizzo e frase su ogni riga). Due tubi diversi danno nessun valore.
+- Pagine lette e non usate:
+  - Geberit FlowFit: la pagina indica due tubi, multistrato ML e monostrato;
+  - Giacomini RM151: «tubi in plastica o multistrato»;
+  - Effebi Tof Multipinza: la pagina risponde 403;
+  - aesPRES: dice il materiale del raccordo, non quello del tubo;
+  - Plasson: ha solo tabelle.
+
+**Prove** (le stesse 173 frasi, con lo strato spento e poi acceso):
+- misura letta giusta: 74 → 79 su 87;
+- tutte le parole trovate: 84 → 88 su 99;
+- tipo nelle prime 3 schede (135/153), pezzo giusto (18/18) e campione di 2.000 prodotti: uguali;
+- **9 frasi migliorate, 0 peggiorate.** File in `proposte_ricerca/prove/categorie_2026-12-09_passo5_spento.json` e
+  `…_acceso.json`;
+- 9 frasi nuove in `prove_categorie.json` (fonte «passo5»), tutte giuste. Per «tee 20x16x20» e «tee 20x2» la risposta
+  attesa è stata aggiornata;
+- `prova_lettura.py` 183 su 183, `prova_ricerca.py` 60 su 60;
+- `prova_raggiungibili.py --campione 6000`: identica con lo strato spento e acceso;
+- nel browser (istanza di prova sulla porta 8011): schede, filtri, dettaglio con l'origine e link della fonte.
+
+**Rimasti:**
+- **Giunzione dei 232 Safety-Plus** (ancora «da precisare»): nessuna pagina letta la dice.
+- **Copertura delle misure per uscita:** 73% dei tee, 54% delle curve, 94% delle riduzioni. Molti nomi scrivono una
+  misura sola. I motivi si vedono con `deriva.py --prova`: 221 articoli senza Ø né DN, 87 campi «24÷28», 77 con più
+  gruppi di misure.
+- **Tubo di aesPRES, Geberit FlowFit e Plasson:** serve una pagina che lo dica.
+- **Lo strato si rifà a mano:** dopo `import_catalogo.py`, `arricchisci.py`, `importa_risultati.py` o
+  `unisci_famiglie.py` va lanciato `py -3.15 deriva.py` (un minuto).
+- **VPS:** oltre al codice servono la tabella e la vista nuove, quindi va caricato il database. Senza la vista il sito
+  funziona come prima.
+
 ## 6. Slot completi (medio, dopo il passo 5)
 
 **Oggi** (dopo il passo 2) ogni tipo ha una casella sola per il Ø: «16x16x16» vale come Ø16 e «20x16x20» non distingue
@@ -367,6 +470,63 @@ la derivazione.
   - curva: Ø · angolo.
 - **Un numero solo sul tee** propone il tee uguale (casella tratteggiata) e poi i ridotti.
 - **Sul telefono** le caselle vanno sotto il campo.
+
+**✅ Fatto il 2026-12-09.** Le caselle nel campo della pagina Categorie ora seguono uno «stampino» per le madri più
+cercate (`_STAMPINI` in `web/server.py`); gli altri tipi hanno le caselle delle tendine, come dopo il passo 2.
+
+| Madre | Caselle |
+|---|---|
+| Tee | misure (3 celle: Ø · Ø · Ø) · tubo |
+| Riduzione, Manicotto | misure (2 celle) · tubo |
+| Curva / Gomito | misura (1 cella) · angolo · tubo |
+| Valvola a sfera | attacco · maschio/femmina |
+
+**Com'era e com'è ora**, con frasi vere:
+- **«tee 16»:** prima una casella «Ø 16» e basta. Ora «Ø 16 · (16) · (16)»: le due celle tratteggiate sono la
+  proposta del tee uguale; un clic le riempie e la frase diventa «tee 16x16x16». Il menu della casella mostra prima i
+  pezzi con il 16 (l'uguale, poi i ridotti), poi le altre misure, ognuna con quanti prodotti ci sono. La proposta non è
+  un dato: resta una cella tratteggiata finché non la si sceglie.
+- **«tee 20 16 20»:** prima una casella sola per il Ø, che non diceva quale uscita è la derivazione. Ora tre celle in
+  quell'ordine (7 prodotti, Ø20 · Ø16 · Ø20) e l'altro ordine è un bottone «o 20 20 16». Con due numeri diversi («tee
+  ridotto 20 16») vale «20 e 16 in qualunque posto»; con lo stesso numero («tee 16 16 16») tutte le uscite.
+- **«manicotto 20»:** «Ø 20 · (20)», la proposta del manicotto uguale. **«riduzione 3/4 1/2»:** «Attacco 3/4" · 1/2"».
+- **«curva fumi 80 90»:** due caselle, «Ø 80» e «Angolo 90°».
+- **«tee»** da solo: le caselle vuote «? · ? · ?» e «Per che tubo?»; la prima è accesa con la sua domanda («Che
+  misura?»). Il menu dà solo i valori che esistono, per esempio per il tubo: multistrato 13, rame 4, acciaio inox 4…
+- **Casella piena cliccabile (P5):** il menu dice «cambia o togli»; scegliendo un valore la pagina riscrive solo le parole
+  di quella casella («valvola a sfera 1/2 ff» → maschio/femmina → «valvola a sfera 1/2" maschio/femmina»: il 1/2 resta).
+  «Togli» cancella le parole, «Salta questa domanda» spegne una casella vuota (si riaccende con «Torna a chiederlo»).
+- **Il nome della casella è la lettura del tipo (P4):** «Ø», «Attacco», «DN», o «Misure» se la frase mescola mm e
+  pollici; la casella vuota prende il nome da come scrivono la misura gli articoli del tipo.
+- **Diametro o lunghezza (P1):** comanda la parola o l'unità scritta. «tubo scarico 110 lunghezza 250» = Ø110 e
+  lunghezza 250 mm (2 articoli). Un numero da solo segue il tipo: «tubo scarico 250» nella scheda «Tubo per scarico» è la
+  lunghezza (16 articoli), con il bottone «o Ø250»; «tubo multistrato 50» è il Ø50, con «o lunghezza 50».
+- **Dati che mancano (P2):** una casella vuota si mostra solo se almeno metà degli articoli del tipo ha quel dato (nel
+  tubo multistrato niente casella «lunghezza»: 148 su 188 non l'hanno). Con un filtro la scheda dice quanti restano fuori:
+  «tee multistrato» → «119 articoli · 368 senza tubo».
+- **Sul telefono** (o quando non ci stanno) le caselle vanno sotto il campo.
+
+**Per tenere d'occhio le caselle:** il registro scrive l'evento «casella» (azione valore, proposta, togli, salta, altra) e
+`rivedi_ricerche.py` elenca le caselle usate, le domande SALTATE (quella casella non serve per quella frase?) e le altre
+letture scelte (un numero letto male: «o 16 bar»).
+
+**Prove:**
+- `prova_categorie.py` controlla anche le caselle (`"caselle"` in `prove_categorie.json`, una regex per casella scritta
+  «Ø: 16 · (16) · (16)»): 18 su 18 giuste (11 frasi che c'erano e 7 nuove, fonte «passo6»);
+- le 173 frasi di prima: **0 migliorate, 0 peggiorate** (il passo cambia le caselle, non le schede né i filtri). Con le 7
+  nuove: tipo nelle prime 3 schede 142/160, misura letta giusta 85/93, pezzo giusto 18/18, parole trovate 94/105;
+  campione di 2.000 prodotti uguale. File `proposte_ricerca/prove/categorie_2026-12-09_prima_passo6.json` e
+  `…_dopo_passo6.json`;
+- `prova_lettura.py` 183 su 183, `prova_ricerca.py` 60 su 60;
+- nel browser (istanza di prova sulla porta 8011): caselle, celle tratteggiate, menu, togli / salta, telefono 375 px,
+  indietro e avanti del browser.
+
+**Da rivedere:**
+- **«curva 90 90»** si legge come due misure uguali (Ø 90 x 90, regola del passo 2) e l'angolo si perde.
+- **Effebi 12564280 e 12564281** hanno «diametro 1 mm» nei dati del catalogo: nel menu delle curve compare «Ø1».
+- **«gomito 1/2 ff»:** le caselle sono quelle della prima scheda, «Gomito a muro / con placca di fissaggio»; la curva
+  normale («Curva / gomito filettato») è terza. È l'ordine dei tipi: passo 7.
+- **Lo stampino c'è per 5 madri.** Prima di farne altri, farlo usare a un idraulico (vedi l'idea qui sotto).
 
 ## 7. Pezzo normale prima, versione completa, e domande in cima (medio, dopo il passo 5)
 
@@ -421,9 +581,28 @@ La decisione è tua.
 - **Dopo ogni passo:**
   - le prove: `prova_lettura.py`, `prova_ricerca.py`, `prova_raggiungibili.py` (se cambia la ricerca per nome) e
     `prova_categorie.py`;
+  - se sono cambiati cataloghi, nomi o famiglie: `py -3.15 deriva.py` (strato derivato del passo 5);
   - riavviare il sito sulla porta 8001 e aggiornare la VPS (`deploy/aggiorna_vps.sh`);
   - aggiornare questo file e CLAUDE.md;
   - salvare in git quando lo chiedi tu.
+
+## Problemi da risolvere
+
+Elenco dei problemi notati strada facendo. Quando uno è risolto si segna ✅ con la data.
+
+| # | Segnato il | Problema | Esempio | Idea di soluzione | Passo |
+|---|---|---|---|---|---|
+| P1 | 2026-12-09 | ✅ 2026-12-09 **Un numero può essere diametro o lunghezza** (segnalato da te). La pagina sceglie il diametro e non propone la lunghezza. Su 1.057 tipi, 48 hanno entrambi i dati e in 18 gli stessi numeri. | Tubo per scarico: 250. Canna fumaria: 50, 100, 180, 200. Multistrato: 50 e 75 (mm o metri) | Uno standard per tipo: l'unità scritta comanda; due numeri seguono l'ordine del tipo (scarico Ø x lunghezza, multistrato Ø x spessore); il numero ambiguo mostra «o lunghezza …» | 6 |
+| P2 | 2026-12-09 | ✅ 2026-12-09 Un filtro su un dato che manca fa sparire gli articoli | Tubo multistrato: 148 su 188 senza lunghezza | Mostrare la casella solo se quasi tutti hanno il dato, o scrivere «148 senza lunghezza» | 5, 6 |
+| P3 | 2026-12-09 | ✅ 2026-12-09 Le misure del tee ridotto sono salvate in due modi | «tee 20x16x20» non trova Effebi e Giacomini (dato: solo «20 mm») | Misure per uscita: ora 7 prodotti invece di 4 | 5 |
+| P4 | 2026-12-09 | ✅ 2026-12-09 La casella nel campo dice «Ø» anche quando una scheda ha letto il numero come lunghezza | «tubo 50» nel corrugato inox (50 m) | Dire la lettura del tipo, non una sola per tutti | 6 |
+| P5 | 2026-12-09 | ✅ 2026-12-09 Una casella piena non si può cliccare: per correggere si cancella il testo | | Menu: cambia, togli, salta | 6 |
+| P6 | 2026-12-09 | Una risposta giusta della prova è troppo larga | «rubinetto a sfera 1/2» risulta giusta ma la valvola a sfera da 1/2" non compare | Correggere `prove_categorie.json` | 4 |
+
+**Idea in prova (2026-12-09):** lo «stampino»: per ogni tipo caselle in ordine fisso, una accesa con la sua domanda, solo
+i valori che esistono, clic per cambiare / togliere / saltare. Prima di farne 30, farne 5 e farli usare a un idraulico.
+I primi 5 ci sono dal passo 6 (Tee, Riduzione, Manicotto, Curva / Gomito, Valvola a sfera): ora serve la prova con un
+idraulico, e il registro dirà quali domande salta.
 
 ## Decisioni già prese (8/12)
 

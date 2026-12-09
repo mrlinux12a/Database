@@ -566,7 +566,7 @@ invece unite in una famiglia più grande.
 
 ## Trabocchetti già incontrati (Windows)
 
-* In Bash, passare codice Python con regex dentro un heredoc rovina gli escape (`\b`, `\s`): scrivi i file con lo strumento di scrittura/modifica, non con `cat <<EOF` o `python -c`. Anche `py -c "…\\b…"` (2026-11-27): nel file e' finito un carattere di controllo 0x08 al posto di `\b`, la regex non combaciava piu' e nessun errore lo diceva; per correggere un file usa uno script scritto con lo strumento di scrittura.
+* In Bash, passare codice Python con regex dentro un heredoc rovina gli escape (`\b`, `\s`): scrivi i file con lo strumento di scrittura/modifica, non con `cat <<EOF` o `python -c`. Anche `py -c "…\\b…"` (2026-11-27): nel file e' finito un carattere di controllo 0x08 al posto di `\b`, la regex non combaciava piu' e nessun errore lo diceva; per correggere un file usa uno script scritto con lo strumento di scrittura. Di nuovo il 2026-12-09: in uno script passato con heredoc una barra rovesciata a fine riga ha unito due righe e `\\\\D` e' diventato altro (assert fallito): anche gli script di correzione con barre rovesciate vanno scritti con lo strumento di scrittura.
 * Il terminale può mostrare `�` per Ø, –, °, ³: è solo la visualizzazione; i dati sono UTF-8 corretti (verifica con `PYTHONIOENCODING=utf-8`).
 * `import_catalogo.py` cancella e reinserisce le righe del catalogo: dopo ogni import rilancia `arricchisci.py` (nomi, attributi e famiglie dell'import precedente vanno persi; i risultati esportati si rimettono con `importa_risultati.py`).
 * Le descrizioni dei cataloghi sono spesso **troncate** (`All` = Alluminio, `Bco` = Bianco): sciogli solo dove inequivocabile.
@@ -799,6 +799,62 @@ invece unite in una famiglia più grande.
   «sfera»». Ora se fuori dalla macro c'e' un tipo piu' vicino alla frase (`miglioreVicinanza`) si cerca tra tutti i tipi,
   a pari vicinanza prima quelli della macro, e la barra dice «cercate in tutte le categorie, non solo in «…»»; la macro resta
   nei link solo per i suoi tipi (`macroDi`). «gomito 1/2» in «Raccordi» resta in «Raccordi».
+* **«Forse cerchi» nella pagina delle categorie** (2026-12-09, richiesta dell'utente: un nome che non mostra la famiglia ma
+  che la ricerca per nome trova): `forseCerchi` in `web/index.html` (nel blocco delle funzioni pure, la prova la usa). Se
+  NESSUNA scheda ha davvero tutte le parole (parole intere, non pezzi; la prima parola nel nome della cosa, prima di «per /
+  di / a / con»; delle parole rimaste fuori contano quelle che aprono il nome di un tipo), sopra le schede escono al massimo
+  5 tipi di `famiglie_trovate` di `/api/articoli` non gia' tra le prime 8 schede; non esce se e' stata tolta la parola e
+  resta solo un numero («loctite 55»). Le schede non cambiano. Perche' funzioni la ricerca per nome deve capire la parola:
+  se «Forse cerchi» propone cose sbagliate, di solito manca un sinonimo. La voce `intere` di `sinonimi_ricerca.json`
+  (`motore.intere`) serve per le parole che sembrano l'inizio o l'errore di un'altra: «colla» dava 4.074 collari e
+  collettori e «collante» diventava «collare» (il solo sinonimo non bastava). `prova_categorie.py` conta anche «tipo giusto
+  nelle prime 3 schede o in Forse cerchi» (140 su 144 il 2026-12-09).
+* **Parole degli idraulici, resto del passo 4** (2026-12-09): `sinonimi_ricerca.json` ha anche `riscritture` (parola o
+  frase scritta -> come si legge: «te» = tee, «teflo» = teflon, «raccordo a l» = gomito; vale per motore E pagina Categorie,
+  che le riceve con `/api/famiglie`) e `non_abbiamo` (loctite, canapa… -> che cosa proporre: le due pagine dicono che non
+  c'e', solo se la parola non trova niente). Quando nessun articolo ha tutte le parole il motore non toglie per prima la
+  parola del pezzo (la prima della frase che e' nel nome di una famiglia, non «kit» / «raccordo»: `NON_SOGGETTI`): prima
+  «gomito 20 multistrato» toglieva «gomito» e mostrava tubi.
+* **Strato derivato** (passo 5 del piano, 2026-12-09): `py -3.15 deriva.py` ricava dai nomeV1, da Linea / Serie e dagli
+  attributi sei dati in piu' per cercare e filtrare, nella tabella `materiale_derivato` (45.070 righe, 26.678 articoli):
+  `misure` (le misure di OGNI uscita, solo con 2 uscite o piu': «Ø20 · Ø16 · Ø20» del Giacomini «Ø20/2x16/2x20/2»),
+  `forma` (uguale / ridotto / con attacco filettato), `tubo` (materiale del tubo, solo se scritto nel nome, nella Serie,
+  nella compatibilita' o detto da una pagina del produttore letta: `SISTEMI`, indirizzo e frase su ogni riga; due tubi =
+  niente), `tubo_misura` («20x2,25 · 16x2»), `angolo`, `materiale_gruppo` («acciaio» da solo = «acciaio (non
+  specificato)», non al carbonio). Moduli, nomeV2 e `attributi.py` non si toccano; i dati NON vanno nell'esportazione:
+  **dopo `import_catalogo.py`, `arricchisci.py`, `importa_risultati.py` o `unisci_famiglie.py` rilanciare `deriva.py`**
+  (un minuto). La pagina li legge con la vista `attributo_tutti` (materiale_attributo + materiale_derivato, `ta()` in
+  `web/server.py`; il motore legge `tubo` e la forma uguale / ridotto) e li mostra con l'origine «ricavato dal nome», il
+  testo letto e il link «fonte»; il gruppo del materiale non e' mai una tendina (`prodotti.MAI`). `STRATO_DERIVATO=0`
+  spegne tutto (sito e motore). Controlli: `--prova`, `--codice`, `--cerca`, `--scartati misure` (perche' un articolo non ha
+  il dato), `--foto` / `--confronta`; correzioni a mano in `derivati_correzioni.json`. Nella frase della pagina Categorie
+  (`combacia` in `filtri_tipo`): le misure delle uscite valgono solo per numeri in mm (Ø, DN), un pollice resta all'attacco
+  («gomito 1 zincato» = 1", `_uscite_mm`); «20x16x20» passa alle misure se trovano tutti i tee del Ø e altri; «20x2» = tubo
+  con «o Ø20»; «curva 90» = filtro «Angolo 90°». Sulla VPS servono anche la tabella e la vista (caricare il database);
+  senza la vista il sito va come prima. Numeri e scelte in `proposte_ricerca/PIANO.md`, passo 5.
+* **Caselle della pagina Categorie** (passo 6 del piano, 2026-12-09; `filtri_tipo` in `web/server.py`, `capitoCaselle` e
+  `menuCasella` in `web/index.html`): per le madri più cercate le caselle nel campo seguono uno «stampino» fisso
+  (`_STAMPINI`: Tee = misure in 3 celle + tubo, Riduzione e Manicotto = 2 celle + tubo, Curva / Gomito = 1 cella + angolo
+  + tubo, Valvola a sfera = attacco + maschio/femmina); gli altri tipi hanno le caselle delle tendine (passo 2). Si
+  mostrano le caselle del primo tipo con articoli (`guida`). Un numero solo su tee e manicotto (`_UGUALE`) propone il
+  pezzo uguale con celle tratteggiate («tee 16» -> «16 · (16) · (16)»; un clic scrive «tee 16x16x16»: proposta della
+  pagina, non un dato); tre numeri sono le uscite in quell'ordine (l'altro ordine va in `altre`, «o 20 20 16»), due
+  numeri diversi valgono in qualunque posto, lo stesso numero ripetuto per tutte le uscite. Il nome della casella è la
+  lettura del tipo («Ø», «Attacco», «DN», «Misure»; P4). «lunghezza 250», «h 50», «sp. 2» riempiono quella casella
+  (`_RX_DATO`) e un numero solo ha l'altra lettura «o lunghezza …» / «o Ø…» (P1); una casella vuota si mostra solo se
+  almeno metà degli articoli del tipo ha il dato (`_COPERTURA`) e con un filtro la scheda scrive «N senza <dato>» (P2).
+  Ogni casella porta `valori` (solo quelli che esistono con le altre parole, con il numero di prodotti; prima quelli con
+  il numero scritto), `domanda` («Che misura?», «Per che tubo?»: la prima casella vuota è accesa), `scritta` + `occ` (le
+  parole della frase da riscrivere: la pagina le ritrova anche scritte in un altro modo, `trovaScritta` /
+  `sostituisciScritta` nel blocco delle funzioni pure) e `prima` / `dopo` (le altre parole scritte insieme: in «1/2 ff»
+  cambiando l'attacco «ff» resta). Clic su una casella: menu cambia / togli / «Salta questa domanda» (P5). Sul telefono,
+  o se non ci stanno, le caselle vanno sotto il campo. Il registro scrive l'evento «casella» (azione valore, proposta,
+  togli, salta, altra) e `rivedi_ricerche.py` elenca caselle usate, domande saltate e altre letture scelte.
+  `prova_categorie.py` controlla anche le caselle (`"caselle"` in `prove_categorie.json`, una regex per casella scritta
+  «Ø: 16 · (16) · (16)», «angolo: 90°», «tubo: ?» = vuota). Per uno stampino nuovo: frasi con le caselle attese, prova
+  prima e dopo, browser anche a 375 px. Trabocchetto: il campo della frase si riscrive dall'indirizzo (indietro / avanti,
+  un clic su una casella) solo se l'indirizzo non viene da ciò che si sta scrivendo (`input.dataset.q`); prima, cambiando
+  l'indirizzo da fuori, restava la frase vecchia e le caselle non si disegnavano.
 * **Dopo un catalogo nuovo**: `py -3.15 web/categorie.py` (le famiglie rimaste in «Altro»: aggiungere una regola) e
   `py -3.15 prova_raggiungibili.py --catalogo "Nome" --elenco persi.txt` (per ogni articolo: lo trova il codice, il nome, la
   frase «parlata» con le misure scritte in un altro modo, il nomeV1?). Al 2026-11-29 su 44.372 articoli: codice 100%,
@@ -948,4 +1004,4 @@ invece unite in una famiglia più grande.
 ## File principali
 
 `schema.sql` (tabelle) · `import_catalogo.py` · `arricchisci.py` (nomi + attributi di un catalogo) · `anteprima.py` (controllo riga per riga senza scrivere) · `arricchimento/` (`attributi.py` elenco attributi, `comuni.py`, `v2.py`, `cataloghi/` un modulo per catalogo, `tipi/` famiglie madre divise in tipi, `parse.py`/`sito.py`/`web.py`/`famiglie.py` = Air Control) · `proposte_tipi/` (proposte delle famiglie divise in tipi; `STATO.md` = fatte e da fare, lo scrive `stato_tipi.py`) ·
-`smista_famiglie.py` · `proponi_famiglie.py` · `unisci_famiglie.py` · `prova_tipi.py` (prova / fotografia / confronto di una madre divisa in tipi) · `assegna_per_prefisso.py` · `segna_nuove.py` (+ `famiglie_nuove.json`, non più usati) · `proponi_attributi.py` (`--parole`) · `controlla_regressione.py` · `esporta.py` · `importa_risultati.py` · `alias_famiglie.json` · `sinonimi_ricerca.json` · `prova_ricerca.py` (+ `prove_ricerca.json`) · `prova_raggiungibili.py` (ogni articolo si trova?) · `prova_lettura.py` (come si leggono le misure scritte dagli idraulici, senza database) · `prova_categorie.py` (+ `prove_categorie.json`: la pagina Categorie trova tipo, misura e pezzo giusti?) · `rivedi_ricerche.py` (che cosa cercano davvero sulla pagina: `log/ricerche.jsonl`) · `web/` (pagina di consultazione, `avvia_web.bat`, porta 8001; `motore.py` = ricerca per nome, `categorie.py` = macro-categorie, `ricerca.py` = ricerca semplice di prima).
+`smista_famiglie.py` · `proponi_famiglie.py` · `unisci_famiglie.py` · `prova_tipi.py` (prova / fotografia / confronto di una madre divisa in tipi) · `assegna_per_prefisso.py` · `segna_nuove.py` (+ `famiglie_nuove.json`, non più usati) · `proponi_attributi.py` (`--parole`) · `controlla_regressione.py` · `esporta.py` · `importa_risultati.py` · `alias_famiglie.json` · `sinonimi_ricerca.json` · `prova_ricerca.py` (+ `prove_ricerca.json`) · `prova_raggiungibili.py` (ogni articolo si trova?) · `prova_lettura.py` (come si leggono le misure scritte dagli idraulici, senza database) · `prova_categorie.py` (+ `prove_categorie.json`: la pagina Categorie trova tipo, misura e pezzo giusti?) · `deriva.py` (strato derivato della ricerca: misure per uscita, forma, tubo, angolo, gruppo del materiale; + `derivati_correzioni.json`) · `rivedi_ricerche.py` (che cosa cercano davvero sulla pagina: `log/ricerche.jsonl`) · `web/` (pagina di consultazione, `avvia_web.bat`, porta 8001; `motore.py` = ricerca per nome, `categorie.py` = macro-categorie, `ricerca.py` = ricerca semplice di prima).

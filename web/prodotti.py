@@ -25,12 +25,17 @@ def chiave(catalogo, nomev2, codice):
     return catalogo + "|" + (n if n else "#" + codice)
 
 
-# ordine in cui si provano gli attributi come tendine; gli altri dopo, nell'ordine della tabella attributo
+# ordine in cui si provano gli attributi come tendine; gli altri dopo, nell'ordine della tabella attributo. I dati ricavati
+# dai nomi (deriva.py, passo 5 del piano della ricerca, 2026-12-09) vengono dopo quelli del catalogo: le misure di ogni
+# uscita («Ø20 · Ø16 · Ø20») separano i tee che il catalogo distingue solo col codice (Giacomini Ø20/2x20/2x16/2 ha Ø 20 come
+# il Ø20/2x20/2x20/2), il tubo Ø x spessore i tee Effebi 16x2 e 16x2,25. Il gruppo del materiale non e' mai una tendina (c'e'
+# gia' il materiale).
 PRIMA = ["tipo_base", "diametro", "dn", "attacco", "dimensioni", "lunghezza", "altezza", "spessore", "interasse",
-         "n_derivazioni", "vie", "maschio_femmina", "filettatura", "tipo_raccordo", "pn", "sdr", "finitura", "colore",
+         "n_derivazioni", "vie", "maschio_femmina", "misure", "tubo_misura", "angolo", "forma", "tubo", "filettatura",
+         "tipo_raccordo", "pn", "sdr", "finitura", "colore",
          "materiale", "confezione", "volume_acqua", "compatibilita", "validita_ricambio", "potenza", "tensione", "portata",
          "pressione", "prevalenza", "taratura", "campo_regolazione", "temperatura", "comando", "installazione", "uso"]
-MAI = {"ean", "peso"}
+MAI = {"ean", "peso", "materiale_gruppo"}
 CODICE = "__codice"                      # tendina finale per gli articoli che nessun attributo separa
 
 

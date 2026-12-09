@@ -20,6 +20,10 @@ Le frasi e le risposte giuste sono in prove_categorie.json:
                                       parola cercata nei nomi; ogni parola rimasta senza filtro («nessuno con …») = sbagliato
    "pezzo": {"nome": regex sul nomeV2 del prodotto, "attr": {chiave: regex}}   il pezzo giusto (anche uno solo degli
                                       articoli del prodotto deve avere quei valori)
+   "caselle": [regex, ...]            le caselle della pagina (passo 6, 2026-12-09: «slot» di /api/filtri_tipo, quelle
+                                      del primo tipo con articoli): ogni regex deve combaciare con una casella scritta
+                                      «etichetta: valore», le celle con « · » e le proposte tra parentesi («Ø: 16 · (16) ·
+                                      (16)», «Attacco: 3/4" · 1/2"», «angolo: 90°», «tubo: ?» = vuota)
    "fonte": "registro" | "8/12" | "pdf" ..., "nota": "...", "stato": "da_confermare" (risposta giusta non sicura: si
    conta a parte)}
 Per ogni frase dice: (1) il tipo giusto è nelle prime 3 schede? (2) la misura è stata letta giusta? (3) il pezzo giusto è
@@ -72,7 +76,11 @@ const dati = JSON.parse(fs.readFileSync(0, "utf8"));
 const ctx = { dati, uscita: null };
 vm.runInNewContext(riga[0] + "\n" + src.slice(i, j) + `
 const fam = dati.famiglie;
+for (const v of dati.voci) v.q = riscrivi(v.q, dati.riscritture);
 uscita = dati.fase === "a" ? dati.voci.map((v) => serveCorrezione(v.q, fam))
+  : dati.fase === "c" ? dati.voci.map((v) => forseCerchi(
+      schedePerFrase(v.capito ? fraseCorretta(v.q, v.capito) : v.q, fam, v.macro || "", false), fam, v.trovati, v.ordine, v.nome_capito)
+      .map((f) => f.id))
   : dati.voci.map((v) => {
       const frase = v.capito ? fraseCorretta(v.q, v.capito) : v.q;
       const s = schedePerFrase(frase, fam, v.macro || "", false);
@@ -83,7 +91,8 @@ process.stdout.write(JSON.stringify(ctx.uscita));
 
 
 def node(fase, famiglie, voci):
-    r = subprocess.run(["node", "-e", DRIVER, INDEX], input=json.dumps({"fase": fase, "famiglie": famiglie, "voci": voci}),
+    r = subprocess.run(["node", "-e", DRIVER, INDEX], input=json.dumps(
+        {"fase": fase, "famiglie": famiglie, "voci": voci, "riscritture": motore.riscritture()}),
                        capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         sys.exit("node: " + r.stderr.strip())
@@ -97,6 +106,21 @@ def schede(famiglie, voci):
     for v, s in zip(voci, serve):
         v["capito"] = server.suggerisci(v["q"]).get("capito") if s else None
     return node("b", famiglie, voci)
+
+
+def forse(famiglie, voci, risposte):
+    """La riga «Forse cerchi» di ogni frase (forseCerchi della pagina, con i tipi della ricerca per nome di /api/articoli):
+    la aggiunge alle risposte di schede()."""
+    for v, sc in zip(voci, risposte):
+        r = server.cerca(v["q"], 1, "", "", "rilevanza", "", 0, (), "asc", False)
+        v["trovati"], v["nome_capito"] = r.get("famiglie_trovate", []), r.get("capito", [])
+        ids = sc["ids"]                                  # l'ordine sullo schermo: le schede senza articoli in fondo
+        per = server.filtri_tipo(ids[:40], sc["resto"])["per"] if sc["resto"] and ids else {}
+        spente = {i for i in ids[:40] if per.get(i) and not per[i]["n"]}
+        v["ordine"] = [i for i in ids if i not in spente] + [i for i in ids if i in spente]
+    for sc, ids in zip(risposte, node("c", famiglie, voci)):
+        sc["forse"] = ids
+    return risposte
 
 
 def norm(s):
@@ -118,10 +142,20 @@ def tipi_attesi(voce, fam_per_id):
     return nomi
 
 
+def testo_casella(s):
+    """Una casella come la mostra la pagina: «Ø: 16 · (16) · (16)» (celle; tra parentesi le proposte), «angolo: 90°»,
+    «tubo: ?» (vuota)."""
+    if s.get("celle"):
+        v = " · ".join("(%s)" % c["v"] if c.get("proposta") else c["v"] for c in s["celle"])
+    else:
+        v = s.get("valore") or "?"
+    return "%s: %s" % (s.get("etichetta") or s["chiave"], v)
+
+
 def prova_frase(voce, sc, fam_per_id, schermata):
     """sc = risposta di node per la frase. -> dizionario dei risultati (serializzabile)."""
     ids = sc["ids"]
-    ordine, per = ids, {}
+    ordine, per, r = ids, {}, None
     if sc["resto"] and ids:                             # come la pagina: filtri per le prime 40 schede, le spente in fondo
         r = server.filtri_tipo(ids[:40], sc["resto"])
         per = r["per"]
@@ -135,6 +169,9 @@ def prova_frase(voce, sc, fam_per_id, schermata):
     ris = {"q": voce["q"], "frase": sc["frase"], "tipo_letto": sc["tipo"], "resto": sc["resto"], "fuori": sc["fuori"],
            "n_schede": len(ordine), "primi": nomi[:5], "posto_tipo": posto,
            "ok_tipo": 0 < posto <= 3 if attesi else None, "stato": voce.get("stato", ""), "fonte": voce.get("fonte", "")}
+    ris["forse"] = [fam_per_id[i]["nome"] for i in sc.get("forse", []) if i in fam_per_id]
+    # (1 bis) il tipo giusto si vede subito: nelle prime 3 schede o nella riga «Forse cerchi»
+    ris["ok_visto"] = ris["ok_tipo"] or bool(attesi & set(ris["forse"])) if attesi else None
     if not attesi and ordine:                            # frase senza risposta giusta (--solo): si apre la prima scheda
         posto = 1
     fid = ordine[posto - 1] if posto else None
@@ -164,6 +201,16 @@ def prova_frase(voce, sc, fam_per_id, schermata):
                     ok = False
                     perche.append("%s ~ %s" % (chiave, rx))
             ris["ok_misure"], ris["perche_misure"] = ok, "; ".join(perche)
+    # (2 bis) le caselle (passo 6): quelle del primo tipo con articoli, come la pagina (che le chiede anche senza resto)
+    if voce.get("caselle"):
+        if not ids:
+            ris["ok_caselle"], ris["perche_caselle"] = False, "nessuna scheda"
+        else:
+            rc = r if r is not None else server.filtri_tipo(ids[:40], sc["resto"])
+            ris["caselle"] = [testo_casella(s) for s in rc.get("slot", [])]
+            ris["guida"] = fam_per_id.get(rc.get("guida"), {}).get("nome", "")
+            manca = [rx for rx in voce["caselle"] if not any(re.search(rx, t, re.I) for t in ris["caselle"])]
+            ris["ok_caselle"], ris["perche_caselle"] = not manca, "; ".join(manca)
     # parole del resto che nel tipo giusto non trovano niente: la scheda diventa «nessuno con …» e va in fondo
     ris["ok_parole"] = not ris["mancano"] if (fid and sc["resto"] and info is not None) else None
     # (3) il pezzo giusto nella prima schermata del tipo aperto con i filtri
@@ -261,11 +308,12 @@ def riepilogo(frasi):
         rr = [r for r in frasi if sel(r)]
         c = collections.Counter()
         for r in rr:
-            for k in ("ok_tipo", "ok_misure", "ok_pezzo", "ok_pezzo3", "ok_parole"):
+            for k in ("ok_tipo", "ok_visto", "ok_misure", "ok_caselle", "ok_pezzo", "ok_pezzo3", "ok_parole"):
                 if r.get(k) is not None:
                     c[k + "_n"] += 1
                     c[k] += bool(r[k])
             c["zero_schede"] += not r["n_schede"]
+            c["con_forse"] += bool(r.get("forse"))
         out[gruppo] = dict(c, frasi=len(rr))
     per_fonte = collections.defaultdict(collections.Counter)
     for r in frasi:
@@ -288,6 +336,11 @@ def stampa_riepilogo(rie, camp):
               "schermata %s\n   pezzo giusto nei primi 3 prodotti %s\n   tutte le parole trovate nel tipo giusto %s\n   nessuna scheda %d"
               % ("FRASI" if gruppo == "tutte" else "DA CONFERMARE", c["frasi"], x("ok_tipo"), x("ok_misure"), x("ok_pezzo"), x("ok_pezzo3"),
                  x("ok_parole"), c.get("zero_schede", 0)))
+        if "ok_visto_n" in c:
+            print("   tipo giusto nelle prime 3 schede o in «Forse cerchi» %s (la riga compare in %d frasi)"
+                  % (x("ok_visto"), c.get("con_forse", 0)))
+        if "ok_caselle_n" in c:
+            print("   caselle giuste (passo 6) %s" % x("ok_caselle"))
     print("   per fonte (tipo nelle prime 3): " + ", ".join("%s %d/%d" % (k, v["ok"], v["n"]) for k, v in sorted(rie["per_fonte"].items())))
     if camp:
         n = camp["prodotti"]
@@ -308,6 +361,11 @@ def stampa_frase(r):
     print("   tipo giusto: %s (posto %s)   misura: %s %s   pezzo: %s (posto %s)   parole trovate: %s"
           % (segno(r.get("ok_tipo")), r["posto_tipo"] or "-", segno(r.get("ok_misure")), r.get("perche_misure", ""),
              segno(r.get("ok_pezzo")), r.get("posto_pezzo", "-") or "-", segno(r.get("ok_parole"))))
+    if r.get("forse"):
+        print("   forse cerchi: %s" % " | ".join(r["forse"]))
+    if "caselle" in r:
+        print("   caselle (%s): %s   giuste: %s %s" % (r.get("guida", ""), " | ".join(r["caselle"]) or "-",
+                                                    segno(r.get("ok_caselle")), r.get("perche_caselle", "")))
     if r["tipo_aperto"]:
         print("   aperto «%s»: filtri %s%s%s%s, %s prodotti" % (
             r["tipo_aperto"], "; ".join("%s=%s" % (k, ",".join(v)) for k, v, _ in r["filtri"]) or "-",
@@ -333,7 +391,8 @@ def confronta(a, b):
         p = pa.get(r["q"])
         if not p:
             continue
-        for k, nome in (("ok_tipo", "tipo"), ("ok_misure", "misura"), ("ok_pezzo", "pezzo"), ("ok_pezzo3", "pezzo nei primi 3"), ("ok_parole", "parole")):
+        for k, nome in (("ok_tipo", "tipo"), ("ok_misure", "misura"), ("ok_caselle", "caselle"), ("ok_pezzo", "pezzo"),
+                        ("ok_pezzo3", "pezzo nei primi 3"), ("ok_parole", "parole")):
             if p.get(k) is None or r.get(k) is None or bool(p[k]) == bool(r[k]):
                 continue
             posto = {"ok_tipo": "posto_tipo", "ok_pezzo": "posto_pezzo", "ok_pezzo3": "posto_pezzo"}.get(k)
@@ -386,13 +445,14 @@ def main():
         per_q = {v["q"]: v for v in voci}
         voci = [per_q.get(q, {"q": q}) for q in a.solo]
     t1 = time.time()
-    risposte = schede(famiglie, [{"q": v["q"], "macro": v.get("macro", "")} for v in voci])
+    domande = [{"q": v["q"], "macro": v.get("macro", "")} for v in voci]
+    risposte = forse(famiglie, domande, schede(famiglie, domande))
     with ThreadPoolExecutor(6) as ex:
         frasi = list(ex.map(lambda x: prova_frase(x[0], x[1], fam_per_id, a.schermata), zip(voci, risposte)))
     print("%d frasi provate in %.0f s" % (len(frasi), time.time() - t1), flush=True)
     if a.mostra or a.errori or a.solo:
         for r in frasi:
-            if a.mostra or a.solo or any(r.get(k) is False for k in ("ok_tipo", "ok_misure", "ok_pezzo", "ok_parole")):
+            if a.mostra or a.solo or any(r.get(k) is False for k in ("ok_tipo", "ok_misure", "ok_caselle", "ok_pezzo", "ok_parole")):
                 stampa_frase(r)
         print()
     camp = None

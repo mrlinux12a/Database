@@ -387,19 +387,40 @@
   .cerca.con-capito { position: relative; }
   .capito-input { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); display: flex; gap: 6px;
     max-width: 55%; flex-wrap: nowrap; overflow: hidden; pointer-events: none; font-size: 13px; }
-  .capito-input .pill { white-space: nowrap; }
-  .capito-input .pill.no { color: var(--tenue2); text-decoration: line-through; }
-  /* caselle dei dati principali del tipo (passo 2 del piano della ricerca, 2026-12-08) e altre letture di un numero */
-  .capito-input .slot { pointer-events: auto; cursor: pointer; background: transparent; border: 1px dashed var(--linea2); color: var(--tenue); }
-  .capito-input .slot.piena { border-style: solid; background: var(--accento-bg); color: var(--accento); border-color: transparent; }
-  .capito-input .alt { pointer-events: auto; cursor: pointer; border: 0; background: none; padding: 0; font: inherit; font-size: 12px;
+  .capito-input .pill, .capito-sotto .pill { white-space: nowrap; }
+  .capito-input .pill.no, .capito-sotto .pill.no { color: var(--tenue2); text-decoration: line-through; }
+  /* caselle dei dati principali del tipo (passo 2 del piano della ricerca, 2026-12-08; passo 6, 2026-12-09: tee = Ø · Ø · Ø,
+     curva = Ø · angolo, celle tratteggiate = proposta, la prima vuota accesa con la sua domanda) e altre letture di un numero */
+  .cerca-blocco { position: relative; max-width: 720px; }
+  .capito-sotto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
+  .capito-sotto[hidden] { display: none; }
+  .pill.slot { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px 0 0; font-size: 13px; line-height: 24px;
+    background: transparent; border: 1px dashed var(--linea2); color: var(--tenue); }
+  .pill.slot button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .pill.slot .apri { display: inline-flex; align-items: center; gap: 4px; padding-left: 9px; border-radius: 999px; }
+  .pill.slot .nome { font-size: 12px; opacity: .8; }
+  .pill.slot .sep { opacity: .55; }
+  .pill.slot.piena { border-style: solid; border-color: transparent; background: var(--accento-bg); color: var(--accento); }
+  .pill.slot .cella.proposta { font-weight: 600; line-height: 18px; padding: 0 5px; border: 1px dashed currentColor; border-radius: 6px; opacity: .7; }
+  .pill.slot .cella.proposta:hover { opacity: 1; background: var(--card); }
+  .pill.slot.accesa { border: 1px solid var(--accento); color: var(--accento); background: var(--card); box-shadow: 0 0 0 3px var(--accento-bg); }
+  .pill.slot.accesa .domanda { font-weight: 600; }
+  .pill.slot.saltata { opacity: .5; }
+  .capito-input .pill.slot, .capito-input .alt { pointer-events: auto; }
+  .capito-input .alt, .capito-sotto .alt { cursor: pointer; border: 0; background: none; padding: 0; font: inherit; font-size: 12px;
     color: var(--accento); text-decoration: underline dotted; white-space: nowrap; }
-  .menu-slot { position: absolute; right: 40px; top: calc(100% + 6px); z-index: 31; background: var(--card); border: 1px solid var(--linea2);
-    border-radius: 12px; box-shadow: var(--ombra2); padding: 8px; width: min(440px, 92%); max-height: 300px; overflow: auto; }
+  .menu-slot { position: absolute; left: 0; top: 100%; z-index: 31; background: var(--card); border: 1px solid var(--linea2);
+    border-radius: 12px; box-shadow: var(--ombra2); padding: 8px; width: min(460px, 100%); max-height: 320px; overflow: auto; }
   .menu-slot[hidden] { display: none; }
   .menu-slot .tit-sug { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue2); margin-bottom: 6px; }
+  .menu-slot .sotto-tit { font-size: 12px; color: var(--tenue); margin: 8px 0 4px; }
   .menu-slot .valori { display: flex; flex-wrap: wrap; gap: 5px; }
   .menu-slot button.pill { cursor: pointer; font: inherit; font-size: 12.5px; }
+  .menu-slot button.pill small { margin-left: 5px; font-size: 11px; color: var(--tenue2); }
+  .menu-slot button.pill.on { background: var(--accento); border-color: var(--accento); color: var(--accento-t); }
+  .menu-slot button.pill.on small { color: inherit; opacity: .8; }
+  .menu-slot .azioni { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--linea); }
+  .menu-slot .azioni:empty { display: none; }
   .capito-top .tit { font-weight: 600; margin-right: 4px; }
   .capito-top .nota { margin-left: auto; color: var(--tenue2); font-size: 12px; }
   .capito-top .pill.no { color: var(--tenue2); text-decoration: line-through; }
@@ -430,6 +451,12 @@
   .fam-trovate button small { color: var(--tenue2); }
   .fam-trovate button.on { background: var(--accento); border-color: var(--accento); color: var(--accento-t); }
   .fam-trovate button.on b, .fam-trovate button.on small { color: inherit; }
+  /* «Forse cerchi» della pagina Categorie: gli stessi tondini, ma sono collegamenti */
+  .fam-trovate a { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accento); background: var(--card); border-radius: 999px;
+                   padding: 5px 13px; font-size: 14px; color: var(--testo); text-decoration: none; }
+  .fam-trovate a b { font-weight: 600; color: var(--tenue); font-variant-numeric: tabular-nums; }
+  #forse { margin: 0 0 14px; }
+  #forse .lbl { font-size: 14px; }
 
   @media (max-width: 900px) {
     .top-in { gap: 14px; height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 16px 0; }
@@ -615,7 +642,16 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) regSc
 let META = {}, CATALOGHI = [];
 const cache = { famiglie: {}, candidati: {} };
 const etichetta = (k) => (META[k] || {}).breve || k;
-const ORIGINE = { descrizione: "dalla descrizione del catalogo", codice: "dal codice fornitore", sito: "dalla scheda del produttore", web: "da una scheda di terzi" };
+const ORIGINE = { descrizione: "dalla descrizione del catalogo", codice: "dal codice fornitore", sito: "dalla scheda del produttore", web: "da una scheda di terzi",
+  ricavato: "ricavato dal nome" };
+// la fonte di un valore: un indirizzo (sito, web) o, per i dati ricavati (deriva.py), «regola: testo letto — indirizzo»
+function fonteValore(orig, fonte) {
+  if (!fonte) return null;
+  const url = (fonte.match(/https?:\/\/\S+$/) || [])[0];
+  const testo = orig === "ricavato" ? fonte.replace(/\s*—\s*https?:\/\/\S+$/, "") : "";
+  return [testo ? [" · ", h("span", { class: "tenue" }, testo)] : null,
+    url ? [" · ", h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, "fonte ", icona("esterno"))] : null];
+}
 
 async function caricaBase() {
   const [att, cat] = await Promise.all([api("/api/attributi"), api("/api/cataloghi")]);
@@ -837,9 +873,12 @@ function vicinanza(nome, madre, alias, parole, qn) {
 const RX_MISURA = /\d|^[ø½¼¾]|^(mezz[oa]|pol|poll\w*|pollic\w*|quart[oi]|trequarti|ottav[oi]|dn|pn|diametro|maschio|femmina|bimaschio|bifemmina|mf|fm|ff|mm|m[\/x-]?f|f[\/x-]?f|m|f)$/i;
 const RX_NUMERO_PAROLA = /^(un|uno|due|tre|quattro|cinque|sei|novanta|quarantacinque|e)$/i;
 const RX_UNITA = /^(vie|gradi|bar|atm|volt|watt|cm|metr[oi]|litr[oi])$/i;
+// «lunghezza 250», «h 50», «sp 2»: la parola del dato resta attaccata al suo numero (passo 6: il server la legge insieme)
+const RX_DATO_PAROLA = /^(lunghezza|lungo|lunga|lungh\.?|lung\.?|l\.?|altezza|alto|alta|h\.?|spessore|sp\.?)$/i;
 function dividiFrase(q, base) {
   const w = q.trim().split(/\s+/).filter(Boolean);
   const misura = w.map((x) => RX_MISURA.test(x));
+  for (let i = 0; i < w.length - 1; i++) if (RX_DATO_PAROLA.test(w[i]) && /^\d/.test(w[i + 1])) misura[i] = true;
   // «tre quarti», «un pollice e un quarto», «tre vie»: il numero a parole e l'unita' vanno con la misura vicina
   for (let i = w.length - 1; i >= 0; i--) {
     if (RX_NUMERO_PAROLA.test(w[i]) && (misura[i + 1] || RX_UNITA.test(w[i + 1] || ""))) misura[i] = true;
@@ -868,6 +907,13 @@ function serveCorrezione(q, famiglie) {
   const w = paroleRicerca(dividiFrase(q, famiglie).tipo);
   return !famiglie.some((f) => w.every((x) => norm(f.nome + " " + (f.madre || "") + " " + (f.alias || []).join(" ")).includes(x)));
 }
+// «te» = tee, «teflo» = teflon, «raccordo a l» = gomito: le riscritture di sinonimi_ricerca.json (le stesse del motore,
+// arrivano con /api/famiglie)
+function riscrivi(q, riscritture) {
+  for (const [scritta, come] of riscritture || [])
+    q = q.replace(new RegExp("(?<![\\p{L}\\p{N}_/.\\-])" + scritta + "(?![\\p{L}\\p{N}_/.\\-])", "giu"), come);
+  return q;
+}
 // la frase con le correzioni del motore (/api/suggerisci: «valvla → valvola»)
 function fraseCorretta(q, capito) {
   let giusta = norm(q);
@@ -895,6 +941,103 @@ function schedePerFrase(frase, famiglie, macro, soloComuni) {
   }
   return { base, fuori, div, macroDi, parole, qn, nomeNorm, lista };
 }
+// «Forse cerchi» (2026-12-09, richiesta dell'utente: un nome che non mostra la famiglia ma che la ricerca per nome trova):
+// quando NESSUNA scheda ha davvero tutte le parole scritte («teflon» = nessuna scheda; «colla» e' solo un pezzo di
+// «collare»; in «kit canotto» la parola «canotto» resta fuori), i primi tipi trovati dalla ricerca per nome (`trovati` =
+// famiglie_trovate di /api/articoli) che non sono gia' tra le prime schede (`ordine` = gli id delle schede come sono sullo
+// schermo). La PRIMA parola deve essere il nome della cosa, non quello che segue «per / di / a / con»: «Dosatore per colla»
+// non e' una colla. Delle parole rimaste fuori dal nome del tipo contano solo quelle che aprono il nome di un tipo
+// («canotto», non «geberit» o «zincato»). Funzione pura.
+const FORSE_N = 5, FORSE_VISTE = 8;
+const testaRic = (n) => (n || "").split(/\s(?:per|di|da|a|con|in)\s|[(,]/i)[0];
+function forseCerchi(sch, famiglie, trovati, ordine, capito) {
+  if (!trovati || !trovati.length) return [];
+  // «loctite 55»: la parola non c'e' ed e' stata tolta, resta solo il numero: niente proposte a caso
+  if (capito && capito.some((c) => c.tolta) && capito.every((c) => c.tolta || c.tipo === "numero" || c.tipo === "misura")) return [];
+  const teste = new Set(famiglie.flatMap((f) => [f.nome, f.madre || ""].map((n) => radiceRic(tokRic(n)[0] || ""))));
+  teste.delete("");
+  const w = [...sch.parole, ...paroleRicerca(sch.div.resto).filter((x) => teste.has(x))];
+  if (!w.length) return [];
+  const c_e = (testo, x) => tokRic(testo).some((y) => y === x || radiceRic(y) === x);
+  const haTutte = (f) => {
+    const alias = (f.alias || []).join(" ");
+    return w.every((x) => c_e(f.nome + " " + (f.madre || "") + " " + alias, x))
+      && c_e(testaRic(f.nome) + " " + testaRic(f.madre) + " " + alias, w[0]);
+  };
+  if (sch.lista.some(haTutte)) return [];
+  const viste = new Set((ordine || sch.lista.map((f) => f.id)).slice(0, FORSE_VISTE));
+  return trovati.slice(0, FORSE_N).filter((f) => !viste.has(f.id));
+}
+// Caselle della pagina Categorie (passo 6 del piano della ricerca, 2026-12-09): /api/filtri_tipo dice per ogni casella le
+// parole lette («scritta», minuscole come motore.normalizza) e quante volte la stessa scritta compare prima nella frase
+// («occ»: in «curva 90 90» il primo 90 e' il Ø, il secondo l'angolo). Queste funzioni le ritrovano nella frase SCRITTA per
+// cambiarle o toglierle. Funzioni pure.
+const FRAZ_FRASE = { "½": " 1/2 ", "¼": " 1/4 ", "¾": " 3/4 ", "⅛": " 1/8 ", "⅜": " 3/8 ", "⅝": " 5/8 ", "⅞": " 7/8 " };
+const APICI = "'’‘´`′";
+// la frase come motore.normalizza (minuscolo, senza accenti, '' -> ", × -> x), con il posto di ogni carattere nella frase
+// scritta: ini[i], fin[i] = da dove a dove viene il carattere i
+function normMappa(s) {
+  s = String(s || "");
+  let t = "";
+  const ini = [], fin = [];
+  for (let i = 0; i < s.length;) {
+    let c = s[i], j = i + 1;
+    if (APICI.includes(c) && i + 1 < s.length && APICI.includes(s[i + 1])) { c = '"'; j = i + 2; }
+    else {
+      c = FRAZ_FRASE[c] || c.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      c = c.replace(/[’‘´`′]/g, "'").replace(/[”“″＂]/g, '"').replace(/×/g, "x").replace(/[÷–—]/g, "-").replace(/[φϕ⌀]/g, "ø");
+    }
+    for (const ch of c) { t += ch; ini.push(i); fin.push(j); }
+    i = j;
+  }
+  return { t, ini, fin };
+}
+// la scritta come parola intera (gli stessi confini di dove() in web/server.py: «16» non e' dentro «160» ne' «1/16»)
+function rxScritta(t) {
+  const lett = /[\p{L}\p{N}_]/u;
+  const sx = /^\d/.test(t) ? "(?<![\\d/])(?<!\\d[.,])" : lett.test(t[0]) ? "(?<![\\p{L}\\p{N}_])" : "";
+  const dx = /\d$/.test(t) ? "(?![\\d/]|[.,]\\d)" : lett.test(t[t.length - 1]) ? "(?![\\p{L}\\p{N}_])" : "";
+  return new RegExp(sx + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + dx, "gu");
+}
+// [inizio, fine) nella frase scritta della scritta (la occ-esima volta che compare; se sono meno, l'ultima), o null
+function trovaScritta(frase, scritta, occ) {
+  const m = normMappa(frase), s = normMappa(scritta).t.replace(/\s+/g, " ").trim();
+  if (!s) return null;
+  const tutte = [...m.t.matchAll(rxScritta(s))];
+  if (!tutte.length) return null;
+  const x = tutte[Math.min(occ || 0, tutte.length - 1)];
+  return [m.ini[x.index], m.fin[x.index + x[0].length - 1]];
+}
+// quante lettere cambiare per passare da a a b (per ritrovare una parola che il server ha corretto)
+function distanza(a, b) {
+  let riga = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const nuova = [i];
+    for (let j = 1; j <= b.length; j++) nuova.push(Math.min(riga[j] + 1, nuova[j - 1] + 1, riga[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    riga = nuova;
+  }
+  return riga[b.length];
+}
+// la frase con la scritta cambiata in «nuovo» ("" = tolta). Se la scritta intera non c'e' (una parola corretta dal server:
+// «police» -> «pollice»), si tolgono le sue parole una per una (anche scritte con un errore) e «nuovo» va in fondo.
+function sostituisciScritta(frase, scritta, occ, nuovo) {
+  nuovo = String(nuovo || "").trim();
+  const p = trovaScritta(frase, scritta, occ);
+  let r = frase;
+  if (p) r = frase.slice(0, p[0]) + " " + nuovo + " " + frase.slice(p[1]);
+  else {
+    for (const w of normMappa(scritta).t.split(/\s+/).filter(Boolean)) {
+      let q = trovaScritta(r, w, 0);
+      if (!q && w.length >= 4) {                        // «police» nella frase, «pollice» letto dal server
+        const m = [...r.matchAll(/\S+/g)].find((x) => { const t = normMappa(x[0]).t; return t[0] === w[0] && distanza(t, w) <= 2; });
+        if (m) q = [m.index, m.index + m[0].length];
+      }
+      if (q) r = r.slice(0, q[0]) + " " + r.slice(q[1]);
+    }
+    r += " " + nuovo;
+  }
+  return r.replace(/\s+/g, " ").trim();
+}
 // == fine della logica delle schede (prova_categorie.py legge da «FAMIGLIE» fin qui) ==
 // indirizzo del tipo con i filtri letti dal resto della frase (f=chiave::valore, catalogo = la marca scritta)
 function indirizzoTipo(f, info, macro) {
@@ -914,41 +1057,105 @@ function testoFiltri(info, r) {
   if (!info) return "";
   const glob = {};
   for (const x of (r && r.parole) || []) glob[x.testo] = x.chiave;
-  const parti = info.filtri.filter((x) => glob[x.testo] !== x.chiave)
+  const parti = info.filtri.filter((x) => !(x.testi || [x.testo]).every((t) => glob[t] === x.chiave))
     .map((x) => etichetta(x.chiave) + " " + (x.valori.length === 1 && x.valori[0].length <= 40 ? x.valori[0] : x.testo));
   if (info.testo) parti.push("nel nome «" + info.testo + "»");
   if (info.mancano.length) parti.push("nessuno con «" + info.mancano.join("», «") + "»");
-  else parti.push(fmt(info.n) + (info.n === 1 ? " articolo" : " articoli"));
+  else {
+    parti.push(fmt(info.n) + (info.n === 1 ? " articolo" : " articoli"));
+    // P2 (passo 6): il filtro toglie anche gli articoli che quel dato non lo scrivono proprio: quanti sono
+    for (const x of info.senza || []) parti.push(fmt(x.n) + " senza " + (USCITE_K.includes(x.chiave) ? "misura" : nomeChiave(x.chiave).toLowerCase()));
+  }
   return parti.join(" · ");
 }
-// «Ho capito: Attacco 1/2" · Marca Geberit · «xyz» non trovato»: quello che il resto della frase e' diventato, prima di
-// scegliere il tipo; poi il tipo si apre con questi filtri
-function capitoFiltri(r, cambia) {
-  const slot = new Set((r.slot || []).map((s) => s.chiave));
-  const pill = (x) => !x.capita ? h("span", { class: "pill no" }, x.misura ? x.testo + ": nessun articolo" : "«" + x.testo + "» non trovato")
-    : x.marca ? h("span", { class: "pill g" }, "Marca ", h("b", null, x.marca))
-    : x.chiave === "nome" ? h("span", { class: "pill" }, "nel nome ", h("b", null, x.testo))
-    : x.chiave === "angolo" ? h("span", { class: "pill" }, "Angolo ", h("b", null, x.testo + "°"))
-    : h("span", { class: "pill g", style: "--h:" + gruppo(x.chiave)[2] }, icona(gruppo(x.chiave)[1]), etichetta(x.chiave) + " ", h("b", null, x.testo));
-  // un numero che puo' voler dire due cose («tee 16»: Ø16 o 16 bar?): l'altra lettura, cliccabile
-  const altre = (x) => cambia ? (x.altre || []).map((a) => h("button", { type: "button", class: "alt",
-    title: "Leggi «" + x.testo + "» come " + etichettaSlot(a.chiave) + " (" + fmt(a.n) + " articoli)",
-    onclick: (e) => { e.preventDefault(); cambia(x.testo, a.testo); } }, "o " + a.testo)) : [];
-  const parole = (r.parole || []).filter((x) => !(x.capita && slot.has(x.chiave)));
-  // le caselle (slot) dei dati principali del tipo: piene con il valore letto, vuote con «?» (un clic mostra i valori)
-  const caselle = (r.slot || []).map((s) => {
-    const x = (r.parole || []).find((p) => p.capita && p.chiave === s.chiave);
-    return [h("span", { class: "pill slot" + (x ? " piena" : ""), "data-slot": s.chiave, title: x ? "" : "Scegli " + etichettaSlot(s.chiave) },
-      etichettaSlot(s.chiave) + " ", h("b", null, x ? x.testo + (s.chiave === "angolo" ? "°" : "") : "?")), ...(x ? altre(x) : [])];
-  });
-  return [...caselle.flat(), ...parole.flatMap((x) => [pill(x), ...altre(x)])];
+const USCITE_K = ["diametro", "attacco", "dn", "misure"];
+const nomeChiave = (k) => k === "angolo" ? "Angolo" : k === "diametro" ? "Ø" : k === "tubo" ? "Tubo" : k === "uscite" ? "Misura" : etichetta(k);
+// il nome di una casella: come il tipo ha letto le misure («Ø», «Attacco», «DN»: P4), se no il nome del dato
+const etichettaSlot = (s) => s.etichetta || nomeChiave(s.chiave);
+// una parola capita che non e' in una casella: «Marca Geberit», «nel nome sfera», «Materiale ottone»…
+function pillParola(x) {
+  if (!x.capita) return h("span", { class: "pill no" }, x.misura ? x.testo + ": nessun articolo" : "«" + x.testo + "» non trovato");
+  if (x.marca) return h("span", { class: "pill g" }, "Marca ", h("b", null, x.marca));
+  if (x.chiave === "nome") return h("span", { class: "pill" }, "nel nome ", h("b", null, x.testo));
+  if (x.chiave === "angolo") return h("span", { class: "pill" }, "Angolo ", h("b", null, x.testo.replace(/°$/, "") + "°"));
+  // «lunghezza 20» senza la sua casella: «Lunghezza 20»
+  const v = /^\D/.test(x.testo) && /\d/.test(x.testo) && ["lunghezza", "altezza", "spessore"].includes(x.chiave) ? x.testo.replace(/^\D+/, "") : x.testo;
+  return h("span", { class: "pill g", style: "--h:" + gruppo(x.chiave)[2] }, icona(gruppo(x.chiave)[1]), nomeChiave(x.chiave) + " ", h("b", null, v));
 }
-const etichettaSlot = (k) => k === "angolo" ? "Angolo" : k === "diametro" ? "Ø" : etichetta(k);
-// il testo da aggiungere alla frase per un valore scelto da una casella («16 x 16 x 16 mm» -> «16x16x16», «90°» -> «90»)
-function testoSlot(k, v) {
-  if (k === "angolo") return v.replace(/°$/, "");
-  if (["diametro", "dimensioni"].includes(k) && /^[\d.,]+( x [\d.,]+)* mm$/.test(v)) return v.replace(/ mm$/, "").replace(/ x /g, "x");
-  return v;
+// un numero che puo' voler dire due cose («tee 16»: Ø16 o 16 bar?; «tee 20 16 20» o 20 20 16?): le altre letture, cliccabili
+function altreLetture(x, az) {
+  return (x.altre || []).map((a) => h("button", { type: "button", class: "alt",
+    title: "Leggi «" + x.testo + "» come " + (a.chiave === "uscite" ? "misure in quest'ordine" : nomeChiave(a.chiave)) + " (" + fmt(a.n) + " articoli)",
+    onclick: (e) => { e.preventDefault(); az.altra(x, a); } }, "o " + a.testo));
+}
+// «Ho capito» della pagina Categorie (passo 6 del piano della ricerca, 2026-12-09): prima le CASELLE del tipo («slot» di
+// /api/filtri_tipo: tee = Ø · Ø · Ø e tubo, riduzione = Ø · Ø, curva = Ø · angolo · tubo, valvola a sfera = attacco e
+// maschio/femmina), poi le altre parole capite. Casella piena = il valore letto (celle tratteggiate = la proposta del pezzo
+// uguale: «tee 16» -> 16 · 16 · 16, un clic la scrive); la prima vuota non saltata e' ACCESA e fa la sua domanda («Che
+// angolo?»); un clic su una casella apre il suo menu (P5: i valori che esistono, Togli, Salta).
+// az = {menu(s, casella), proposta(s), altra(parola, lettura), saltata(chiave)}
+function capitoCaselle(r, az) {
+  const slot = r.slot || [], parole = r.parole || [];
+  const accesa = slot.find((s) => !s.scritta && !az.saltata(s.chiave));
+  const out = [];
+  for (const s of slot) {
+    const nome = etichettaSlot(s), piena = !!s.scritta, celle = s.celle || [];
+    const vere = celle.filter((c) => !c.proposta), proposte = celle.filter((c) => c.proposta);
+    const corpo = piena && vere.length ? vere.map((c, i) => [i ? h("span", { class: "sep" }, "·") : null, h("b", null, c.v)])
+      : piena ? [h("b", null, s.valore || s.scritta)]
+      : s === accesa ? [h("span", { class: "domanda" }, s.domanda || "Scegli " + nome)]
+      : [h("b", null, Array.from({ length: s.n_celle || 1 }, () => "?").join(" · "))];
+    const box = h("span", { "data-slot": s.chiave, class: "pill slot" + (piena ? " piena" : "") + (s === accesa ? " accesa" : "") +
+        (!piena && az.saltata(s.chiave) ? " saltata" : "") },
+      h("button", { type: "button", class: "apri", "aria-haspopup": "true",
+        title: (piena ? nome + ": cambia o togli" : (s.domanda || nome)) + " (" + fmt(s.valori.length) + " valori che esistono)",
+        onclick: (e) => { e.preventDefault(); az.menu(s, box); } }, s === accesa ? null : h("span", { class: "nome" }, nome), corpo),
+      proposte.map((c) => [h("span", { class: "sep" }, "·"), h("button", { type: "button", class: "cella proposta",
+        title: "Il pezzo uguale: " + s.proposta + " (un clic lo scrive)", onclick: (e) => { e.preventDefault(); az.proposta(s); } }, c.v)]));
+    out.push(box);
+    for (const x of parole.filter((p) => p.casella === s.chiave)) out.push(...altreLetture(x, az));
+  }
+  for (const x of parole.filter((p) => !p.casella)) out.push(pillParola(x), ...altreLetture(x, az));
+  return out;
+}
+// il menu di una casella: i valori che esistono con le altre parole della frase (quello scritto evidenziato), Togli per una
+// casella piena, Salta / Torna a chiederlo per una vuota
+function menuCasella(menu, s, az) {
+  const nome = etichettaSlot(s), piena = !!s.scritta;
+  const stesso = (t) => norm(t).replace(/["”]/g, '"').replace(/°/g, "").replace(/\s*[x×*·]\s*/g, " ").replace(/ø\s*/g, "").replace(/\s+/g, " ").trim();
+  const vere = (s.celle || []).filter((c) => !c.proposta).map((c) => c.v);
+  const attuale = piena ? stesso(vere.length ? vere.join(" ") : s.valore || s.scritta) : "";
+  const voce = (v) => h("button", { type: "button", class: "pill" + (piena && (stesso(v.testo) === attuale || stesso(v.v) === attuale) ? " on" : ""),
+    title: fmt(v.n) + (v.n === 1 ? " prodotto" : " prodotti"), onclick: () => az.scegli(s, v) }, v.v, h("small", null, fmt(v.n)));
+  const pref = s.valori.filter((v) => v.pref), altri = s.valori.filter((v) => !v.pref);
+  const valore = vere.join(" · ") || s.valore || s.scritta;
+  riempi(menu,
+    h("div", { class: "tit-sug" }, piena ? nome + ": cambia o togli" : (s.domanda || nome) + " (valori che esistono)"),
+    pref.length ? [h("div", { class: "sotto-tit" }, "Con " + valore + (s.proposta ? ": prima il pezzo uguale, poi i ridotti" : "")),
+      h("div", { class: "valori" }, pref.map(voce))] : null,
+    altri.length ? [pref.length ? h("div", { class: "sotto-tit" }, "Altre misure") : null, h("div", { class: "valori" }, altri.map(voce))] : null,
+    s.valori.length ? null : h("div", { class: "sotto-tit" }, "Nessun valore con le altre parole della frase"),
+    h("div", { class: "azioni" },
+      piena ? h("button", { type: "button", class: "btn piatto", onclick: () => az.togli(s) }, icona("x"), "Togli «" + valore + "»") : null,
+      !piena && !az.saltata(s.chiave) ? h("button", { type: "button", class: "btn piatto", onclick: () => az.salta(s) }, "Salta questa domanda") : null,
+      !piena && az.saltata(s.chiave) ? h("button", { type: "button", class: "btn piatto", onclick: () => az.riprendi(s) }, "Torna a chiederlo") : null));
+}
+// le domande saltate (tipo guida + casella): restano saltate finche' si resta nella pagina
+const SALTATE = new Set();
+// il menu si chiude con un clic fuori o con Esc
+document.addEventListener("click", (e) => {
+  const m = document.getElementById("menu-slot");
+  if (m && !m.hidden && !(e.target instanceof Element && e.target.closest("#menu-slot, .pill.slot"))) m.hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  const m = document.getElementById("menu-slot");
+  if (e.key === "Escape" && m && !m.hidden) m.hidden = true;
+});
+const MISURA_TESTO = document.createElement("canvas").getContext("2d");
+function larghezzaTesto(el) {
+  const st = getComputedStyle(el);
+  MISURA_TESTO.font = st.fontWeight + " " + st.fontSize + " " + st.fontFamily;
+  return MISURA_TESTO.measureText(el.value).width;
 }
 
 async function vistaFamiglie(p, nuova) {
@@ -959,11 +1166,12 @@ async function vistaFamiglie(p, nuova) {
   let base = macro ? d.famiglie.filter((f) => (f.macro || []).includes(macro)) : d.famiglie;
   let input = $("#cerca-fam");
   if (nuova || !input) {
-    input = h("input", { type: "search", id: "cerca-fam", autocomplete: "off", value: q, "aria-label": "Filtra le famiglie",
+    input = h("input", { type: "search", id: "cerca-fam", autocomplete: "off", value: q, "data-q": q, "aria-label": "Filtra le famiglie",
       placeholder: macro ? "Filtra i tipi di «" + macro + "»…" : "Filtra le famiglie per nome (Invio: cerca tra gli articoli)…" });
     let t;
     input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => {
       const pp = leggiHash().p;
+      input.dataset.q = input.value.trim();            // la frase che l'indirizzo avra': vistaFamiglie non la riscrive
       vai(indirizzo("famiglie", "", { q: input.value.trim(), ordine: pp.get("ordine") || "", comuni: pp.get("comuni") || "", macro: pp.get("macro") || "" }), true);
     }, 120); });
     // Invio: nessuna ricerca per nome, si esce solo dal campo (richiesta dell'utente, 2026-12-07)
@@ -972,9 +1180,13 @@ async function vistaFamiglie(p, nuova) {
       h("section", { class: "eroe" },
         h("div", null, h("h1", { id: "titolo-fam" }, macro || "Sfoglia per categoria"),
           h("p", { class: "sotto" }, "Scegli la categoria, poi il tipo di prodotto: nella pagina del tipo restringi con i filtri (misure, materiale, attacco…).")),
-        // mentre si scrive nessuna proposta: a destra nel campo solo gli attributi presi dalla frase (2026-12-07)
-        h("div", { class: "cerca grande con-capito" }, icona("cerca"), input, h("div", { class: "capito-input", id: "capito-input" }))),
+        // mentre si scrive nessuna proposta: a destra nel campo solo gli attributi presi dalla frase (2026-12-07); le
+        // caselle del tipo (passo 6) stanno nel campo se ci stanno, se no (e sul telefono) sotto il campo
+        h("div", { class: "cerca-blocco" },
+          h("div", { class: "cerca grande con-capito" }, icona("cerca"), input, h("div", { class: "capito-input", id: "capito-input" })),
+          h("div", { class: "capito-sotto", id: "capito-sotto", hidden: true }))),
       h("div", { class: "avviso", id: "avviso", hidden: true }),
+      h("div", { class: "fam-trovate", id: "forse", hidden: true }),
       h("div", { class: "barra-fam", id: "barra-fam" }),
       // registro: il tipo scelto dopo aver scritto una frase (posto = posizione della scheda, da 1)
       h("div", { class: "griglia", id: "griglia", onclick: (e) => {
@@ -984,6 +1196,9 @@ async function vistaFamiglie(p, nuova) {
           posto: [...$("#griglia").querySelectorAll("a.fam")].indexOf(a) + 1 });
       } }),
       h("section", { id: "proposte", class: "sez-proposte", hidden: true }));
+  } else if (input.dataset.q !== q) {                  // indirizzo cambiato da fuori (indietro / avanti), non scrivendo
+    input.value = q;
+    input.dataset.q = q;
   }
   input.placeholder = macro ? "Scrivi un tipo di «" + macro + "»…" : "Scrivi il tipo e le misure: valvola a sfera mezzo pollice, canotto 90 geberit…";
   function parametri(cambi) {
@@ -992,10 +1207,10 @@ async function vistaFamiglie(p, nuova) {
   }
 
   // «canotto da 90 geberit»: il nome del tipo filtra le schede, il resto diventa i filtri dei tipi (dividiFrase)
-  let frase = q;                                      // la frase, con le correzioni del motore se servono
-  if (q && serveCorrezione(q, d.famiglie)) {          // «valvla sfera»: le correzioni le sa il motore (web/motore.py)
+  let frase = riscrivi(q, d.riscritture);             // la frase, con le riscritture e le correzioni del motore se servono
+  if (q && serveCorrezione(frase, d.famiglie)) {      // «valvla sfera»: le correzioni le sa il motore (web/motore.py)
     try {
-      frase = fraseCorretta(q, (await api("/api/suggerisci", new URLSearchParams({ q }))).capito);
+      frase = fraseCorretta(frase, (await api("/api/suggerisci", new URLSearchParams({ q: frase }))).capito);
     } catch (e) { /* niente */ }
     if (input.value.trim() !== q) return;
   }
@@ -1083,21 +1298,27 @@ async function vistaFamiglie(p, nuova) {
   riempi($("#griglia"), ...(schede.length ? schede
     : [h("div", { class: "vuoto", style: "grid-column:1/-1" }, "Nessuna famiglia con questo nome.")]));
   // il resto della frase come filtri: ogni scheda apre il tipo gia' filtrato e dice quanti articoli restano
-  const capIn = $("#capito-input");
-  const mostraCapito = (figli) => { riempi(capIn, figli); input.style.paddingRight = figli.length ? (capIn.offsetWidth + 16) + "px" : ""; };
+  const capIn = $("#capito-input"), capSotto = $("#capito-sotto"), blocco = capIn.closest(".cerca-blocco");
+  // le caselle e le parole capite: nel campo, a destra, se ci stanno senza coprire il testo scritto; se no (e sul telefono)
+  // sotto il campo
+  const mostraCapito = (figli) => {
+    riempi(capIn); riempi(capSotto); capSotto.hidden = true; input.style.paddingRight = "";
+    if (!figli.length) return;
+    riempi(capIn, figli);
+    const sotto = matchMedia("(max-width: 700px)").matches || capIn.scrollWidth > capIn.clientWidth + 1 ||
+      larghezzaTesto(input) + capIn.offsetWidth + 46 + 40 + 24 > input.clientWidth;
+    if (sotto) { riempi(capIn); riempi(capSotto, figli); capSotto.hidden = false; }
+    else input.style.paddingRight = (capIn.offsetWidth + 16) + "px";
+  };
   let menuSlot = $("#menu-slot");
-  if (!menuSlot) { menuSlot = h("div", { class: "menu-slot", id: "menu-slot", hidden: true }); capIn.parentNode.appendChild(menuSlot); }
+  if (!menuSlot) { menuSlot = h("div", { class: "menu-slot", id: "menu-slot", hidden: true }); blocco.appendChild(menuSlot); }
   menuSlot.hidden = true;
   const scrivi = (v) => { input.value = v; input.dispatchEvent(new Event("input")); input.focus(); };
-  // «o 16 bar»: la parola scritta diventa l'altra lettura
-  const cambia = (da, a) => {
-    const rx = new RegExp("(^|\\s)" + da.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|$)", "i");
-    scrivi(rx.test(input.value) ? input.value.replace(rx, "$1" + a) : input.value.trim() + " " + a);
-  };
   if (!(div.tipo && q && !primoLivello && lista.length)) mostraCapito([]);
+  let filtriPronti = null;                            // finisce quando le schede sono nell'ordine definitivo
   if (div.tipo && q && !primoLivello && lista.length) {
     const tipiG = lista.slice(0, 40);
-    api("/api/filtri_tipo", new URLSearchParams({ famiglie: tipiG.map((f) => f.id).join(","), testo: div.resto,
+    filtriPronti = api("/api/filtri_tipo", new URLSearchParams({ famiglie: tipiG.map((f) => f.id).join(","), testo: div.resto,
       ...(CATALOGO ? { catalogo: CATALOGO } : {}) })).then((r) => {
       if (input.value.trim() !== q) return;
       tipiG.forEach((f, i) => {
@@ -1107,22 +1328,40 @@ async function vistaFamiglie(p, nuova) {
         el.prepend(h("div", { class: "piede filtri-sch" + (info.n ? "" : " nulla") }, testoFiltri(info, r)));
         if (!info.n) el.classList.add("spenta");
       });
-      mostraCapito(capitoFiltri(r, cambia));
-      // un clic su una casella vuota: i valori che esistono nei tipi, un clic sul valore lo aggiunge alla frase
-      for (const el of capIn.querySelectorAll(".slot:not(.piena)")) el.addEventListener("click", (e) => {
-        e.preventDefault();
-        const s = (r.slot || []).find((x) => x.chiave === el.dataset.slot);
-        if (!s) return;
-        if (!menuSlot.hidden && menuSlot.dataset.slot === s.chiave) { menuSlot.hidden = true; return; }
-        menuSlot.dataset.slot = s.chiave;
-        riempi(menuSlot, h("div", { class: "tit-sug" }, etichettaSlot(s.chiave) + ": valori che esistono"),
-          h("div", { class: "valori" }, s.valori.map((v) => h("button", { type: "button", class: "pill",
-            onclick: () => { menuSlot.hidden = true; scrivi(input.value.trim() + " " + testoSlot(s.chiave, v)); } }, v))));
-        menuSlot.hidden = false;
-      });
+      // le caselle (passo 6): un valore scelto prende il posto delle parole lette nella casella (con le altre parole scritte
+      // insieme: «1/2 ff» -> «3/4" femmina/femmina»), o va in fondo alla frase se la casella era vuota; registro: «casella»
+      const nomeGuida = (d.famiglie.find((f) => f.id === r.guida) || {}).nome || "";
+      const reg = (azione, chiave, valore) => regScelta("casella", { q: input.value.trim(), dove: "categorie", tipo: nomeGuida,
+        chiave, valore: valore || "", azione });
+      const metti = (s, nuovo) => scrivi(s.scritta ? sostituisciScritta(input.value, s.scritta, s.occ, [s.prima, nuovo, s.dopo].filter(Boolean).join(" "))
+        : input.value.trim() + " " + nuovo);
+      const az = {
+        saltata: (k) => SALTATE.has(r.guida + ":" + k),
+        menu: (s, box) => {
+          if (!menuSlot.hidden && menuSlot.dataset.slot === s.chiave) { menuSlot.hidden = true; return; }
+          menuSlot.dataset.slot = s.chiave;
+          menuCasella(menuSlot, s, az);
+          menuSlot.hidden = false;                       // sotto la casella, dentro il blocco del campo
+          menuSlot.scrollTop = 0;
+          const rb = blocco.getBoundingClientRect(), rc = box.getBoundingClientRect();
+          menuSlot.style.top = (rc.bottom - rb.top + 6) + "px";
+          menuSlot.style.left = Math.max(0, Math.min(rc.left - rb.left, rb.width - menuSlot.offsetWidth)) + "px";
+        },
+        scegli: (s, v) => { menuSlot.hidden = true; reg("valore", s.chiave, v.testo); metti(s, v.testo); },
+        proposta: (s) => { menuSlot.hidden = true; reg("proposta", s.chiave, s.proposta); metti(s, s.proposta); },
+        togli: (s) => { menuSlot.hidden = true; reg("togli", s.chiave, s.scritta); metti(s, ""); },
+        salta: (s) => { menuSlot.hidden = true; reg("salta", s.chiave); SALTATE.add(r.guida + ":" + s.chiave); disegna(); },
+        riprendi: (s) => { menuSlot.hidden = true; SALTATE.delete(r.guida + ":" + s.chiave); disegna(); },
+        // «o 16 bar»: la parola scritta diventa l'altra lettura
+        altra: (x, a) => { menuSlot.hidden = true; reg("altra", a.chiave, a.testo); scrivi(sostituisciScritta(input.value, x.scritta || x.testo, x.occ, a.testo)); },
+      };
+      const disegna = () => mostraCapito(capitoCaselle(r, az));
+      disegna();
       const g = $("#griglia");                          // i tipi senza articoli con quelle parole vanno in fondo
       for (const el of [...g.querySelectorAll("a.fam.spenta")]) g.appendChild(el);
-    }).catch(() => {});
+      const spente = new Set(tipiG.filter((f) => r.per[f.id] && !r.per[f.id].n).map((f) => f.id));
+      return [...lista.filter((f) => !spente.has(f.id)), ...lista.filter((f) => spente.has(f.id))].map((f) => f.id);
+    }).catch(() => null);
   }
 
   // famiglie da approvare (proponi_famiglie.py --prefisso --salva): proposte, non famiglie; gli articoli restano «Senza famiglia»
@@ -1140,8 +1379,8 @@ async function vistaFamiglie(p, nuova) {
       x.note.length ? h("div", { class: "piede" }, "Da confermare: " + x.note.join("; ")) : null)))] : []);
 
   // con un testo nella ricerca: quanti articoli lo contengono (in tutte le famiglie)
-  const avviso = $("#avviso");
-  if (!q) { avviso.hidden = true; return; }
+  const avviso = $("#avviso"), boxForse = $("#forse");
+  if (!q) { avviso.hidden = boxForse.hidden = true; return; }
   const par = new URLSearchParams({ q }); if (CATALOGO) par.set("catalogo", CATALOGO);
   const r = await api("/api/articoli", par);
   if (input.value.trim() !== q) return;
@@ -1151,10 +1390,33 @@ async function vistaFamiglie(p, nuova) {
     return v.length ? v : primi;
   } });
   avviso.hidden = false;
-  riempi(avviso, 
-    h("p", null, r.totale ? [conti(r.totale, r.totale_p), (r.totale === 1 ? " contiene " : " contengono ") + "«" + q + "»"]
-      : "Nessun articolo contiene «" + q + "»"),
-    r.totale ? h("a", { class: "btn primario", href: indirizzo("cerca", "", { q }) }, "Vedi gli articoli", icona("dx")) : null);
+  // un prodotto che non e' in nessun catalogo si dice, con che cosa provare; se la ricerca ha dovuto togliere delle parole
+  // non si scrive «N articoli contengono la frase», perche' non e' vero (2026-12-09)
+  const manca = r.non_abbiamo || [], tolte = r.tolte || [];
+  const soloNumeri = manca.length && (r.capito || []).every((c) => c.tolta || c.tipo === "numero" || c.tipo === "misura");
+  const quanti = r.totale && !soloNumeri;
+  riempi(avviso,
+    h("p", null,
+      manca.map((m) => ["Nei cataloghi non c'è «" + m.parola + "»: prova ",
+        h("a", { href: indirizzo("famiglie", "", { q: m.prova }), onclick: (e) => { e.preventDefault();
+          input.value = m.prova; input.dispatchEvent(new Event("input")); input.focus(); } }, "«" + m.prova + "»"), ". "]),
+      quanti ? tolte.length ? ["Nessun articolo ha tutte le parole: senza «" + tolte.join("», «") + "», ", conti(r.totale, r.totale_p)]
+          : [conti(r.totale, r.totale_p), (r.totale === 1 ? " contiene " : " contengono ") + "«" + q + "»"]
+        : manca.length ? null : "Nessun articolo contiene «" + q + "»"),
+    quanti ? h("a", { class: "btn primario", href: indirizzo("cerca", "", { q }) }, "Vedi gli articoli", icona("dx")) : null);
+  // «Forse cerchi»: i tipi trovati per nome quando le schede non hanno le parole scritte (forseCerchi); un clic apre gli
+  // articoli trovati in quel tipo
+  const ordineSchede = await filtriPronti;
+  if (input.value.trim() !== q) return;
+  const forse = soloComuni ? [] : forseCerchi(sch, d.famiglie, r.famiglie_trovate, ordineSchede, r.capito);
+  boxForse.hidden = !forse.length;
+  riempi(boxForse, forse.length ? [h("span", { class: "lbl" }, "Forse cerchi:"),
+    ...forse.map((x, i) => h("a", { href: indirizzo("cerca", "", { q, fam: x.id }),
+      title: (x.madre && x.madre !== x.nome ? x.madre + " › " : "") + x.nome,
+      onclick: () => regScelta("tipo", { q, dove: "forse", tipo: x.nome, posto: i + 1 }) },
+      x.nome, h("b", { title: contiTesto(x.n, x.np) }, fmt(x.n))))] : []);
+  if (forse.length && !lista.length) riempi($("#griglia"), h("div", { class: "vuoto", style: "grid-column:1/-1" },
+    "Nessuna famiglia con questo nome: guarda «Forse cerchi» qui sopra."));
 }
 
 const dataIt = (d) => (d || "").split("-").reverse().join("/");
@@ -1325,6 +1587,8 @@ function disegnaCapito(d, s) {
     c.map((x) => h("span", { class: "ch " + x.tipo + (x.tolta ? " tolta" : ""),
       title: x.tolta ? "Nessun articolo ha anche questa parola: non considerata" : fmt(x.n) + " articoli la contengono" }, testo(x))),
     (d.tolte || []).length ? h("span", { class: "avv" }, "Nessun articolo con tutte le parole: non considerato «" + d.tolte.join("», «") + "»") : null,
+    (d.non_abbiamo || []).map((m) => h("span", { class: "avv" }, "Nei cataloghi non c'è «" + m.parola + "»: prova ",
+      h("a", { href: indirizzo("cerca", "", { q: m.prova }) }, "«" + m.prova + "»"))),
     d.forse ? h("span", { class: "avv" }, "Forse cercavi ", h("a", { href: indirizzo("cerca", "", { q: d.forse }),
       onclick: () => regScelta("forse", { q: s.q, nuova: d.forse }) }, "«" + d.forse + "»"), "?") : null);
 }
@@ -1705,8 +1969,7 @@ function apriDettaglio(i, s) {
         h("dt", null, "Codice interno"), h("dd", { class: "mono" }, r.codice)),
       r.attr.length ? Object.entries(gruppi).map(([g, voci]) => [h("h3", { class: "g", style: "--h:" + (GRUPPI[g] || ["", 220])[1] }, icAttr(voci[0][0], true), g), h("dl", { class: "campi" }, voci.map(([k, v, orig, fonte]) => [
         h("dt", { title: (META[k] || {}).etichetta || k }, etichetta(k)),
-        h("dd", null, bottoneValore(s, k, v), h("span", { class: "orig" }, ORIGINE[orig] || orig,
-          fonte && /^https?:\/\//i.test(fonte) ? [" · ", h("a", { href: fonte, target: "_blank", rel: "noopener noreferrer" }, "fonte ", icona("esterno"))] : null))]))])
+        h("dd", null, bottoneValore(s, k, v), h("span", { class: "orig" }, ORIGINE[orig] || orig, fonteValore(orig, fonte)))]))])
         : [h("h3", null, "Attributi"), h("p", { class: "tenue" }, "Nessun attributo trovato per questo articolo.")],
       h("h3", null, "Descrizione originale del catalogo"), h("p", { class: "descr" }, r.descr)));
   $("#cassetto").querySelectorAll("button.v").forEach((b) => b.addEventListener("click", chiudiDettaglio));

@@ -46,6 +46,7 @@ import argparse
 import base64
 import gzip
 import hmac
+import itertools
 import json
 import os
 import re
@@ -365,6 +366,27 @@ def ha_tipo_incerto():
     return _TIPO_INCERTO[0]
 
 
+_DERIVATI = {"vista": None, "quando": 0.0}
+
+
+def ta():
+    """La tabella degli attributi da LEGGERE per filtrare, cercare e mostrare: «attributo_tutti» (attributi del catalogo +
+    dati ricavati dai nomi, materiale_derivato, li scrive deriva.py: passo 5 del piano della ricerca, 2026-12-09) se la
+    vista c'e', altrimenti «materiale_attributo». Con STRATO_DERIVATO=0 sempre materiale_attributo (la pagina di prima).
+    Si ricontrolla al massimo ogni 30 s (la vista si crea con deriva.py anche a sito acceso)."""
+    if os.environ.get("STRATO_DERIVATO", "1") == "0":
+        return "materiale_attributo"
+    ora = time.time()
+    if _DERIVATI["vista"] is None or (not _DERIVATI["vista"] and ora - _DERIVATI["quando"] > 30):
+        _DERIVATI["quando"] = ora
+        try:
+            _DERIVATI["vista"] = bool(con_cursore(lambda cur: cur.execute(
+                "SELECT to_regclass('attributo_tutti') IS NOT NULL") or cur.fetchone()[0]))
+        except Exception:
+            _DERIVATI["vista"] = False
+    return "attributo_tutti" if _DERIVATI["vista"] else "materiale_attributo"
+
+
 def motore_attivo():
     """True se la ricerca per nome usa il motore (indice pronto e RICERCA_SEMPLICE non impostata)."""
     return ricerca.ATTIVA and motore.INDICE.pronto
@@ -391,8 +413,10 @@ def motore_attivo():
 FILE_REGISTRO = os.environ.get("RICERCA_FILE_REGISTRO") or os.path.join(os.path.dirname(BASE), "log", "ricerche.jsonl")
 REGISTRO_ATTIVO = os.environ.get("RICERCA_REGISTRO", "1").strip().lower() not in ("0", "no", "false", "falso")
 _LOCK_REGISTRO = threading.Lock()
-EVENTI = {"cerca", "tipo", "filtro", "apre", "tendina", "sugg", "forse"}
-_CAMPI_TESTO = ("q", "dove", "tipo", "chiave", "valore", "cod", "catalogo", "nuova", "forse")
+EVENTI = {"cerca", "tipo", "filtro", "apre", "tendina", "sugg", "forse", "casella"}
+# «casella» (passo 6, 2026-12-09): un clic sulle caselle della pagina Categorie; azione = valore, proposta (il pezzo uguale),
+# togli, salta (la domanda della casella), altra (un'altra lettura di un numero: «o 16 bar»)
+_CAMPI_TESTO = ("q", "dove", "tipo", "chiave", "valore", "cod", "catalogo", "nuova", "forse", "azione")
 _CAMPI_NUMERO = ("n", "np", "posto")
 _CAMPI_ELENCO = ("tolte", "corrette", "fam")
 
@@ -526,9 +550,11 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
             where.append("m.famiglia_id = %s")
             params.append(famiglia)
 
+    tab = ta()
+
     def nel_testo(operatore):
         return ("(m.cod_fornitore {o} %s OR m.nomev1 {o} %s OR m.nomev2 {o} %s OR m.descrizione {o} %s OR EXISTS "
-                "(SELECT 1 FROM materiale_attributo x WHERE x.codice = m.codice AND x.valore {o} %s))").format(o=operatore)
+                "(SELECT 1 FROM {t} x WHERE x.codice = m.codice AND x.valore {o} %s))").format(o=operatore, t=tab)
 
     def pezzo(parola):                                   # % e _ scritti dall'utente valgono come lettere
         return re.sub(r"([\\%_])", r"\\\1", parola)
@@ -563,7 +589,7 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
     if attr == NESSUNO:
         where.append("NOT EXISTS (SELECT 1 FROM materiale_attributo x WHERE x.codice = m.codice)")
     elif attr or origine:
-        sub = "SELECT 1 FROM materiale_attributo x WHERE x.codice = m.codice"
+        sub = "SELECT 1 FROM " + tab + " x WHERE x.codice = m.codice"
         if attr:
             sub += " AND x.chiave = %s"
             params.append(attr)
@@ -577,8 +603,8 @@ def condizioni(q, attr, origine, catalogo="", famiglia=0, filtri=(), escludi="",
             per_chiave.setdefault(chiave, []).append(valore)
     for chiave, valori in per_chiave.items():
         scritti = [v for v in valori if v != NON_SPECIFICATO]
-        senza = "NOT EXISTS (SELECT 1 FROM materiale_attributo x WHERE x.codice = m.codice AND x.chiave = %s)"
-        con = "EXISTS (SELECT 1 FROM materiale_attributo x WHERE x.codice = m.codice AND x.chiave = %s AND x.valore = ANY(%s))"
+        senza = "NOT EXISTS (SELECT 1 FROM " + tab + " x WHERE x.codice = m.codice AND x.chiave = %s)"
+        con = "EXISTS (SELECT 1 FROM " + tab + " x WHERE x.codice = m.codice AND x.chiave = %s AND x.valore = ANY(%s))"
         if len(scritti) == len(valori):
             where.append(con)
             params += [chiave, valori]
@@ -655,7 +681,7 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
         p_unione = [codici_sql(risultato)]
         ordina = "rr.pos" + desc
     elif ordine.startswith("a:"):
-        sub = "(SELECT x.%s FROM materiale_attributo x WHERE x.codice = m.codice AND x.chiave = %%s)"
+        sub = "(SELECT x.%s FROM " + ta() + " x WHERE x.codice = m.codice AND x.chiave = %%s)"
         ordina = (sub % "valore_num") + desc + " NULLS LAST, lower(" + (sub % "valore") + ")" + desc + " NULLS LAST, m.codice"
         p_ordine = [ordine[2:], ordine[2:]]
     elif ordine == "nome":
@@ -713,7 +739,7 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
         attributi = {r[0]: [] for r in righe}
         if righe:
             cur.execute("SELECT x.codice, x.chiave, x.valore, x.origine, x.fonte "
-                        "FROM materiale_attributo x JOIN attributo a ON a.chiave = x.chiave "
+                        "FROM " + ta() + " x JOIN attributo a ON a.chiave = x.chiave "
                         "WHERE x.codice = ANY(%s) ORDER BY a.ordine", (list(attributi),))
             for codice, chiave, valore, orig, fonte in cur.fetchall():
                 attributi[codice].append([chiave, valore, orig, fonte])
@@ -744,6 +770,7 @@ def cerca(q, pagina, attr, origine, ordine, catalogo="", famiglia=0, filtri=(), 
             tipi = sorted(cur.fetchall(), key=lambda r: (posto.get(r[0], len(posto)), r[4]))[:14]
             capito = {"capito": [c for c in risultato["condizioni"]], "tolte": risultato["tolte"],
                       "codice": risultato["codice"], "forse": risultato.get("forse", ""),
+                      "non_abbiamo": motore.non_abbiamo(risultato["condizioni"]),
                       "famiglie_trovate": [{"id": i, "nome": n, "madre": m, "n": c, "np": npr}
                                            for i, n, m, c, _, npr in tipi]}
         uscita = [{"codice": codice, "cod": forn, "nome": nome, "nome2": nome2, "descr": descr,
@@ -881,12 +908,12 @@ def faccette(q, attr, origine, catalogo="", famiglia=0, filtri=(), chiave=""):
 
     def esegui(cur):
         cur.execute("SELECT x.chiave, count(DISTINCT x.valore), count(*) FROM materiale m "
-                    "JOIN materiale_attributo x ON x.codice = m.codice JOIN attributo a ON a.chiave = x.chiave "
+                    "JOIN " + ta() + " x ON x.codice = m.codice JOIN attributo a ON a.chiave = x.chiave "
                     "WHERE " + cond + " GROUP BY x.chiave, a.ordine HAVING count(DISTINCT x.valore) > 1 ORDER BY a.ordine", params)
         chiavi = [{"chiave": c, "valori": nv, "articoli": n} for c, nv, n in cur.fetchall()]
         valori = []
         if chiave:
-            cur.execute("SELECT x.valore, count(*) FROM materiale m JOIN materiale_attributo x ON x.codice = m.codice "
+            cur.execute("SELECT x.valore, count(*) FROM materiale m JOIN " + ta() + " x ON x.codice = m.codice "
                         "WHERE " + cond + " AND x.chiave = %s GROUP BY x.valore ORDER BY count(*) DESC, x.valore LIMIT %s",
                         params + [chiave, MAX_VALORI])
             valori = [{"valore": v, "n": n} for v, n in cur.fetchall()]
@@ -913,21 +940,10 @@ def valore_unito(chiave, valore):
 
 
 def _chiavi_slot(ids, madre, tend, var):
-    """Le chiavi delle caselle (slot) del primo tipo e dei tipi della stessa madre: a mano (_SLOT_A_MANO) o dalle tendine."""
-    m0 = madre.get(ids[0], ("", ""))
-    gruppo = [i for i in ids if m0[0] and madre.get(i, ("", ""))[0] == m0[0]] or ids[:1]
-    chiavi = _SLOT_A_MANO.get(m0[0]) or _SLOT_A_MANO.get(m0[1])
-    if not chiavi:
-        conta, nvar = {}, sum(var.get(i, 0) for i in gruppo)
-        for i in gruppo:
-            for k, n in tend.get(i, {}).items():
-                if k in _SLOT_CHIAVI:
-                    conta[k] = conta.get(k, 0) + n
-        scelte = [k for k, n in sorted(conta.items(), key=lambda x: -x[1]) if n >= max(1, 0.15 * nvar)][:3]
-        if "maschio_femmina" in scelte and "attacco" not in scelte:
-            scelte.remove("maschio_femmina")
-        chiavi = sorted(scelte, key=_SLOT_CHIAVI.index)
-    return gruppo, list(chiavi)
+    """Le chiavi dei dati principali del primo tipo (per l'ordine dei filtri della pagina del tipo): quelle delle sue
+    caselle (_stampino), con la casella delle uscite = Ø, attacco, DN e le misure ricavate dai nomi."""
+    gruppo, spec = _stampino(ids, madre, tend, var)
+    return gruppo, [k for s in spec for k in (_USCITE if s["chiave"] == "uscite" else (s["chiave"],))]
 
 
 def faccette_tutte(q, attr, origine, catalogo="", famiglia=0, filtri=()):
@@ -941,27 +957,28 @@ def faccette_tutte(q, attr, origine, catalogo="", famiglia=0, filtri=()):
     filtrate = list(dict.fromkeys(k for k, _ in filtri))
 
     def esegui(cur):
+        tab = ta()
         cur.execute("SELECT chiave FROM attributo ORDER BY ordine")
         ordine = {c: i for i, (c,) in enumerate(cur.fetchall())}
         cond, params = condizioni(q, attr, origine, catalogo, famiglia, filtri, cur=cur)
         cur.execute("SELECT count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m WHERE " + cond, params)
         totale, totale_p = cur.fetchone()
         cur.execute("SELECT x.chiave, x.valore, min(x.valore_num), count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m "
-                    "JOIN materiale_attributo x ON x.codice = m.codice WHERE " + cond + " GROUP BY 1, 2", params)
+                    "JOIN " + tab + " x ON x.codice = m.codice WHERE " + cond + " GROUP BY 1, 2", params)
         gruppi = {}
         for chiave, valore, num, n, np_ in cur.fetchall():
             if chiave not in filtrate:
                 gruppi.setdefault(chiave, []).append((valore, num, n, np_))
-        cur.execute("SELECT x.chiave, count(DISTINCT x.codice) FROM materiale m JOIN materiale_attributo x ON x.codice = m.codice "
+        cur.execute("SELECT x.chiave, count(DISTINCT x.codice) FROM materiale m JOIN " + tab + " x ON x.codice = m.codice "
                     "WHERE " + cond + " GROUP BY 1", params)
         senza = {k: totale - n for k, n in cur.fetchall()}          # articoli dell'insieme senza quell'attributo
         for chiave in filtrate:
             cond_k, params_k = condizioni(q, attr, origine, catalogo, famiglia, filtri, escludi=chiave, cur=cur)
             cur.execute("SELECT x.valore, min(x.valore_num), count(*), count(DISTINCT " + prodotti.CHIAVE_SQL + ") FROM materiale m "
-                        "JOIN materiale_attributo x ON x.codice = m.codice WHERE " + cond_k + " AND x.chiave = %s "
+                        "JOIN " + tab + " x ON x.codice = m.codice WHERE " + cond_k + " AND x.chiave = %s "
                         "GROUP BY 1", params_k + [chiave])
             gruppi[chiave] = cur.fetchall()
-            cur.execute("SELECT count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM materiale_attributo x WHERE x.codice = m.codice "
+            cur.execute("SELECT count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM " + tab + " x WHERE x.codice = m.codice "
                         "AND x.chiave = %s)) FROM materiale m WHERE " + cond_k, [chiave] + params_k)
             senza[chiave] = cur.fetchone()[0]
         attributi, costanti = [], []
@@ -989,7 +1006,7 @@ def faccette_tutte(q, attr, origine, catalogo="", famiglia=0, filtri=()):
         if famiglia and famiglia > 0:                    # in un tipo: le caselle e le tendine dei suoi prodotti
             try:
                 _, _, _, madre, tend, var = _dati_filtri_tipo([famiglia], catalogo)
-                principali = [k for k in _chiavi_slot([famiglia], madre, tend, var)[1] if k != "angolo"]
+                principali = _chiavi_slot([famiglia], madre, tend, var)[1]
                 tendine = tend.get(famiglia, {})
             except Exception as e:                       # l'ordine dei filtri non deve mai fermare la pagina
                 print("faccette_tutte: slot non letti:", repr(e), file=sys.stderr)
@@ -1114,7 +1131,7 @@ def elenco_famiglie(catalogo=""):
                         + filtro + " GROUP BY 1", p)
             gialli = dict(cur.fetchall())
         cur.execute("SELECT m.famiglia_id, x.chiave, count(DISTINCT x.valore), count(*) FROM materiale m "
-                    "JOIN materiale_attributo x ON x.codice = m.codice JOIN attributo a ON a.chiave = x.chiave "
+                    "JOIN " + ta() + " x ON x.codice = m.codice JOIN attributo a ON a.chiave = x.chiave "
                     "WHERE m.famiglia_id IS NOT NULL" + filtro + " GROUP BY 1, 2 HAVING count(DISTINCT x.valore) > 1 "
                     "ORDER BY 1, 4 DESC", p)
         chiavi = {}
@@ -1200,7 +1217,8 @@ def elenco_famiglie(catalogo=""):
             x["copertina"] = cop["macro"].get(x["nome"]) or next(
                 (f["copertina"] for f in famiglie if x["nome"] in f["macro"] and f["copertina"]), None)
         return {"copertine_categorie": cop["categorie"], "catalogo": catalogo, "totale": totale, "totale_p": totale_p, "senza_famiglia": senza, "senza_famiglia_p": senza_p,
-                "famiglie": famiglie, "proposte": proposte, "madri": madri, "madri_p": madri_p, "macro": macro}
+                "famiglie": famiglie, "proposte": proposte, "madri": madri, "madri_p": madri_p, "macro": macro,
+                "riscritture": motore.riscritture()}
 
     return con_cursore(esegui)
 
@@ -1231,9 +1249,13 @@ def suggerisci(q, catalogo=""):
 # ricerca, 2026-12-08: «tee 16» diventava 16 bar); la filettatura mai (il «1» di «EN 10226-1» prendeva «gomito 1»).
 _NUMERO_NO = {"temperatura", "peso", "confezione", "validita_ricambio", "ean", "fluidi", "normativa", "compatibilita", "tipo_base",
               "pressione", "pn", "filettatura"}
-_PESO_NUMERO = {"diametro": 3, "dn": 3, "attacco": 2, "dimensioni": 1.5, "lunghezza": 1.5, "altezza": 1.2}
+# «misure» (le misure di ogni uscita, ricavate dai nomi: passo 5) vale come il Ø: «tee 20x16x20» prende quello dei due che
+# ha piu' articoli (nei tee a pressare 10 con le misure ricavate, 5 con il Ø del catalogo)
+_PESO_NUMERO = {"diametro": 3, "dn": 3, "misure": 3, "attacco": 2, "dimensioni": 1.5, "lunghezza": 1.5, "altezza": 1.2}
+# dati ricavati (passo 5): «multistrato» = il tubo su cui va il raccordo, «uguale» / «ridotto» = la forma; a pari articoli
+# vince il materiale del pezzo («raccordo rame» = in rame), il gruppo del materiale serve solo per i filtri
 _PESO_PAROLA = {"colore": 3, "finitura": 3, "materiale": 3, "tipo_base": 2, "compatibilita": 0.7, "guarnizione": 0.5,
-                "validita_ricambio": 0.3}
+                "validita_ricambio": 0.3, "tubo": 2, "forma": 2, "materiale_gruppo": 1}
 _RX_NUM_SOLO = re.compile(r"(?<![\w.,/])(\d+(?:[.,]\d+)?)(?![\d/]|[.,]\d)")
 # l'altra lettura di un numero da solo che vale solo con l'unita': come scriverlo per sceglierla
 _CON_UNITA = {"pressione": "{} bar", "pn": "PN{}", "temperatura": "{} °C"}
@@ -1244,18 +1266,188 @@ _RX_GRUPPO = re.compile(r"(?<![\w.,/])(\d+(?:[.,]\d+)?(?:\s*[x*×]\s*\d+(?:[.,]\
 _RX_UGUALI = re.compile(r"(?<![\w.,/])(\d+(?:[.,]\d+)?)(?:\s+\1(?![\w.,/]))+")
 _RX_ANGOLO = re.compile(r"(?<![\d.,/])(\d{1,3})\s*°")
 _ANGOLO_MAX = 180
-# le caselle (slot) dei dati principali di un tipo: si calcolano dalle tendine dei prodotti (web/prodotti.py) tra queste
-# chiavi; per le madri piu' cercate si scrivono a mano. «angolo» non e' un attributo: si legge dai nomi («90°»).
+# le caselle (slot) dei dati principali di un tipo (passo 2 del piano della ricerca, 2026-12-08; passo 6, 2026-12-09).
+# Per le madri piu' cercate le caselle sono fisse (lo «stampino», _STAMPINI): la casella delle USCITE = le misure del pezzo
+# (Ø, attacco o DN, in una casella sola con tante celle quante sono le sue misure: tee 3, riduzione e manicotto 2, curva 1),
+# l'angolo, il tubo su cui va il raccordo (dato ricavato dai nomi, deriva.py). Per gli altri tipi si calcolano dalle tendine
+# dei prodotti (web/prodotti.py) tra le chiavi di _SLOT_CHIAVI. «angolo» e' un dato ricavato dai nomi (deriva.py, passo 5);
+# senza lo strato derivato si legge dai nomi («90°») come prima.
 _SLOT_CHIAVI = ["diametro", "dn", "attacco", "dimensioni", "lunghezza", "altezza", "spessore", "interasse", "n_derivazioni",
                 "vie", "maschio_femmina", "volume_acqua"]
-_SLOT_A_MANO = {"Curva / Gomito": ["diametro", "angolo"], "Valvola a sfera": ["attacco", "maschio_femmina"], "Tee": ["diametro"],
-                "Manicotto": ["diametro", "attacco"], "Riduzione": ["diametro", "attacco"]}
+_STAMPINI = {"Tee": [("uscite", 3), "tubo"], "Riduzione": [("uscite", 2), "tubo"], "Manicotto": [("uscite", 2), "tubo"],
+             "Curva / Gomito": [("uscite", 1), "angolo", "tubo"], "Valvola a sfera": ["attacco", "maschio_femmina"]}
+_UGUALE = {"Tee", "Manicotto"}          # un numero solo propone il pezzo uguale («tee 16» -> 16 · 16 · 16, celle tratteggiate)
+_USCITE = ("diametro", "attacco", "dn", "misure")    # i dati che riempiono la casella delle uscite (in quest'ordine nei filtri)
+_COPERTURA = 0.5                        # P2: una casella vuota si mostra se almeno meta' degli articoli del tipo ha il dato
+_DOMANDA = {"uscite": "Che misura?", "diametro": "Che Ø?", "attacco": "Che attacco?", "dn": "Che DN?", "angolo": "Che angolo?",
+            "tubo": "Per che tubo?", "maschio_femmina": "Maschio o femmina?", "lunghezza": "Che lunghezza?",
+            "altezza": "Che altezza?", "spessore": "Che spessore?", "interasse": "Che interasse?", "dimensioni": "Che misure?",
+            "n_derivazioni": "Quante derivazioni?", "vie": "Quante vie?", "volume_acqua": "Che capacità?"}
+# P1: «lunghezza 20», «l.20», «h 50», «sp. 2»: il numero e' quel dato (senza unita' = mm, come i cataloghi; «50 m» = metri).
+# Cosi' si scrive anche l'altra lettura di un numero («tubo 16» = Ø16, «o lunghezza 16»).
+_RX_DATO = re.compile(r"(?<![\w.,/])(lunghezza|lungo|lunga|lungh\.|lung\.|l\.|altezza|alto|alta|h\.?|spessore|sp\.?)\s*"
+                      r"(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?(?![\w/]|[.,]\d)")
+_DATO = {"lunghezza": "lunghezza", "lungo": "lunghezza", "lunga": "lunghezza", "lungh.": "lunghezza", "lung.": "lunghezza",
+         "l.": "lunghezza", "altezza": "altezza", "alto": "altezza", "alta": "altezza", "h": "altezza", "h.": "altezza",
+         "spessore": "spessore", "sp": "spessore", "sp.": "spessore"}
+_ORDINE_PREF = {"p": 0, "d": 1, "mm": 2, "dn": 3, "m": 4, "g": 5, "sx": 9}
 _CACHE_FT = {}                              # (ids, catalogo) -> (firma, dati letti dal database)
 _LOCK_FT = threading.Lock()
 
 
 def _numeri(v):
     return [float(n.replace(",", ".")) for n in _RX_NUM_VALORE.findall(motore.normalizza(v))]
+
+
+_RX_USCITA_MM = re.compile(r"^(?:Ø|DN)(\d+(?:,\d+)?)(?: [MF])?$")
+
+
+def _uscite_mm(v):
+    """Le uscite di un valore di «misure» (deriva.py: «Ø20 · Ø16 M · DN20 · 1/2" F»): il numero di quelle in mm (Ø, DN),
+    None per le altre (pollici, filetti M)."""
+    out = []
+    for parte in v.split(" · "):
+        m = _RX_USCITA_MM.match(parte.strip())
+        out.append(float(m[1].replace(",", ".")) if m else None)
+    return out
+
+
+_RX_POLL_VAL = re.compile(r'(\d+(?:\.\d+/\d+|/\d+)?)"')
+_RX_CAMPO = re.compile(r"\d\s*(?:÷|-)\s*\d")
+
+
+def _uscite_valore(k, v):
+    """Le uscite di un valore di Ø, attacco, DN o delle misure ricavate (deriva.py), in ordine, come gettoni: ("mm", 20.0),
+    ("dn", 20.0), ("p", "1/2"), ("M", 10.0). [] se il valore non si legge (campi «117÷147», testi): «20 x 16 x 20 mm» ->
+    Ø20, Ø16, Ø20; «Ø28 · 1/2" F · Ø28» -> Ø28, 1/2", Ø28; «3/4" M x 1/2" F» -> 3/4", 1/2"."""
+    if k == "misure":
+        out = []
+        for parte in v.split(" · "):
+            parte = parte.strip()
+            m = re.match(r"(Ø|DN\s*|M)(\d+(?:,\d+)?)", parte)
+            if m:
+                out.append(({"Ø": "mm", "M": "M"}.get(m[1], "dn"), float(m[2].replace(",", "."))))
+                continue
+            m = _RX_POLL_VAL.match(parte)
+            if not m:
+                return []
+            out.append(("p", m[1]))
+        return out
+    if _RX_CAMPO.search(v):
+        return []
+    if k == "diametro":
+        if '"' in v:
+            return []
+        f = 10 if re.search(r"\bcm\b", v) else 1
+        return [("mm", n * f) for n in _numeri(v.split("(")[0])]
+    if k == "attacco":
+        ps = _RX_POLL_VAL.findall(v)
+        if ps:
+            return [("p", x) for x in ps]
+        return [("M", float(x.replace(",", "."))) for x in re.findall(r"\bM(\d+(?:[.,]\d+)?)", v)]
+    if k == "dn":
+        return [("dn", float(x)) for x in re.findall(r"(?<![\d/.])(\d+)(?![\d/\".,])", v)]
+    return []
+
+
+def _uscite_combaciano(frase, art):
+    """Le misure scritte (frase = [set di gettoni], in ordine) vanno con le uscite dell'articolo (art = [gettone])?
+    Tutte uguali («16 16 16», «16x16x16»): ogni uscita e' quella misura (anche l'articolo che scrive una misura sola, «Ø16»);
+    due misure diverse («20 16», «3/4 1/2»): le uscite sono quelle due, in qualunque ordine, e ci sono tutte e due (i
+    cataloghi scrivono le riduzioni grande x piccola o al contrario); tre o piu': le uscite in quell'ordine (20 · 16 · 20 non
+    e' 20 · 20 · 16: l'altra lettura si propone a parte)."""
+    if not art:
+        return False
+    comune = set.intersection(*frase)
+    if comune:
+        return all(g in comune for g in art)
+    if len(frase) == 2:
+        a, b = frase
+        return len(art) >= 2 and all(g in a or g in b for g in art) and any(g in a for g in art) and any(g in b for g in art)
+    return len(art) == len(frase) and all(g in f for g, f in zip(art, frase))
+
+
+def _fmt(x):
+    return ("%g" % x).replace(".", ",")
+
+
+def _num_pollice(s):
+    """«1.1/4» -> 1.25, «1/2» -> 0.5, «2» -> 2 (per ordinare)."""
+    try:
+        if "." in s:
+            a, b = s.split(".", 1)
+            return float(a) + _num_pollice(b)
+        if "/" in s:
+            a, b = s.split("/", 1)
+            return float(a) / float(b)
+        return float(s)
+    except (ValueError, ZeroDivisionError):
+        return 99.0
+
+
+def _chiave_gettone(g):
+    return ({"mm": 0, "dn": 1, "p": 2, "M": 3}.get(g[0], 4), _num_pollice(g[1]) if g[0] == "p" else g[1])
+
+
+def _etichetta_gettone(g, corta=False):
+    """«Ø20», «DN20», «1/2"», «M10»; corta: «20» per il Ø (dentro la casella, che dice gia' «Ø»). Scritta cosi' la misura
+    si rilegge uguale nella frase."""
+    if g[0] == "p":
+        return g[1] + '"'
+    return {"mm": "" if corta else "Ø", "dn": "DN", "M": "M"}.get(g[0], "") + _fmt(g[1])
+
+
+def _testo_uscite(u):
+    """Come scrivere nella frase le uscite di un articolo: «20x16x20», «16», «3/4" x 1/2"», «28 x 1/2" x 28»."""
+    t = [_etichetta_gettone(g, corta=True) for g in u]
+    if len(t) == 1:
+        return t[0]
+    return "x".join(t) if all(g[0] == "mm" for g in u) else " x ".join(t)
+
+
+def _testo_valore(k, v):
+    """Come scrivere nella frase il valore di una casella perche' la pagina lo rilegga uguale («90°» -> «90», «16 x 16 x 16
+    mm» -> «16x16x16», lunghezza «50 m» -> «lunghezza 50 m»)."""
+    if k == "angolo":
+        return v.rstrip("°")
+    if k in ("diametro", "dimensioni") and re.fullmatch(r"[\d.,]+( x [\d.,]+)* mm", v):
+        return v[:-3].replace(" x ", "x")
+    if k in ("lunghezza", "altezza", "spessore"):
+        m = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*(mm|cm|m)", v)
+        if m:
+            return k + " " + m[1] + " " + m[2]
+    return v
+
+
+def _stampino(ids, madre, tend, var):
+    """Le caselle del primo tipo di `ids` (i tipi della stessa madre hanno le stesse): a mano (_STAMPINI) o dalle tendine
+    dei prodotti. -> (gruppo, [{"chiave", "celle", "uguale"}])."""
+    m0 = madre.get(ids[0], ("", ""))
+    gruppo = [i for i in ids if m0[0] and madre.get(i, ("", ""))[0] == m0[0]] or ids[:1]
+    nome = next((n for n in m0 if n in _STAMPINI), "")
+    if nome:
+        return gruppo, [{"chiave": s[0], "celle": s[1], "uguale": nome in _UGUALE} if isinstance(s, tuple)
+                        else {"chiave": s, "celle": 1, "uguale": False} for s in _STAMPINI[nome]]
+    conta, nvar = {}, sum(var.get(i, 0) for i in gruppo)
+    for i in gruppo:
+        for k, n in tend.get(i, {}).items():
+            if k in _SLOT_CHIAVI:
+                conta[k] = conta.get(k, 0) + n
+    scelte = [k for k, n in sorted(conta.items(), key=lambda x: -x[1]) if n >= max(1, 0.15 * nvar)][:3]
+    if "maschio_femmina" in scelte and "attacco" not in scelte:
+        scelte.remove("maschio_femmina")
+    return gruppo, [{"chiave": k, "celle": 1, "uguale": False} for k in sorted(scelte, key=_SLOT_CHIAVI.index)]
+
+
+def _casella_di(k, ha):
+    """La casella che un dato letto con la chiave `k` riempie, tra le caselle `ha` del tipo (se nessuna: la chiave)."""
+    if "uscite" in ha and k in _USCITE:
+        return "uscite"
+    if "tubo" in ha and k in ("tubo", "tubo_misura"):
+        return "tubo"
+    if k == "misure" and "diametro" in ha:          # le misure delle uscite vanno nella casella del Ø
+        return "diametro"
+    return k
 
 
 def _dati_filtri_tipo(ids, catalogo):
@@ -1283,7 +1475,7 @@ def _dati_filtri_tipo(ids, catalogo):
         for c, fid in anche:
             if c in fam_di:
                 fam_di[c].add(fid)
-        cur.execute("SELECT codice, chiave, valore, valore_num FROM materiale_attributo WHERE codice = ANY(%s::text[]) "
+        cur.execute("SELECT codice, chiave, valore, valore_num FROM " + ta() + " WHERE codice = ANY(%s::text[]) "
                     "AND chiave <> 'ean'", (elenco_sql(art),))
         attr = {}
         for c, k, v, num in cur.fetchall():
@@ -1319,27 +1511,6 @@ def _dati_filtri_tipo(ids, catalogo):
     return dati
 
 
-def _slot(ids, art, fam_di, attr, madre, tend, var):
-    """Le caselle dei dati principali del primo tipo (e dei tipi della stessa madre): [(chiave, [valori])]. I valori fatti
-    dello stesso numero ripetuto sono una voce sola («16 x 16 x 16 mm» = «16 mm», valore_unito)."""
-    gruppo, chiavi = _chiavi_slot(ids, madre, tend, var)
-    codici = [c for c, fs in fam_di.items() if fs & set(gruppo)]
-    uscita = []
-    for k in chiavi:
-        prod = {}                           # valore -> prodotti
-        for c in codici:
-            cat, _, _, nome, n2 = art[c]
-            valori = ([a + "°" for a in _RX_ANGOLO.findall(motore.normalizza(nome)) if int(a) <= _ANGOLO_MAX] if k == "angolo"
-                      else [valore_unito(k, v) for kk, v, _ in attr.get(c, ()) if kk == k])
-            for v in valori:
-                prod.setdefault(v, set()).add(prodotti.chiave(cat, n2, c))
-        valori = sorted(prod, key=lambda v: (-len(prod[v]), v))[:40]
-        valori.sort(key=lambda v: (_numeri(v) or [1e9], v))
-        if valori:
-            uscita.append((k, valori))
-    return uscita
-
-
 def filtri_tipo(famiglie, testo, catalogo=""):
     """Ricerca per categoria (2026-12-07, richiesta dell'utente): le parole scritte DOPO il nome del tipo («canotto da 90
     geberit») diventano filtri della pagina del tipo. Per ogni tipo in `famiglie` (id) si guarda negli articoli del tipo
@@ -1347,7 +1518,8 @@ def filtri_tipo(famiglie, testo, catalogo=""):
     comprende in un campo («25-30 mm»), una misura («1/2», «dn 50», «ff») per gli attributi con la stessa misura (come la
     legge web/motore.py), una parola («cromato», «ottone») per i valori che hanno una parola che comincia cosi'; il nome di
     un catalogo («geberit») restringe al catalogo. Se piu' attributi hanno il valore vince quello con piu' articoli, e per
-    un numero da solo quello che e' una TENDINA dei prodotti del tipo (la misura che si sceglie) e la prima casella vuota.
+    un numero da solo quello che e' una TENDINA dei prodotti del tipo (la misura che si sceglie) e la prima casella vuota;
+    a pari articoli il dato del catalogo prima di quello ricavato dai nomi.
     Una parola che nessun attributo ha ma che e' scritta nei nomi («sfera») restringe per nome e torna in "testo" (la
     pagina del tipo la mette nella sua ricerca). Le misure valgono anche con le equivalenti (DN15 = 1/2").
     Numeri (passo 2 del piano della ricerca, 2026-12-08): pressione, PN e temperatura solo con l'unita' («tee 16» = Ø16,
@@ -1356,19 +1528,28 @@ def filtri_tipo(famiglie, testo, catalogo=""):
     = i valori con tutti i numeri 16; «20x16x20», «80x80» = i valori con quei numeri in quell'ordine (anche in mm se scritti
     in cm); se non c'e', i numeri sotto 6 in fondo sono lo spessore del tubo («tee 20x2» = 20); «1 3/4» e' 1" e 3/4" se
     1.3/4" non c'e' in nessun tipo.
-    -> {"per": {id: {"filtri": [{chiave, valori, testo}], "testo", "catalogo", "n", "totale"}},
-        "parole": [{testo, capita, chiave, marca, misura, altre: [{chiave, testo, n}]}],
-        "slot": [{chiave, valore, valori}]}   le caselle dei dati principali del primo tipo"""
+    Caselle (passo 6, 2026-12-09): nei tipi con piu' uscite (tee, riduzione, manicotto: _STAMPINI) le misure scritte una
+    dopo l'altra sono le USCITE del pezzo: «tee 20 16 20» = 20 · 16 · 20 in quell'ordine (l'altro ordine, «o 20 20 16», e'
+    un'altra lettura), «riduzione 20 16» = 20 e 16 in qualunque ordine, «tee 16 16 16» = tutte 16; se nessun articolo le
+    ha, si leggono una per una come prima. «lunghezza 20», «l.20», «h 50», «sp 2» = quel dato (P1). Le caselle sono quelle
+    del primo tipo con articoli (la «guida»: P4), riempite come le ha lette lui; ogni casella ha i valori che esistono con le
+    ALTRE parole della frase, la domanda (la prima vuota e' quella accesa sulla pagina) e, per il tee con un numero solo, la
+    proposta del tee uguale (celle tratteggiate). Una casella vuota si mostra solo se almeno meta' degli articoli del tipo ha
+    quel dato (P2); un filtro che toglie molti articoli senza il dato lo dice in "senza" (la scheda: «148 senza lunghezza»).
+    -> {"per": {id: {"filtri": [{chiave, valori, testo, testi}], "testo", "catalogo", "n", "totale", "mancano",
+                     "senza": [{chiave, n}]}},
+        "parole": [{testo, scritta, occ, capita, chiave, marca, misura, altre: [{chiave, testo, n}], casella}],
+        "slot": [{chiave, etichetta, valore, scritta, occ, prima, dopo, letta, n_celle, celle: [{v, proposta}], proposta,
+                  domanda, valori: [{v, testo, n, pref}]}],
+        "guida": id del tipo che da' le caselle}
+    scritta = le parole della frase lette in quella casella (minuscole, come motore.normalizza), occ = quante volte la
+    stessa scritta compare prima nella frase: la pagina cambia o toglie proprio quelle; prima / dopo = le altre parole
+    scritte insieme («1/2 ff»: cambiando l'attacco, femmina/femmina resta)."""
     ids = list(dict.fromkeys(int(x) for x in famiglie if str(x).lstrip("-").isdigit()))[:40]
     if not ids:
-        return {"per": {}, "parole": [], "slot": []}
+        return {"per": {}, "parole": [], "slot": [], "guida": None}
     art, fam_di, attr, madre, tend, var = _dati_filtri_tipo(ids, catalogo)
-    slot = _slot(ids, art, fam_di, attr, madre, tend, var)
-    if not (testo or "").strip():
-        return {"per": {}, "parole": [], "slot": [{"chiave": k, "valore": "", "valori": v} for k, v in slot]}
-    ordine_slot = [k for k, _ in slot]
-
-    cache_g = {}
+    cache_g, cache_u, nomi = {}, {}, {}
 
     def gettoni(k, v, num):
         g = cache_g.get((k, v))
@@ -1379,9 +1560,23 @@ def filtri_tipo(famiglie, testo, catalogo=""):
             cache_g[(k, v)] = g
         return g
 
-    nomi = {}                               # codice -> (nome normalizzato, gettoni delle misure, angoli)
+    def uscite_di(k, v):
+        u = cache_u.get((k, v))
+        if u is None:
+            u = cache_u[(k, v)] = _uscite_valore(k, v)
+        return u
 
-    def nome_di(c):
+    def uscite_art(c):
+        """Le uscite di un articolo: dalle misure ricavate dai nomi (deriva.py) se ci sono, se no dal Ø, dall'attacco, dal DN."""
+        per_k = {}
+        for k, v, _ in attr.get(c, ()):
+            if k in _USCITE and k not in per_k:
+                u = uscite_di(k, v)
+                if u:
+                    per_k[k] = u
+        return next((per_k[k] for k in ("misure", "diametro", "attacco", "dn") if k in per_k), [])
+
+    def nome_di(c):                         # codice -> (nome normalizzato, gettoni delle misure, angoli)
         if c not in nomi:
             n = motore.normalizza(art[c][3])
             nomi[c] = (n, set().union(set(), *[alt for _, alt in motore.misure(n)[1]]),
@@ -1389,8 +1584,33 @@ def filtri_tipo(famiglie, testo, catalogo=""):
         return nomi[c]
 
     # le parole della frase: prima le misure (come le legge il motore, una per genere: «1/2 ff» = 1/2" e femmina/femmina),
-    # poi i gruppi di numeri, i numeri da soli e le parole
-    testo = motore.correggi_chiavi(testo, motore.INDICE)[0]      # «mezza pollice» = mezzo pollice, come nella ricerca
+    # poi i gruppi di numeri, i numeri da soli e le parole; ognuna col suo posto nella frase (inizio, fine)
+    testo = motore.correggi_chiavi(testo, motore.INDICE)[0] if (testo or "").strip() else ""
+    tn = motore.normalizza(testo)
+    presi = []
+
+    def dove(scritta):
+        """(inizio, fine) della parola nella frase, la prima volta non ancora presa da un'altra parola (cosi' i due 20 di
+        «20 16 20» hanno due posti); (999, 999) se non si trova."""
+        s = motore.normalizza(scritta).strip()
+        for t in dict.fromkeys((s, s.strip('"'))):
+            if not t:
+                continue
+            sx = r"(?<![\d/])(?<!\d[.,])" if t[0].isdigit() else r"(?<!\w)" if t[0].isalnum() else ""
+            dx = r"(?![\d/]|[.,]\d)" if t[-1].isdigit() else r"(?!\w)" if t[-1].isalnum() else ""
+            for m in re.finditer(sx + re.escape(t) + dx, tn):
+                if not any(a < m.end() and m.start() < b for a, b in presi):
+                    presi.append((m.start(), m.end()))
+                    return (m.start(), m.end())
+        return (999, 999)
+
+    pezzi = []
+    for m in list(_RX_DATO.finditer(tn)):              # «lunghezza 20», «l.20», «h 50»: il numero e' quel dato (P1)
+        x = float(m[2].replace(",", "."))
+        pezzi.append(("dato", m[0].strip(), (_DATO[m[1]], x * {"cm": 10, "m": 1000}.get(m[3] or "", 1), None if m[3] else x),
+                      {"span": dove(m[0])}))
+    if pezzi:
+        testo = _RX_DATO.sub(" ", tn)
     resto, trovate = motore.misure(testo, domanda=True)
     # «1 3/4»: il motore lo legge 1.3/4"; sono due misure (1" e 3/4"; dopo «16x2» il 2 e' del tubo) se nei tipi gli articoli
     # con 1" e 3/4" nello stesso valore sono piu' di quelli con 1.3/4" («manicotto ridotto 1 3/4»: 1 con 2" x 1.3/4")
@@ -1421,20 +1641,17 @@ def filtri_tipo(famiglie, testo, catalogo=""):
         if nuovo != testo:
             testo = nuovo
             resto, trovate = motore.misure(testo, domanda=True)
-    pezzi, posto, tn = [], {}, motore.normalizza(testo)
-
-    def dove(scritta):
-        i = tn.find(motore.normalizza(scritta).strip())
-        return i if i >= 0 else 999
     for scritta, alt in trovate:
+        span = dove(scritta)                            # le misure della stessa scritta («1/2 ff») hanno lo stesso posto
         gruppi = {}
         for g in alt:
             gruppi.setdefault(g.partition(":")[0], set()).add(g)
-        for pref, gs in gruppi.items():
+        # stesso posto («1/2 ff»): prima la misura, poi maschio/femmina (sempre nello stesso ordine: l'ordine di un set
+        # cambia da un avvio all'altro)
+        for pref, gs in sorted(gruppi.items(), key=lambda x: (_ORDINE_PREF.get(x[0], 8), x[0])):
             # scritta come la scrivono i cataloghi («mezzo pollice» -> 1/2", «ff» -> femmina/femmina)
             t = motore._etichetta_misura(max(gs, key=lambda g: len(g.partition(":")[2])))
-            pezzi.append(("misura", t, gs | {g for g, _ in motore._equivalenti(gs)}))
-            posto[t] = min(posto.get(t, 999), dove(scritta))
+            pezzi.append(("misura", t, gs | {g for g, _ in motore._equivalenti(gs)}, {"span": span, "g": gs}))
 
     def gruppo_di(scritta, nums):
         """Le letture di piu' numeri scritti insieme, nell'ordine in cui si provano."""
@@ -1450,28 +1667,128 @@ def filtri_tipo(famiglie, testo, catalogo=""):
 
     for m in list(_RX_GRUPPO.finditer(resto))[::-1]:
         nums = [float(n.replace(",", ".")) for n in re.findall(r"\d+(?:[.,]\d+)?", m[1])]
-        pezzi.append(gruppo_di(re.sub(r"\s*[*×]\s*", "x", re.sub(r"\s+", "", m[1])), nums))
-        posto[pezzi[-1][1]] = dove(m[1])
+        pezzi.append(gruppo_di(re.sub(r"\s*[*×]\s*", "x", re.sub(r"\s+", "", m[1])), nums) + ({"span": dove(m[1]), "nums": nums},))
         resto = resto[:m.start()] + " § " + resto[m.end():]
     for m in list(_RX_UGUALI.finditer(resto))[::-1]:
-        x = float(m[1].replace(",", "."))
-        pezzi.append(gruppo_di("x".join([m[1]] * len(m[0].split())), [x] * len(m[0].split())))
-        posto[pezzi[-1][1]] = dove(m[0])
+        x, n = float(m[1].replace(",", ".")), len(m[0].split())
+        pezzi.append(gruppo_di("x".join([m[1]] * n), [x] * n) + ({"span": dove(m[0]), "nums": [x] * n},))
         resto = resto[:m.start()] + " § " + resto[m.end():]
     for w in re.findall(r"[\w./,\"'-]+", resto):
         w = w.strip(".,-'")
         if not w or w == "§" or w in motore.STOP or w in ("x", "per"):
             continue
         if _RX_NUM_SOLO.fullmatch(w) and len(w) <= 15:     # un numero lunghissimo non e' una misura (float() da' inf)
-            pezzi.append(("numero", w, float(w.replace(",", "."))))
+            pezzi.append(("numero", w, float(w.replace(",", ".")), {"span": dove(w)}))
         elif len(w) >= 2:
-            pezzi.append(("parola", w, motore.radice(w) if re.fullmatch(r"\w+", w) else w))
-        else:
-            continue
-        posto[w] = dove(w)
-    pezzi.sort(key=lambda p: posto.get(p[1], 999))
+            pezzi.append(("parola", w, motore.radice(w) if re.fullmatch(r"\w+", w) else w, {"span": dove(w)}))
+    pezzi.sort(key=lambda p: p[3]["span"])
+
+    def uscita_di(p):
+        """Le misure di un pezzo della frase come uscita di un raccordo ({gettoni}), None se non e' una misura."""
+        if p[0] == "numero":
+            g = {("mm", p[2]), ("dn", p[2])}
+            if p[2] == int(p[2]) and 1 <= p[2] <= 4:     # «riduzione 2 1»: anche 2" x 1"
+                g.add(("p", "%d" % p[2]))
+            return g
+        if p[0] != "misura":
+            return None
+        g = set()
+        for t in p[3]["g"]:
+            pref, _, v = t.partition(":")
+            if pref == "p":
+                g.add(("p", v))
+            elif pref in ("d", "mm", "dn", "m"):
+                try:
+                    g.add(({"d": "mm", "m": "M"}.get(pref, pref), float(v.replace(",", "."))))
+                except ValueError:
+                    pass
+        return g or None
+
+    def cella(qs, g, k=""):
+        """Il testo di una cella della casella delle uscite: il numero scritto, «1/2"», «DN50» (come la chiave letta)."""
+        ordine = {"attacco": ("p", "M", "mm", "dn"), "dn": ("dn", "mm", "p", "M")}.get(k, ("mm", "dn", "p", "M"))
+        if k not in ("attacco", "dn"):
+            for q in qs:
+                if q[0] == "numero":
+                    return _fmt(q[2])
+        for t in ordine:
+            v = sorted(x for kk, x in g if kk == t)
+            if v:
+                return _etichetta_gettone((t, v[0]), corta=True)
+        return qs[0][1]
+
+    def unisci(lista):
+        """I pezzi della frase per un tipo con piu' uscite (tee, riduzione, manicotto): le misure scritte una dopo l'altra
+        («20 16 20», «3/4 1/2», «dn 50 dn 40») diventano un pezzo solo, le «uscite»; i gruppi «20x16x20» anche (non «20x2»,
+        «16x2,25»: tubo), con i numeri vicini («20 20 16»: il «20 20» letto come gruppo + 16 = 20 · 20 · 16). Se nessun
+        articolo ha quelle uscite si leggono una per una («parti»)."""
+        def gruppo_uscite(q):
+            nums = q[3].get("nums") or []
+            return q[0] == "gruppo" and len(nums) >= 2 and min(nums) >= 6
+
+        out, i = [], 0
+        while i < len(lista):
+            p = lista[i]
+            posti, j = [], i                    # posti: [posto, [pezzi], gettoni, chiuso]
+            while j < len(lista):
+                q = lista[j]
+                sp = q[3]["span"]
+                attaccato = not posti or (sp[0] < 999 and re.fullmatch(r"[\s x*×]*", tn[posti[-1][0][1]:sp[0]]))
+                if gruppo_uscite(q):            # «20x16x20», «20 20»: un posto per numero
+                    if not attaccato:
+                        break
+                    posti += [[sp, [q], {("mm", x), ("dn", x)}, True] for x in q[3]["nums"]]
+                    j += 1
+                    continue
+                g = uscita_di(q)
+                if g is None:
+                    break
+                if posti and sp == posti[-1][0] and not posti[-1][3]:   # stessa scritta («16mm»: Ø16 e 16 mm)
+                    posti[-1][1].append(q)
+                    posti[-1][2].update(g)
+                elif not attaccato:
+                    break
+                else:
+                    posti.append([sp, [q], set(g), False])
+                j += 1
+            if len(posti) >= 2 and posti[0][0][0] < 999:
+                s, e = posti[0][0][0], posti[-1][0][1]
+                parti = list({id(q): q for _, qs, _, _ in posti for q in qs}.values())
+                out.append(("uscite", tn[s:e].strip(), {"tok": [g for _, _, g, _ in posti], "parti": parti,
+                                                        "posti": [(qs, g) for _, qs, g, _ in posti],
+                                                        "celle": [cella(qs, g) for _, qs, g, _ in posti]}, {"span": (s, e)}))
+                i = j
+            else:
+                out.append(p)
+                i += 1
+        return out
+    uniti = unisci(pezzi)
 
     def combacia(tipo, x, k, v, num):
+        if tipo == "uscite":
+            return k in _USCITE and _uscite_combaciano(x, uscite_di(k, v))
+        if tipo == "dato":                      # «lunghezza 20»: il dato (in mm), o il numero scritto se senza unita'
+            kk, in_mm, scritto = x
+            if k != kk:
+                return False
+            if num is not None and abs(float(num) - in_mm) < 1e-6:
+                return True
+            return scritto is not None and any(abs(n - scritto) < 1e-9 for n in _numeri(v))
+        if k == "misure":
+            # le misure di ogni uscita (deriva.py, passo 5) servono per i numeri scritti da soli o insieme («tee 20x16x20»,
+            # «tee ridotto 20 16») e solo per le uscite in mm («Ø20», «DN20»). Una misura col segno («gomito 1/2», «Ø20») o
+            # un numero che e' un pollice («gomito 1» = 1") restano all'attacco o al Ø del catalogo: «1" F · 1/2" F» non e'
+            # un gomito da 1/2" (prima della correzione «gomito 1 zincato» filtrava le misure delle uscite)
+            if tipo not in ("numero", "uguali", "sequenza"):
+                return False
+            ns = _uscite_mm(v)
+            if tipo == "numero":
+                return any(n is not None and abs(n - x) < 1e-9 for n in ns)
+            if not ns or None in ns:           # «Ø22 · 1/2" F · Ø22» non e' una sequenza di numeri
+                return False
+            if tipo == "uguali":
+                return all(abs(n - x) < 1e-9 for n in ns)
+            return len(ns) == len(x) and all(abs(a - b) < 1e-9 for a, b in zip(ns, x))
         if tipo == "misura":
             g = gettoni(k, v, num)
             due = {y for y in x if y.startswith("sx:") and len(y) == 5}
@@ -1483,6 +1800,8 @@ def filtri_tipo(famiglie, testo, catalogo=""):
         if tipo in ("numero", "uguali", "sequenza"):
             if k in _NUMERO_NO:
                 return False
+            if k == "angolo":                   # l'angolo ricavato dal nome (deriva.py): i gradi, «87°30'» = 87,5
+                return tipo == "numero" and num is not None and abs(float(num) - x) < 1e-9
             if tipo == "uguali":
                 ns = _numeri(v)
                 return bool(ns) and (all(abs(n - x) < 1e-9 for n in ns) or
@@ -1502,6 +1821,17 @@ def filtri_tipo(famiglie, testo, catalogo=""):
 
     def nel_nome(tipo, x, c):
         n, misurate, angoli = nome_di(c)
+        if tipo == "uscite":                    # le uscite che nessun attributo ha si leggono una per una
+            return False
+        if tipo == "dato":                      # «lunghezza 50»: nel nome «50 m», «L.50 m» (non «Ø50»)
+            kk, in_mm, scritto = x
+            if kk != "lunghezza":
+                return False
+            for m in re.finditer(r"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(mm|cm|mt|metri|m)(?![\w/])", n):
+                val = float(m[1].replace(",", "."))
+                if abs(val * {"mm": 1, "cm": 10}.get(m[2], 1000) - in_mm) < 1e-6 or (scritto is not None and abs(val - scritto) < 1e-9):
+                    return True
+            return False
         if tipo == "misura":
             return bool(x & misurate)
         if tipo in ("numero", "uguali"):
@@ -1533,27 +1863,55 @@ def filtri_tipo(famiglie, testo, catalogo=""):
         """(tipo, valore) da provare in ordine; un numero da solo fino a 180 puo' essere anche un angolo."""
         if pezzo[0] == "gruppo":
             return pezzo[2]
+        if pezzo[0] == "uscite":
+            return [("uscite", pezzo[2]["tok"])]
         if pezzo[0] == "numero" and pezzo[2] <= _ANGOLO_MAX and pezzo[2] == int(pezzo[2]):
             return [("numero", pezzo[2]), ("angolo", pezzo[2])]
         return [(pezzo[0], pezzo[2])]
 
     marche = {p[1]: marca_di(p) for p in pezzi}
     per, capite, chiavi, altre = {}, {}, {}, {}   # chiavi: testo -> {chiave scelta: quanti articoli}; altre: altre letture
+    # registro[tipo]: gli articoli di partenza, i filtri messi (pezzo, prova), i pezzi senza articoli e come e' stato letto
+    # ogni pezzo: servono per le caselle (i valori che esistono con le ALTRE parole della frase)
+    registro = {}
     tutti = {c for c, fs in fam_di.items() if fs & set(ids)}
-    for fid in ids:
-        cat_scelto = next((m for m in marche.values() if m), "")
+    cat_scelto = next((m for m in marche.values() if m), "")
+    def solo_sx(pezzo):
+        """«ff», «maschio femmina»: una misura fatta solo di maschio/femmina (non riempie la casella delle misure)."""
+        return pezzo[0] == "misura" and bool(pezzo[3]["g"]) and all(g.startswith("sx:") for g in pezzo[3]["g"])
+
+    def casella_pezzo(pezzo, k, ha):
+        """La casella che riempie un pezzo della frase letto con la chiave `k` («ff» letto nell'attacco «1/2" F»: la
+        casella maschio/femmina se il tipo ce l'ha, se no nessuna)."""
+        if not k:
+            return ""
+        if solo_sx(pezzo):
+            return "maschio_femmina" if "maschio_femmina" in ha else ""
+        return _casella_di(k, ha)
+
+    for fid in (ids if tn.strip() else []):
+        spec = _stampino([fid], madre, tend, var)[1]
+        ha = {s["chiave"] for s in spec}
+        # le chiavi delle caselle nell'ordine in cui i numeri le riempiono; le misure ricavate dai nomi (deriva.py) no: un
+        # numero va prima al Ø del catalogo, le misure vincono solo se hanno piu' articoli (vedi sotto)
+        ordine_t = [k for s in spec for k in (("diametro", "attacco", "dn") if s["chiave"] == "uscite" else (s["chiave"],))]
+        celle_t = next((s["celle"] for s in spec if s["chiave"] == "uscite"), 0)
         if cat_scelto:
             for t, m in marche.items():
                 if m:
                     capite[t] = True
                     chiavi.setdefault(t, {})["catalogo"] = 1
         corr = {c for c, fs in fam_di.items() if fid in fs and (not cat_scelto or art[c][0] == cat_scelto)}
+        rec = registro[fid] = {"corr0": set(corr), "appl": [], "manca": [], "lette": []}
         totale = sum(1 for fs in fam_di.values() if fid in fs)
-        filtri, mancano, nel_testo, piene = [], [], [], set()
-        for pezzo in pezzi:                    # ogni parola restringe gli articoli rimasti (la marca prima di tutto)
+        filtri, mancano, nel_testo, piene, senza = [], [], [], set(), []
+        coda = list(uniti if celle_t >= 2 else pezzi)
+        while coda:                             # ogni parola restringe gli articoli rimasti (la marca prima di tutto)
+            pezzo = coda.pop(0)
             if marche.get(pezzo[1]):
+                rec["lette"].append((pezzo, "catalogo"))
                 continue
-            scelta = None                       # (chiave, {valore: articoli}) o ("nome"/"angolo", articoli)
+            scelta, usata = None, None          # (chiave, {valore: articoli}) o ("nome"/"angolo", articoli, testo)
             prove = letture(pezzo)
             # prima tutte le letture negli attributi, poi nei nomi («tee 20x2»: Ø20, anche se «20x2» e' scritto nei nomi)
             for tipo, x, solo_nome in [(t, x, False) for t, x in prove] + [(t, x, True) for t, x in prove]:
@@ -1561,7 +1919,9 @@ def filtri_tipo(famiglie, testo, catalogo=""):
                 if solo_nome:
                     con_nome = {c for c in corr if nel_nome(tipo, x, c)}
                     if con_nome:                # nessun attributo, ma e' scritto nel nome: restringe per nome
-                        scelta = ("nome", con_nome, pezzo[1] if tipo != "sequenza" else "x".join("%g" % a for a in x))
+                        scritto = ("x".join("%g" % a for a in x) if tipo == "sequenza" else
+                                   _fmt(x[2] if x[2] is not None else x[1]) if tipo == "dato" else pezzo[1])
+                        scelta, usata = ("nome", con_nome, scritto), (tipo, x)
                         break
                     continue
                 if tipo != "angolo":
@@ -1571,49 +1931,98 @@ def filtri_tipo(famiglie, testo, catalogo=""):
                                 conta.setdefault(k, {}).setdefault(v, set()).add(c)
                 if tipo == "numero" and pezzo[0] == "numero" and x <= _ANGOLO_MAX:
                     ang = {c for c in corr if x in nome_di(c)[2]}
-                    n_attr = max((len(set().union(*d.values())) for d in conta.values()), default=0)
+                    n_attr = max((len(set().union(*d.values())) for k, d in conta.items() if k != "angolo"), default=0)
                     if len(ang) > n_attr:       # «curva 90»: gli articoli a 90° sono piu' di quelli con Ø90
-                        scelta = ("angolo", ang, "%g°" % x)
+                        con_attr = set().union(*conta["angolo"].values()) if "angolo" in conta else set()
+                        if ang <= con_attr:     # l'angolo ricavato (passo 5) li ha tutti: filtro «Angolo: 90°»
+                            scelta = ("angolo", conta["angolo"])
+                        else:                   # se no, come prima: «90°» cercato nei nomi
+                            scelta, usata = ("angolo", ang, "%g°" % x), ("angolo", x)
                         break
+                    conta.pop("angolo", None)   # l'angolo non vince: il numero e' una misura
                 if conta:
                     n_k = {k: len(set().union(*d.values())) for k, d in conta.items()}
                     peso = _PESO_NUMERO if pezzo[0] != "parola" else _PESO_PAROLA
                     t = tend.get(fid, {})
-                    k = max(conta, key=lambda k: n_k[k] * peso.get(k, 1) * (3 if t.get(k) else 1))
+                    # a pari articoli il dato del catalogo prima di quello ricavato dai nomi (Ø prima delle misure)
+                    k = max(conta, key=lambda k: (n_k[k] * peso.get(k, 1) * (3 if t.get(k) else 1), k != "misure"))
                     if pezzo[0] != "parola":     # i numeri riempiono le caselle in ordine: la prima casella libera
-                        libere = [s for s in ordine_slot if s in conta and s not in piene and n_k[s] >= 0.25 * max(n_k.values())]
+                        cand = ["maschio_femmina"] if solo_sx(pezzo) else [s for s in ordine_t if s != "maschio_femmina"]
+                        libere = [s for s in cand if s in conta and casella_pezzo(pezzo, s, ha) not in piene
+                                  and n_k[s] >= 0.25 * max(n_k.values())]
                         if libere and libere[0] != k and k not in libere:
                             k = libere[0]
+                    # «tee 20x16x20»: le misure delle uscite (deriva.py, passo 5) hanno anche i tee che il catalogo scrive
+                    # solo «Ø20» (Giacomini, Effebi «Ø20/2x16/2x20/2»): se contengono tutti quelli del Ø e altri, vincono
+                    if (tipo in ("sequenza", "uscite") and k != "misure" and "misure" in conta
+                            and set().union(*conta[k].values()) < set().union(*conta["misure"].values())):
+                        k = "misure"
                     scelta = (k, conta[k])
                     break
             if scelta is None:
+                if pezzo[0] == "uscite":        # nessun articolo con queste uscite: le misure una per una
+                    coda[0:0] = pezzo[2]["parti"]
+                    continue
                 capite.setdefault(pezzo[1], False)
                 mancano.append(pezzo[1])
+                rec["manca"].append(pezzo)
+                rec["lette"].append((pezzo, None))
                 continue
             capite[pezzo[1]] = True
-            if scelta[0] in ("nome", "angolo"):
+            if len(scelta) == 3:               # scritto nei nomi («nome», o l'angolo «90°» letto dai nomi)
                 corr = scelta[1]
                 nel_testo.append(scelta[2])
-                piene.add(scelta[0])
+                piene.add(_casella_di(scelta[0], ha))
+                rec["appl"].append((pezzo, ("nome",) + usata))
+                rec["lette"].append((pezzo, scelta[0]))
                 chiavi.setdefault(pezzo[1], {})[scelta[0]] = chiavi.get(pezzo[1], {}).get(scelta[0], 0) + len(corr)
                 continue
             k, valori = scelta
-            filtri.append({"chiave": k, "valori": sorted(valori), "testo": pezzo[1]})
+            # P2: gli articoli rimasti che il dato non lo hanno proprio (il filtro li toglie): se sono tanti la scheda lo dice
+            dati_k = _USCITE if k in _USCITE else (k,)
+            n_senza = sum(1 for c in corr if not any(kk in dati_k for kk, _, _ in attr.get(c, ())))
+            if n_senza >= 3 and n_senza >= 0.2 * len(corr):
+                senza.append({"chiave": k, "n": n_senza})
+            filtri.append({"chiave": k, "valori": sorted(valori), "testo": pezzo[1], "testi": [pezzo[1]]})
             corr &= set().union(*valori.values())
-            piene.add(k)
+            piene.add(casella_pezzo(pezzo, k, ha))
+            rec["appl"].append((pezzo, ("attr", k, set(valori))))
+            rec["lette"].append((pezzo, k))
             chiavi.setdefault(pezzo[1], {})[k] = chiavi.get(pezzo[1], {}).get(k, 0) + len(corr)
         if corr and not mancano:                # nei filtri solo i valori degli articoli rimasti (meno chip sulla pagina)
             restano = {(k, v) for c in corr for k, v, _ in attr.get(c, ())}
             for f in filtri:
                 f["valori"] = [v for v in f["valori"] if (f["chiave"], v) in restano] or f["valori"]
+            # due parole lette nello stesso dato («gomito 1/2 ff»: 1/2" e femmina/femmina nell'attacco «1/2" F»): un
+            # filtro solo, con i valori che vanno bene per tutte e due (sulla pagina due filtri dello stesso dato = «o»)
+            uniti_f = {}
+            for f in filtri:
+                g = uniti_f.get(f["chiave"])
+                if g is None:
+                    uniti_f[f["chiave"]] = f
+                    continue
+                g["valori"] = [v for v in g["valori"] if v in f["valori"]] or sorted(set(g["valori"]) | set(f["valori"]))
+                g["testo"] += " " + f["testo"]
+                g["testi"] += f["testi"]
+            filtri = list(uniti_f.values())
         per[fid] = {"filtri": filtri, "testo": " ".join(nel_testo), "catalogo": cat_scelto,
-                    "n": 0 if mancano else len(corr), "totale": totale, "mancano": mancano}
+                    "n": 0 if mancano else len(corr), "totale": totale, "mancano": mancano,
+                    "senza": [] if mancano else senza}
 
-    # le altre letture di un numero da solo (in tutti i tipi): con l'unita' (16 bar, PN16, 90 °C), come Ø o come angolo
+    # la guida = il primo tipo con articoli: le sue caselle e la sua lettura delle parole sono quelle che la pagina mostra
+    # (P4: la casella dice come ha letto il numero la prima scheda); le altre letture partono da quella
+    guida = next((f for f in ids if per.get(f, {}).get("n")), ids[0])
+    lette_g = {id(p): k for p, k in registro.get(guida, {}).get("lette", ()) if k}
+
+    def scelta_di(pezzo):
+        return lette_g.get(id(pezzo)) or max(chiavi[pezzo[1]], key=chiavi[pezzo[1]].get)
+
+    # le altre letture di un numero da solo (in tutti i tipi): con l'unita' (16 bar, PN16, 90 °C), come Ø, come angolo o
+    # come lunghezza (P1: «tubo 16» = Ø16, «o lunghezza 16»)
     for pezzo in pezzi:
         if pezzo[0] != "numero" or not chiavi.get(pezzo[1]):
             continue
-        scelta, x, w = max(chiavi[pezzo[1]], key=chiavi[pezzo[1]].get), pezzo[2], pezzo[1]
+        scelta, x, w = scelta_di(pezzo), pezzo[2], pezzo[1]
         conta = {}
         for c in tutti:
             for k, v, num in attr.get(c, ()):
@@ -1621,24 +2030,200 @@ def filtri_tipo(famiglie, testo, catalogo=""):
                     conta.setdefault(k, set()).add(c)
                 elif k == "diametro" and scelta not in ("diametro", "nome") and combacia("numero", x, k, v, num):
                     conta.setdefault(k, set()).add(c)
+                elif k == "lunghezza" and scelta not in ("lunghezza", "nome") and combacia("numero", x, k, v, num):
+                    conta.setdefault(k, set()).add(c)
             if scelta != "angolo" and x <= _ANGOLO_MAX and x in nome_di(c)[2]:
                 conta.setdefault("angolo", set()).add(c)
-        scrivi = dict(_CON_UNITA, diametro="Ø{}", angolo="{}°")
+        scrivi = dict(_CON_UNITA, diametro="Ø{}", angolo="{}°", lunghezza="lunghezza {}")
         altre[w] = [{"chiave": k, "testo": scrivi[k].format(w), "n": len(cs)}
                     for k, cs in sorted(conta.items(), key=lambda x: -len(x[1]))][:3]
+    # «tee 20x2» letto come tubo 20x2 (tubo_misura, passo 5): l'altra lettura e' il solo Ø20, con tutti i tee da 20 (anche
+    # quelli che non scrivono lo spessore del tubo)
+    for pezzo in pezzi:
+        if pezzo[0] != "gruppo" or not chiavi.get(pezzo[1]):
+            continue
+        scelta = scelta_di(pezzo)
+        x0 = next((x for t, x in pezzo[2] if t == "numero"), None)
+        if scelta in ("diametro", "nome") or x0 is None:
+            continue
+        cs = {c for c in tutti for k, v, num in attr.get(c, ()) if k == "diametro" and combacia("numero", x0, k, v, num)}
+        if cs:
+            altre[pezzo[1]] = [{"chiave": "diametro", "testo": "Ø%g" % x0, "n": len(cs)}]
+    # «tee 20 16 20» = 20 · 16 · 20 in quell'ordine: gli altri ordini delle stesse misure sono altre letture («o 20 20 16»:
+    # i cataloghi non scrivono tutti la derivazione nello stesso posto)
+    for pezzo in uniti:
+        if pezzo[0] != "uscite" or len(pezzo[2]["tok"]) < 3 or not chiavi.get(pezzo[1]) or set.intersection(*pezzo[2]["tok"]):
+            continue
+        tok, viste, alt = pezzo[2]["tok"], set(), []
+        for perm in itertools.permutations(range(len(tok))):
+            chiave_p = tuple(frozenset(tok[i]) for i in perm)
+            if chiave_p in viste or list(perm) == list(range(len(tok))):
+                viste.add(chiave_p)
+                continue
+            viste.add(chiave_p)
+            n = sum(1 for c in tutti if _uscite_combaciano([tok[i] for i in perm], uscite_art(c)))
+            if n:
+                alt.append({"chiave": "uscite", "testo": " ".join(pezzo[2]["celle"][i] for i in perm), "n": n})
+        if alt:
+            altre[pezzo[1]] = sorted(alt, key=lambda a: -a["n"])[:2]
 
-    # per ogni parola capita: l'attributo che le e' stato dato nei tipi con piu' articoli (per dire «Attacco 1/2"»)
-    ordine = {p[1]: i for i, p in enumerate(pezzi)}
-    parole = [{"testo": t, "capita": ok, "chiave": max(chiavi[t], key=chiavi[t].get) if chiavi.get(t) else ("nome" if ok else ""),
-               "marca": marche.get(t, ""), "misura": any(p[1] == t and p[0] in ("misura", "gruppo") for p in pezzi),
-               "altre": altre.get(t, [])}
-              for t, ok in sorted(capite.items(), key=lambda x: ordine.get(x[0], 99))]
-    usate = {}
-    for x in parole:
-        if x["capita"] and x["chiave"] in ordine_slot and x["chiave"] not in usate:
-            usate[x["chiave"]] = x["testo"]
-    return {"per": per, "parole": parole,
-            "slot": [{"chiave": k, "valore": usate.get(k, ""), "valori": v} for k, v in slot]}
+    def occorrenza(scritta, a):
+        """Quante volte la scritta compare nella frase prima del posto `a` (stessi confini di dove()): la pagina sostituisce
+        quella giusta («curva 90 90»: il primo 90 e' il Ø, il secondo l'angolo)."""
+        if not scritta or a >= 999:
+            return 0
+        sx = r"(?<![\d/])(?<!\d[.,])" if scritta[0].isdigit() else r"(?<!\w)" if scritta[0].isalnum() else ""
+        dx = r"(?![\d/]|[.,]\d)" if scritta[-1].isdigit() else r"(?!\w)" if scritta[-1].isalnum() else ""
+        return sum(1 for m in re.finditer(sx + re.escape(scritta) + dx, tn) if m.start() < a)
+
+    def supera(c, prova):
+        if prova[0] == "attr":
+            return any(k == prova[1] and v in prova[2] for k, v, _ in attr.get(c, ()))
+        return nel_nome(prova[1], prova[2], c)
+
+    def valori_casella(b, codici, pref=None):
+        """I valori di una casella tra gli articoli `codici`, con i prodotti che li hanno: [{v, testo, n, pref}] (testo =
+        come scriverlo nella frase). pref = la misura scritta nella casella delle uscite («tee 16»): prima i valori che la
+        hanno, prima il pezzo uguale (16 · 16 · 16) e poi i ridotti, poi le altre misure."""
+        prod = {}
+        if b == "uscite":                       # le uscite intere: «Ø20 · Ø16 · Ø20», «Ø16», «3/4" · 1/2"»
+            for c in codici:
+                u = uscite_art(c)
+                if u:
+                    cat, _, _, _, n2 = art[c]
+                    prod.setdefault(tuple(u), set()).add(prodotti.chiave(cat, n2, c))
+
+            def ordina(us):
+                return sorted(us, key=lambda u: (_chiave_gettone(u[0]), len(set(u)) > 1, len(u),
+                                                 [_chiave_gettone(g) for g in u]))
+            con = [u for u in prod if pref and any(g in pref for g in u)]
+            prima = sorted(sorted(con, key=lambda u: -len(prod[u]))[:30], key=lambda u: (len(set(u)) > 1, len(u) < 2,
+                                                                                         [_chiave_gettone(g) for g in u]))
+            altri = ordina(sorted((u for u in prod if u not in set(con)), key=lambda u: -len(prod[u]))[:40 - len(prima)])
+            return [{"v": " · ".join(_etichetta_gettone(g) for g in u), "testo": _testo_uscite(u), "n": len(prod[u]),
+                     "pref": u in set(prima)} for u in prima + altri]
+        for c in codici:
+            cat, _, _, nome, n2 = art[c]
+            vals = [valore_unito(k, v) for k, v, _ in attr.get(c, ()) if k == b]
+            if b == "angolo" and not vals:      # l'angolo ricavato (deriva.py) o, se manca, quello scritto nel nome
+                vals = [a + "°" for a in _RX_ANGOLO.findall(motore.normalizza(nome)) if int(a) <= _ANGOLO_MAX]
+            for v in vals:
+                prod.setdefault(v, set()).add(prodotti.chiave(cat, n2, c))
+        scelti = sorted(prod, key=lambda v: (-len(prod[v]), v))[:40]
+
+        def misura(v):                          # 1/2" prima di 3/4" prima di 1" (non 1" prima di 1/2" come i numeri)
+            u = _uscite_valore(b, v) if b in ("attacco", "diametro", "dn") else []
+            return (0, [_chiave_gettone(g) for g in u], v) if u else (1, _numeri(v) or [1e9], v)
+        scelti.sort(key=misura)
+        return [{"v": v, "testo": _testo_valore(b, v), "n": len(prod[v])} for v in scelti]
+
+    def etichetta_uscite(pz):
+        """«Ø», «Attacco» (pollici, filetti M), «DN» o «Misure» (miste: «16 x 1/2" x 16») dalle misure scritte."""
+        toks = pz[2]["tok"] if pz[0] == "uscite" else [uscita_di(pz) or set()]
+        generi = set()
+        for t in toks:
+            kk = {g[0] for g in t}
+            generi.add("mm" if "mm" in kk else "p" if kk <= {"p", "M"} else "dn" if kk == {"dn"} else "?")
+        return {frozenset({"p"}): "Attacco", frozenset({"dn"}): "DN", frozenset({"mm"}): "Ø"}.get(frozenset(generi), "Misure")
+
+    def caselle(guida):
+        """Le caselle del tipo guida (e dei tipi della sua madre), riempite come le ha lette lui. -> (caselle, riempie)"""
+        gruppo, spec = _stampino([guida] + [i for i in ids if i != guida], madre, tend, var)
+        ha = {s["chiave"] for s in spec}
+        riempie = {}                            # casella -> (pezzo, chiave letta)
+        rec_g = registro.get(guida)
+        for pezzo, k in (rec_g["lette"] if rec_g else []):
+            b = casella_pezzo(pezzo, k, ha)
+            if b in ha and b not in riempie:
+                riempie[b] = (pezzo, k)
+        art_g = [c for c, fs in fam_di.items() if guida in fs]
+        out = []
+        for s in spec:
+            b = s["chiave"]
+            pz, k = riempie.get(b, (None, ""))
+            dati_b = set(_USCITE) if b == "uscite" else {b}
+            if pz is None and art_g:            # P2: vuota solo se almeno meta' degli articoli del tipo ha il dato
+                con = sum(1 for c in art_g if any(x in dati_b for x, _, _ in attr.get(c, ()))
+                          or (b == "angolo" and nome_di(c)[2]))
+                if con < _COPERTURA * len(art_g):
+                    continue
+            # i valori che esistono con le ALTRE parole della frase, nei tipi della madre che hanno tutte le altre parole
+            codici = set()
+            for t in gruppo:
+                r_t = registro.get(t)
+                if r_t is None:
+                    codici |= {c for c, fs in fam_di.items() if t in fs}
+                    continue
+                if any(p is not pz for p in r_t["manca"]):
+                    continue
+                cs = r_t["corr0"]
+                for p, prova in r_t["appl"]:
+                    if p is not pz:
+                        cs = {c for c in cs if supera(c, prova)}
+                codici |= cs
+            voce = {"chiave": b, "valore": "", "scritta": "", "occ": 0, "letta": k or "", "domanda": _DOMANDA.get(b, ""),
+                    "n_celle": s["celle"] if b == "uscite" else 1,
+                    "valori": valori_casella(b, codici, uscita_di(pz) if b == "uscite" and pz is not None
+                                             and pz[0] in ("numero", "misura") and s["celle"] > 1 else None)}
+            if pz is not None:
+                a, e = pz[3]["span"]
+                voce["scritta"] = tn[a:e].strip() if a < 999 else pz[1]
+                voce["occ"] = occorrenza(voce["scritta"], a)
+                voce["valore"] = pz[1]
+                if b == "angolo":
+                    voce["valore"] = re.sub(r"°$", "", pz[1]) + "°"
+                elif pz[0] == "dato":           # «lunghezza 250» nella casella «Lunghezza»: «250»
+                    voce["valore"] = re.sub(r"^\D+", "", pz[1]).strip()
+                # le altre parole scritte insieme («1/2 ff»: cambiando o togliendo l'attacco, «femmina/femmina» resta):
+                # la pagina mette al posto della scritta prima + nuovo valore + dopo
+                parti = [id(q) for q in pz[2]["parti"]] if pz[0] == "uscite" else [id(pz)]
+                pos = {id(q): i for i, q in enumerate(pezzi)}
+                mio = min((pos[i] for i in parti if i in pos), default=-1)
+                dentro = [q for q in pezzi if id(q) not in parti and a <= q[3]["span"][0] and q[3]["span"][1] <= e < 999]
+                voce["prima"] = " ".join(q[1] for q in dentro if pos[id(q)] < mio)
+                voce["dopo"] = " ".join(q[1] for q in dentro if pos[id(q)] > mio)
+            if b == "uscite":
+                if k in ("diametro", "attacco", "dn"):
+                    voce["etichetta"] = {"attacco": "Attacco", "dn": "DN"}.get(k, "Ø")
+                elif k:                         # misure ricavate dai nomi: come sono scritte le misure della frase
+                    voce["etichetta"] = etichetta_uscite(pz)
+                else:                           # vuota: come scrivono le misure gli articoli del tipo
+                    quanti = {"Ø": 0, "Attacco": 0, "DN": 0}
+                    for c in art_g:
+                        ks = {x for x, _, _ in attr.get(c, ())}
+                        quanti["Ø"] += bool(ks & {"diametro", "misure"})
+                        quanti["Attacco"] += "attacco" in ks
+                        quanti["DN"] += "dn" in ks
+                    voce["etichetta"] = max(quanti, key=quanti.get)
+            if pz is not None and b == "uscite":
+                if pz[0] == "uscite":
+                    voce["celle"] = [{"v": cella(qs, g, k)} for qs, g in pz[2]["posti"]]
+                elif pz[0] == "gruppo" and pz[3].get("nums"):
+                    voce["celle"] = [{"v": _fmt(x)} for x in pz[3]["nums"]]
+                else:
+                    g = uscita_di(pz)
+                    v = cella([pz], g, k) if g else pz[1]
+                    voce["celle"] = [{"v": v}]
+                    if s["uguale"] and s["celle"] > 1 and g:     # «tee 16»: propone il tee uguale (celle tratteggiate)
+                        voce["celle"] += [{"v": v, "proposta": True} for _ in range(s["celle"] - 1)]
+                        voce["proposta"] = ("x" if re.fullmatch(r"[\d,]+", v) else " x ").join([v] * s["celle"])
+            out.append(voce)
+        return out, riempie
+
+    slot, riempie = caselle(guida)
+    riempite = {id(v[0]): b for b, v in riempie.items()}
+    # le parole come le ha lette la guida (la prima scheda); capita anche se la capisce un altro tipo
+    parole = []
+    for pezzo, k in (registro[guida]["lette"] if guida in registro else []):
+        t = pezzo[1]
+        cg = chiavi.get(t) or {}
+        a, e = pezzo[3]["span"]
+        scritta = tn[a:e].strip() if a < 999 else t
+        parole.append({"testo": t, "scritta": scritta, "occ": occorrenza(scritta, a), "capita": bool(k) or bool(capite.get(t)),
+                       "chiave": k or (max(cg, key=cg.get) if cg else ("nome" if capite.get(t) else "")),
+                       "marca": marche.get(t, ""), "misura": pezzo[0] in ("misura", "gruppo", "uscite", "dato"),
+                       "altre": altre.get(t, []), "casella": riempite.get(id(pezzo), "")})
+    return {"per": per, "parole": parole, "slot": slot, "guida": guida}
 
 
 def elenco_candidati(catalogo=""):
@@ -1667,7 +2252,7 @@ def elenco_attributi(catalogo=""):
         totale = cur.fetchone()[0]
         cur.execute("SELECT count(DISTINCT x.codice) FROM materiale_attributo x WHERE TRUE" + filtro_x, p)
         con_attributi = cur.fetchone()[0]
-        cur.execute("SELECT x.chiave, x.origine, count(*) FROM materiale_attributo x WHERE TRUE" + filtro_x +
+        cur.execute("SELECT x.chiave, x.origine, count(*) FROM " + ta() + " x WHERE TRUE" + filtro_x +
                     " GROUP BY x.chiave, x.origine", p)
         origini = {}
         for chiave, orig, n in cur.fetchall():
@@ -1762,7 +2347,7 @@ def info_catalogo(catalogo):
 # ma cambiano solo quando cambia il database (o uno dei file JSON delle famiglie): la risposta pronta (JSON e gzip) si
 # tiene in memoria con la «firma» di quando e' stata calcolata, e si ricalcola quando la firma e' diversa.
 _TABELLE_LISTE = ["materiale", "materiale_attributo", "attributo", "attributo_candidato", "famiglia", "famiglia_proposta",
-                  "tipo_incerto"]
+                  "tipo_incerto", "materiale_derivato"]
 _LISTE = {}                        # (funzione, catalogo) -> (firma, JSON, JSON compresso)
 _LOCK_LISTE = threading.Lock()     # un calcolo alla volta: chi arriva insieme aspetta e trova la risposta pronta
 
@@ -1781,7 +2366,8 @@ def firma_liste():
             return os.path.getmtime(percorso)
         except OSError:
             return None
-    return con_cursore(leggi), tuple(data(f) for f in (FILE_COPERTINE, FILE_NUOVE, FILE_LAVORI, ricerca.FILE_ALIAS))
+    return con_cursore(leggi), tuple(data(f) for f in (FILE_COPERTINE, FILE_NUOVE, FILE_LAVORI, ricerca.FILE_ALIAS,
+                                                       motore.FILE_SINONIMI))
 
 
 def lista_pronta(funzione, catalogo=""):

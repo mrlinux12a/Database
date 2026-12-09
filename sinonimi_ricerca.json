@@ -1,5 +1,5 @@
 {
-  "nota": "Parole che nella RICERCA PER NOME valgono l'una per l'altra (web/motore.py). Servono solo a TROVARE: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «gruppi» = parole equivalenti (ognuna trova anche le altre); «verso» = una parola che trova anche le altre, ma non il contrario (chi scrive «lavandino» puo' volere un lavabo o un lavello; chi scrive «lavabo» vuole un lavabo). «conosciute» = parole GIUSTE che nei cataloghi non ci sono (canapa, marche che non vendiamo): non si correggono in un'altra parola (prima «canapa» diventava «canna»); se non trovano niente la pagina dice che sono state tolte. Una parola sola per voce (niente frasi: le frasi vanno in alias_famiglie.json, che porta a una famiglia). Le parole gia' scritte nel catalogo non servono qui. Aggiungere parole VERE sentite da chi cerca (vedi rivedi_ricerche.py); provare con py -3.15 prova_lettura.py e py -3.15 prova_raggiungibili.py.",
+  "nota": "Parole che nella RICERCA PER NOME valgono l'una per l'altra (web/motore.py). Servono solo a TROVARE: non sono attributi, non entrano nel nomeV1 e non si mostrano come dati del prodotto. «gruppi» = parole equivalenti (ognuna trova anche le altre); «verso» = una parola che trova anche le altre, ma non il contrario (chi scrive «lavandino» puo' volere un lavabo o un lavello; chi scrive «lavabo» vuole un lavabo). «conosciute» = parole GIUSTE che nei cataloghi non ci sono (canapa, marche che non vendiamo): non si correggono in un'altra parola (prima «canapa» diventava «canna»); se non trovano niente la pagina dice che sono state tolte. «intere» = parole finite che sembrano l'inizio o l'errore di un'altra («colla» non e' «collare»): non si correggono e non si completano. «riscritture» = parola o frase scritta -> come la leggono il motore e la pagina Categorie. «non_abbiamo» = marche o prodotti che non sono in nessun catalogo -> che cosa proporre: la pagina dice che non c'e' (se un catalogo nuovo li porta, il messaggio non esce piu' da solo). Una parola sola per voce (niente frasi: le frasi vanno in alias_famiglie.json, che porta a una famiglia). Le parole gia' scritte nel catalogo non servono qui. Aggiungere parole VERE sentite da chi cerca (vedi rivedi_ricerche.py); provare con py -3.15 prova_lettura.py e py -3.15 prova_raggiungibili.py.",
   "gruppi": [
     ["termosifone", "radiatore", "calorifero"],
     ["inox", "inossidabile"],
@@ -52,8 +52,13 @@
     "clicclac": ["clickclack", "click"],
     "cr": ["cromato", "cromo"],
     "ott": ["ottone"],
-    "nich": ["nichelato"]
+    "nich": ["nichelato"],
+    "colla": ["adesivo"],
+    "collante": ["adesivo"]
   },
+  "intere": ["colla", "colle", "collante", "collanti"],
+  "riscritture": {"te": "tee", "teflo": "teflon", "raccordo a l": "gomito", "raccordo a elle": "gomito"},
+  "non_abbiamo": {"loctite": "sigillante", "canapa": "nastro ptfe", "frenafiletti": "sigillante"},
   "conosciute": [
     "canapa", "ricotto", "chiusino", "pappagallo", "loctite", "frenafiletti", "flussante",
     "valsir", "rehau", "uponor", "henco", "ivar", "rbm", "cimberio", "itap", "bonomi", "emmeti", "vaillant", "baxi",
